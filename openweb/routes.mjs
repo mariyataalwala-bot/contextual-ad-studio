@@ -19,6 +19,7 @@ import { loadBrands, findBrand, namesBrand } from "./lib/brands.mjs";
 import { makeFirecrawl, discoverArticles, discoverCampaigns } from "./lib/discover.mjs";
 import { makeReader, withTimeout } from "./lib/reader.mjs";
 import { createTwoInOne } from "./twoinone-routes.mjs";
+import { expandablePreview, EXPANDABLE_FORMATS } from "./lib/expandable.mjs";
 import { discoverProducts } from "./lib/discover-products.mjs";
 import { isLowMemory, LOW_MEMORY_WHY } from "./lib/hostmem.mjs";
 
@@ -174,8 +175,33 @@ export function createOpenWeb({ dataDir, ask = null, provider = () => "none", ff
       for (const sm of studio.sitemaps || []) sitemapIndex(sm, feedFetcher(fetchImpl), path.join(studioRoot, "_index", sm.id + ".json"), { budget: 31 }).catch(() => {});
       return send(res, 200, fs.readFileSync(path.join(HERE, "inimage.html")), "text/html; charset=utf-8");
     }
-    const p = u.pathname.slice("/api/ow".length);
+        const p = u.pathname.slice("/api/ow".length);
     if (p === "/studio/brands") return send(res, 200, { version: brands.version, brands: brands.brands.map((b) => ({ name: b.name, category: b.category, subBrands: (b.subBrands || []).map((x) => x.name) })) });
+    // Expandable ads preview
+    if (p === "/expandable/preview" && req.method === "POST") {
+      const b = await body(req);
+      const format = EXPANDABLE_FORMATS.includes(b.format) ? b.format : "corner";
+      try {
+        const html = expandablePreview({
+          brand: String(b.brand || "Brand").slice(0, 60),
+          product: String(b.product || "").slice(0, 100),
+          colour: b.colour || "#0b1220",
+          accent: b.accent || "#2563eb",
+          logo: b.logo || null,
+          productImage: b.productImage || null,
+          headline: String(b.headline || "").slice(0, 120),
+          subline: String(b.subline || "").slice(0, 200),
+          cta: String(b.cta || "").slice(0, 40),
+          ctaUrl: String(b.ctaUrl || "").slice(0, 500),
+          video: b.video || null,
+          backgroundImage: b.backgroundImage || null,
+          fontFamily: b.fontFamily || null
+        }, format);
+        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+        return res.end(html);
+      } catch (e) { return send(res, 500, { error: "Failed to generate preview: " + e.message }); }
+    }
+    if (p === "/expandable/formats") return send(res, 200, { formats: EXPANDABLE_FORMATS });
     if (p === "/products" && req.method === "GET") {   // ?brand=Himalaya&product=Facewash — the brand's real products of that kind, each with a picture, for the user to pick one
       const brand = String(u.searchParams.get("brand") || "").trim().slice(0, 60), product = String(u.searchParams.get("product") || "").trim().slice(0, 100);
       if (!brand || !product) return send(res, 400, { error: "Type the brand and the product first." });

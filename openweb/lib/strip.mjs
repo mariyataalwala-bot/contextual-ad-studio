@@ -58,8 +58,8 @@ function design(style, o, t) {
 .s:before{height:.3cqw;background:linear-gradient(90deg,transparent,${gold} 20%,#fff3cf 50%,${gold} 80%,transparent)}
 .hd,.sb{font-family:'Playfair Display',Georgia,serif;font-weight:600;letter-spacing:.005em;line-height:1.1}
 .sb{font-style:italic;font-weight:500}
-.cta{background:transparent;color:${gold};border:.25cqw solid ${gold};border-radius:.6cqw;font:600 2.3cqw/1.2 Poppins,system-ui;letter-spacing:.16em;text-transform:uppercase;box-shadow:none}
-.cta:after{background:linear-gradient(100deg,transparent,rgba(255,240,200,.45),transparent)}
+.cta{background:transparent;color:${gold};border:.25cqw solid ${gold};border-radius:.6cqw;font:600 2.3cqw/1.2 Poppins,system-ui;letter-spacing:.16em;text-transform:uppercase;box-shadow:0 0 1.2cqw rgba(214,180,106,.25)}
+.cta:after{background:linear-gradient(100deg,transparent,rgba(255,240,200,.55),transparent)}
 .ring{right:-2cqw;width:40cqw;height:40cqw;margin-top:-20cqw;background:radial-gradient(circle,rgba(255,244,214,.38) 0%,rgba(255,244,214,.1) 50%,transparent 70%)}
 .p.photo{right:6cqw}
 .sp{position:absolute;width:2.2cqw;height:2.2cqw;opacity:0;z-index:4;background:radial-gradient(circle,#fff 0 18%,transparent 19%),conic-gradient(from 45deg,transparent 0 10%,#fff6d8 12% 13%,transparent 15% 35%,#fff6d8 37% 38%,transparent 40% 60%,#fff6d8 62% 63%,transparent 65% 85%,#fff6d8 87% 88%,transparent 90%);filter:drop-shadow(0 0 .6cqw #ffe9a8)}
@@ -85,7 +85,7 @@ function design(style, o, t) {
 .lg{top:4.4cqw}
 .hd,.sb{font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.015em;line-height:1}
 .sb{font-family:Poppins,system-ui;font-weight:700;text-transform:none;line-height:1.1}
-.cta{background:${pop};color:${popInk};border-radius:0;transform:skewX(-12deg) scale(.4);font:700 2.7cqw/1.15 Poppins,system-ui;text-transform:uppercase;letter-spacing:.06em;padding:1.1cqw 3.2cqw}
+.cta{background:${pop};color:${popInk};border-radius:0;transform:skewX(-12deg) scale(.4);font:700 2.7cqw/1.15 Poppins,system-ui;text-transform:uppercase;letter-spacing:.06em;padding:1.1cqw 3.2cqw;box-shadow:0 .4cqw 1.2cqw rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15)}
 .sl{position:absolute;height:.45cqw;border-radius:1cqw;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85));opacity:0;z-index:3}
 .w1,.w2{transform:scale(1.8);opacity:0}
 .p{transform:translateX(70cqw) skewX(-14deg);filter:blur(.8cqw)}
@@ -111,7 +111,7 @@ function design(style, o, t) {
 .tx{left:3.4cqw}.cta{left:3.4cqw;bottom:2.4cqw}
 .hd,.sb{font-family:'Baloo 2',Poppins,system-ui;font-weight:800;line-height:1.02;letter-spacing:0}
 .sb{font-weight:600}
-.cta{background:${light ? "#13231a" : "#ffffff"};color:${light ? "#ffffff" : contrast(c, "#ffffff") >= 3 ? c : "#13231a"};border-radius:5cqw;font:800 2.9cqw/1.15 'Baloo 2',Poppins,system-ui}
+.cta{background:${light ? "#13231a" : "#ffffff"};color:${light ? "#ffffff" : contrast(c, "#ffffff") >= 3 ? c : "#13231a"};border-radius:5cqw;font:800 2.9cqw/1.15 'Baloo 2',Poppins,system-ui;box-shadow:0 .5cqw 1.4cqw rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.18)}
 .sp{position:absolute;right:5cqw;bottom:2.2cqw;width:25cqw;height:25cqw;border-radius:50%;background:${luminance(splash) > 0.8 ? "radial-gradient(circle,rgba(255,255,255,.42) 0%,rgba(255,255,255,.18) 45%,transparent 70%)" : `radial-gradient(circle at 38% 32%,${mix(splash, "#ffffff", 0.4)},${splash} 62%,transparent 64%)`};opacity:.92;transform:scale(0);z-index:1}
 .p{z-index:2;transform:translateY(70%) scale(.6)}
 .bb{position:absolute;border-radius:50%;border:.3cqw solid rgba(255,255,255,.75);background:rgba(255,255,255,.18);opacity:0;z-index:3}
@@ -145,7 +145,7 @@ function design(style, o, t) {
 .bm{position:absolute;top:-30%;bottom:-30%;left:-30%;width:14cqw;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-24deg);opacity:0;z-index:4}
 .hd,.sb{font-family:'Space Grotesk',Poppins,system-ui;font-weight:700;letter-spacing:-.015em}
 .sb{font-weight:500;color:#c8d2ea}
-.cta{background:rgba(255,255,255,.06);color:#fff;border:.25cqw solid ${neon};font:500 2.7cqw/1.15 'Space Grotesk',Poppins,system-ui;box-shadow:0 0 2cqw ${neon}55}
+.cta{background:rgba(255,255,255,.08);color:#fff;border:.25cqw solid ${neon};font:500 2.7cqw/1.15 'Space Grotesk',Poppins,system-ui;box-shadow:0 0 2cqw ${neon}55,0 0 4cqw ${neon}22,inset 0 1px 0 rgba(255,255,255,.12)}
 .p{perspective:60cqw}
 .p img{-webkit-box-reflect:below .3cqw linear-gradient(transparent 70%,rgba(255,255,255,.22))}
 .p.cut{filter:drop-shadow(0 0 2.4cqw ${neon}66) drop-shadow(0 1.2cqw 1.6cqw rgba(0,0,0,.5))}
@@ -257,7 +257,7 @@ export function stripHtml(o) {
 :host([data-go]) .w1{animation:rise .45s cubic-bezier(.2,.9,.3,1) forwards}
 :host([data-go]) .tx:not(.one) .hd{animation:out .4s 3.9s ease-in forwards}
 :host([data-go]) .w2{animation:rise .45s cubic-bezier(.2,.9,.3,1) forwards}
-:host([data-go]) .cta{animation:pop .5s 1.35s cubic-bezier(.2,1.5,.4,1) forwards}
+:host([data-go]) .cta{animation:pop .5s 1.35s cubic-bezier(.2,1.5,.4,1) forwards,pulse 2.8s 3s ease-in-out infinite}
 :host([data-go]) .cta:after{animation:shine 2.6s 2.2s ease-in-out infinite}
 :host([data-go]) .x,:host([data-go]) .ad{animation:fade .3s .7s forwards}
 @keyframes up{to{transform:none}}
@@ -266,6 +266,7 @@ export function stripHtml(o) {
 @keyframes pop{to{transform:none;opacity:1}}
 @keyframes drop{to{transform:none;opacity:1}}
 @keyframes float{0%,100%{translate:0 0}50%{translate:0 -1.1cqw}}
+@keyframes pulse{0%,100%{box-shadow:0 .5cqw 1.6cqw rgba(0,0,0,.2),inset 0 0 0 .12cqw rgba(255,255,255,.18)}50%{box-shadow:0 .6cqw 2cqw rgba(0,0,0,.25),inset 0 0 0 .12cqw rgba(255,255,255,.22),0 0 1.2cqw rgba(255,255,255,.15)}}
 @keyframes rise{to{transform:none;opacity:1}}
 @keyframes out{to{transform:translateY(-40%);opacity:0}}
 @keyframes shine{0%{left:-60%}45%,100%{left:130%}}

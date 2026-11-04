@@ -86,6 +86,7 @@ button:disabled{opacity:.45;cursor:default}.ghost{background:#fff;color:var(--p)
   </div>
   <div class="row2" id="findRow"><div><div class="bar" style="margin-top:0"><button type="button" class="ghost" id="findp">Find products</button><span class="s" id="fphint">Optional — lists the brand&rsquo;s real products of this kind, with a picture. Pick one to use its name and photo.</span></div><div class="pl" id="plist"></div></div></div>
   <div class="row2" id="clientRow" hidden><label class="drop"><input type="file" id="cfile" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm"><div><b>Upload the ready ad</b><div class="s" id="cname">PNG, JPG, GIF, WebP, MP4 or WebM · up to 40 MB · shown exactly as supplied</div></div><span id="cprev"></span></label></div>
+  <div class="row2" id="formatRow"><div><label for="format">Ad format</label><select id="format"><option value="inimage">In-Image — strip over article photo</option><option value="corner">Expandable Corner — compact corner unit</option><option value="velocity">Velocity — scroll-triggered inline</option><option value="hangtime">Hang Time — sticky 9:16 card</option></select></div></div>
   <div class="row2" id="makeRow2"><div><label for="style">Ad style</label><select id="style"><option value="">Auto — best fit for the brand</option><option value="bold">Bold — everyday brands &amp; sales</option><option value="luxe">Luxe — jewellery &amp; beauty</option><option value="sport">Sport — footwear &amp; fitness</option><option value="fresh">Fresh — food &amp; drinks</option><option value="tech">Tech — phones &amp; gadgets</option><option value="journey">Journey — travel &amp; services</option></select></div></div>
   <div class="row2" id="makeRow"><div><label for="pimg">Product photo (optional)</label><input type="text" id="pimg" placeholder="Paste a link to the exact product photo to skip the search" autocomplete="off">
     <div class="up">or upload it: <input type="file" id="pfile" accept="image/png,image/jpeg,image/webp"><span id="pname"></span></div></div></div>
@@ -158,9 +159,32 @@ $("plist").addEventListener("click", (e) => {
 });
 async function go(override = null) {
   const brand = $("brand").value.trim(), product = $("product").value.trim(), offer = $("offer").value.trim(), productImage = $("pimg").value.trim(), style = $("style").value;
+  const format = $("format").value;
   const productThumb = picked && picked.photo === productImage ? picked.thumb : "";
   $("prog").classList.remove("stopped"); $("makeRow").classList.remove("need"); $("hint").textContent = "Ready in about a minute.";
   if (!brand || !product) { $("hint").innerHTML = `<span class="err">Enter a brand and a product.</span>`; return; }
+
+  // Expandable formats: generate preview directly (no article matching)
+  if (["corner", "velocity", "hangtime"].includes(format)) {
+    $("go").disabled = true;
+    try {
+      const res = await fetch("/api/ow/expandable/preview", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ format, brand, product, colour: "#0b1220", accent: "#2563eb", logo: null, productImage: productImage || null,
+          headline: product, subline: offer || `Discover ${product} from ${brand}`, cta: "Learn More", video: null })
+      });
+      if (!res.ok) throw new Error("Failed to generate preview");
+      const html = await res.text();
+      $("out").hidden = false;
+      $("out").innerHTML = `<div class="ch"><div class="num">✓</div><div><h2>${esc(brand)} · ${esc(product)} — ${format} preview</h2><p class="s">Expandable ad format preview</p></div></div>
+        <div style="margin-top:16px"><iframe srcdoc="${esc(html)}" style="width:100%;height:700px;border:1px solid var(--line);border-radius:14px"></iframe></div>
+        <p class="s" style="margin-top:10px">Scroll inside the preview to see scroll-triggered animations. This is a preview only.</p>`;
+      $("out").scrollIntoView({ behavior: "smooth" });
+    } catch (e) { $("hint").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+    $("go").disabled = false;
+    return;
+  }
+
   const useClient = document.querySelector('input[name="src"]:checked').value === "client";
   if (useClient && !clientAd) { $("hint").innerHTML = `<span class="err">Upload the ad file first.</span>`; return; }
   $("go").disabled = true; $("out").hidden = true; $("prog").hidden = false; shown = 0; setPct(1); setStage("search"); $("log").textContent = "";
@@ -186,6 +210,12 @@ $("pfile").addEventListener("change", () => {
 let clientAd = null;
 for (const el of document.querySelectorAll('input[name="src"]')) el.addEventListener("change", () => { const c = document.querySelector('input[name="src"]:checked').value === "client";
   $("clientRow").hidden = !c; $("findRow").hidden = c; $("makeRow").hidden = c; $("makeRow2").hidden = c; $("offer").disabled = c; $("offer").parentElement.hidden = c; });
+// Format selection: hide style for expandables, show for in-image
+$("format").addEventListener("change", () => {
+  const isExpandable = ["corner", "velocity", "hangtime"].includes($("format").value);
+  $("makeRow2").hidden = isExpandable;
+  $("hint").textContent = isExpandable ? "Expandable preview — instant generation." : "Ready in about a minute.";
+});
 $("cfile").addEventListener("change", () => {
   const f = $("cfile").files[0]; clientAd = null; $("cprev").innerHTML = ""; if (!f) return;
   if (f.size > 40e6) { $("cname").innerHTML = `<span class="err">${esc(f.name)} is larger than 40 MB.</span>`; return; }

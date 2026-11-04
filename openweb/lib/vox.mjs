@@ -93,9 +93,9 @@ const BASE = (c, ctaInk) => `*{text-decoration:none!important;box-sizing:border-
 .vph-pack{padding:6%}
 .vph-pack img{object-fit:contain;object-position:center}
 .vtx{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;overflow:hidden}
-.vnm{font-weight:700;font-size:var(--vfs,5.4cqw);line-height:1.02;letter-spacing:-.02em;text-transform:uppercase;color:#111;text-wrap:balance;max-width:100%}
+.vnm{font-weight:700;font-size:var(--vfs,5.4cqw);line-height:1.02;letter-spacing:-.02em;text-transform:uppercase;color:#111;text-wrap:balance;max-width:100%;text-shadow:0 .1cqw 0 rgba(0,0,0,.04)}
 .vln{margin-top:.55em;font-weight:500;font-size:var(--vfl,2.2cqw);line-height:1.2;letter-spacing:.12em;text-transform:uppercase;color:#555;max-width:100%}
-.vcta{margin-top:var(--vgap,1.4cqw);flex:none;font-weight:600;font-size:var(--vfc,2.2cqw);line-height:1;letter-spacing:.06em;text-transform:uppercase;padding:.7em 1.3em;border-radius:.3cqw;background:${c};color:${ctaInk};white-space:nowrap}
+.vcta{margin-top:var(--vgap,1.4cqw);flex:none;font-weight:600;font-size:var(--vfc,2.2cqw);line-height:1;letter-spacing:.06em;text-transform:uppercase;padding:.7em 1.3em;border-radius:.3cqw;background:${c};color:${ctaInk};white-space:nowrap;box-shadow:0 .2cqw .6cqw rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.15)}
 .vlg{position:absolute;display:flex;align-items:center;justify-content:center}
 .vlg img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
 .vlg-chip,.vlg-chipd{padding:.6cqw 1cqw;border-radius:.6cqw}
@@ -105,7 +105,7 @@ const BASE = (c, ctaInk) => `*{text-decoration:none!important;box-sizing:border-
 .vic i{display:block;width:2.8cqw;height:2.8cqw;border-radius:50%;border:.15cqw solid #bbb;color:#888;font:600 1.8cqw/2.5cqw system-ui;font-style:normal;text-align:center;background:#fff}`;
 
 /** the stripe's CSS; trigger = the host attribute that starts it (data-go, or data-go2 after a takeover) */
-const STRIPE_CSS = (trigger) => `.vs{position:absolute;left:0;right:0;bottom:0;height:min(max(25cqh,24cqw),42cqh);background:#fff;box-shadow:0 -.4cqw 1.6cqw rgba(0,0,0,.16);transform:translateY(102%)}
+const STRIPE_CSS = (trigger) => `.vs{position:absolute;left:0;right:0;bottom:0;height:min(max(25cqh,24cqw),42cqh);background:linear-gradient(180deg,#ffffff 0%,#fafbfc 100%);box-shadow:0 -.4cqw 1.6cqw rgba(0,0,0,.16),0 -.1cqw 0 rgba(0,0,0,.04);transform:translateY(102%)}
 .vs .vph{left:0;top:0;bottom:0;width:38%}
 .vs .vtx{left:calc(38% + 3.4cqw);right:19cqw;top:3.2cqw;bottom:3.2cqw;opacity:0}
 .vs .vlg{right:3.4cqw;width:12cqw;top:4.6cqw;bottom:4.6cqw}

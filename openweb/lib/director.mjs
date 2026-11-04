@@ -92,18 +92,18 @@ function dewTexture(seed) {
 }
 const HERO_CSS = (rim) => `
 .dHero{position:absolute;opacity:0}
-.dHero .dHb{position:absolute;inset:0;filter:${rim ? `drop-shadow(0 0 .5cqw ${rim}) drop-shadow(0 0 1.6cqw ${rim}88) ` : ""}drop-shadow(0 1.4cqw 1.6cqw rgba(0,0,0,.35))}
+.dHero .dHb{position:absolute;inset:0;filter:${rim ? `drop-shadow(0 0 .5cqw ${rim}) drop-shadow(0 0 1.6cqw ${rim}88) drop-shadow(0 0 3cqw ${rim}44) drop-shadow(0 0 4.5cqw ${rim}22) ` : ""}drop-shadow(0 1.4cqw 1.6cqw rgba(0,0,0,.35)) drop-shadow(0 .3cqw .5cqw rgba(0,0,0,.18))}
 .dHero .dHi{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
 .dHero.dRefl .dHi{-webkit-box-reflect:below .2cqw linear-gradient(transparent 62%,rgba(255,255,255,.28))}
 .dHero .dSpec,.dHero .dDew{position:absolute;inset:0;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:center bottom;mask-position:center bottom;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;pointer-events:none}
-.dHero .dSpec{background:linear-gradient(104deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%) no-repeat;background-size:320% 100%;background-position:120% 0}
+.dHero .dSpec{background:linear-gradient(104deg,transparent 36%,rgba(255,255,255,.4) 42%,rgba(255,255,255,.85) 48%,rgba(255,255,255,1) 50%,rgba(255,255,255,.85) 52%,rgba(255,255,255,.4) 58%,transparent 64%) no-repeat;background-size:320% 100%;background-position:120% 0}
 .dHero .dDew{background-size:16cqw;opacity:0}
 .dHero .dCs{position:absolute;left:12%;right:12%;bottom:-2.2cqh;height:5cqh;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.42),transparent)}
 .dHero.dPh .dHb{border-radius:3cqw;overflow:hidden;box-shadow:0 1.4cqw 3cqw rgba(0,0,0,.35)}
 .dHero.dPh .dHb{background:#fff}
 .dHero.dPh .dHi{object-fit:contain;object-position:center}
 .dHero.dLo{display:grid;place-items:center}.dHero.dLo img{max-width:80%;max-height:60%;object-fit:contain}
-.dGt{position:absolute;width:3.4cqw;height:3.4cqw;opacity:0;background:radial-gradient(circle,#fff 0 16%,transparent 18%),conic-gradient(from 45deg,transparent 0 10%,#fff 12% 13%,transparent 15% 35%,#fff 37% 38%,transparent 40% 60%,#fff 62% 63%,transparent 65% 85%,#fff 87% 88%,transparent 90%);filter:drop-shadow(0 0 .6cqw #fff)}
+.dGt{position:absolute;width:3.4cqw;height:3.4cqw;opacity:0;background:radial-gradient(circle,#fff 0 16%,transparent 18%),conic-gradient(from 45deg,transparent 0 10%,#fff 12% 13%,transparent 15% 35%,#fff 37% 38%,transparent 40% 60%,#fff 62% 63%,transparent 65% 85%,#fff 87% 88%,transparent 90%);filter:drop-shadow(0 0 .6cqw #fff) drop-shadow(0 0 1.2cqw rgba(255,255,255,.6)) drop-shadow(0 0 2cqw rgba(255,255,255,.25))}
 :host([data-go]) .dHero .dSpec{animation:dSpec 1.2s var(--sd,2.6s) ease-in-out forwards}
 :host([data-go]) .dHero .dDew{animation:dIn .8s var(--dd,1.8s) forwards}
 :host([data-go]) .dHero{animation-name:var(--enter),dFloat;animation-duration:var(--ed,.9s),3s;animation-delay:var(--ein,1.4s),calc(var(--ein,1.4s) + var(--ed,.9s));animation-timing-function:cubic-bezier(.2,1.2,.35,1),ease-in-out;animation-iteration-count:1,infinite;animation-fill-mode:forwards,none}
