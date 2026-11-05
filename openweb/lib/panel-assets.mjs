@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { imageSearch, downloadImage, brandHost } from "./websearch.mjs";
+import { officialFinder } from "./official-images.mjs";
 import { PICK_SCHEMA, productCandidates, tryProductPictures, bingLarge, foreignSite, ctaFor, words, withRealName } from "./studio.mjs";
 import { brandBrief } from "./brands.mjs";
 import { withTimeout } from "./reader.mjs";
@@ -132,12 +133,13 @@ export async function preparePanel(o) {
   say(`Looking for ${brand} ${product} pictures and the logo…`);
   // the brand's recent campaign is the reference: pictures of the product that campaign shows come first
   const extra = adQuery(o.video?.title || "", brand), sameAs = (q) => key(q) === key(`${brand} ${product}`);
-  const [web, webIn, webClear, webLogos, webAd] = await Promise.all([
+  const [webOff, web, webIn, webClear, webLogos, webAd] = await Promise.all([
+    officialFinder(o)({ brand, product, domains: known?.domains }).then((r) => [...r]).catch(() => []),
     imageSearch(`"${brand}" ${product}`, { fetchImpl }).catch(() => []), imageSearch(`"${brand}" ${product} India`, { fetchImpl }).catch(() => []),
     imageSearch(`"${brand}" ${product}`, { fetchImpl, transparent: true }).catch(() => []), imageSearch(`"${brand}" logo png`, { fetchImpl }).catch(() => []),
     extra && !sameAs(`${brand} ${extra}`) ? imageSearch(`${brand} ${extra}`, { fetchImpl }).catch(() => []) : Promise.resolve([]) ]);
   const seen = new Set(), products = [];
-  for (const x of [...webAd, ...web, ...webIn, ...webClear].map((x, i) => ({ x, i, w: where(x.host) })).filter((r) => r.w >= 0).sort((a, b) => b.w - a.w || a.i - b.i).map((r) => r.x)) if (!seen.has(x.url) && x.thumb) { seen.add(x.url); products.push(x); }
+  for (const x of [...webOff, ...webAd, ...web, ...webIn, ...webClear].map((x, i) => ({ x, i, w: where(x.host) })).filter((r) => r.w >= 0).sort((a, b) => b.w - a.w || a.i - b.i).map((r) => r.x)) if (!seen.has(x.url) && x.thumb) { seen.add(x.url); products.push(x); }
   const researched = known?.logo?.png ? [{ url: known.logo.png, thumb: known.logo.png, page: known.logo.file || known.logo.png, host: "upload.wikimedia.org", title: `${known.name} official logo (MediaKart brand knowledge)` }] : [];
   const logos = [...researched, ...webLogos.filter((x) => x.thumb).slice(0, 5)].slice(0, 6);
   if (!products.length && !userPic) flags.push(`No pictures of “${brand} ${product}” were found online — the panel is a brand panel.`);

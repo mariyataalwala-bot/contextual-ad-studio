@@ -7,6 +7,7 @@
 // (one text-only call) may only merge, drop or tidy names — a name it returns must be made of words found in the titles it was
 // given, otherwise the title-derived name is kept. Without the AI the same grouping is done by rules.
 import { imageSearch, brandHost } from "./websearch.mjs";
+import { officialFinder } from "./official-images.mjs";
 import { loadBrands, findBrand, ownNames, namesBrand } from "./brands.mjs";
 import { foldKey, termTokens, categoryOf, mentionsCategory, otherCategories } from "./product-terms.mjs";
 import { foreignSite } from "./studio.mjs";
@@ -95,9 +96,10 @@ export async function discoverProducts(o) {
   const offHost = String((known?.domains || [])[0] || "").replace(/^https?:\/\//, "").split("/")[0];
   for (const h of heroes) { const q = `${names(h) ? h : `${brandLabel} ${h}`} ${productIn}`.trim(); base.push(offHost ? `${q} site:${offHost}` : q); }
   const queries = [...new Map(base.map((q) => [plain(q), q])).values()];
+  const offP = officialFinder(o.search && !o.officialImages ? { officialImages: false } : o)({ brand: brandIn, product: productIn, domains: known?.domains }).then((r) => [...r]).catch(() => []);
   const lists = await Promise.all(queries.map((q) => Promise.resolve().then(() => search(q)).catch((e) => { notes.push(`Search “${q}” failed: ${String(e.message).slice(0, 80)}`); return []; })));
   const flat = [], seenPic = new Set();
-  for (const r of lists.flat()) { if (!r || !r.title || !r.url || seenPic.has(r.url)) continue; seenPic.add(r.url); flat.push(r); }
+  for (const r of [...(await offP), ...lists.flat()]) { if (!r || !r.title || !r.url || seenPic.has(r.url)) continue; seenPic.add(r.url); flat.push(r); }
 
   // 3) the real products: titles that name this brand, name the category, and name no other brand or other product type
   const siteScore = (host) => {

@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { imageSearch, brandHost, downloadImage } from "./websearch.mjs";
+import { officialFinder } from "./official-images.mjs";
 import { makeFetcher } from "./fetcher.mjs";
 import { parseFeed, notAnArticle } from "./feeds.mjs";
 import { analyseUrl } from "./pipeline.mjs";
@@ -441,7 +442,8 @@ export async function makeInImage(o) {
     // official product images first: the brand's own site (site: search on its known domain), then the rest
     const offHost = String((known?.domains || [])[0] || "").replace(/^https?:\/\//, "").split("/")[0];
     const [webOff, web, webClear, webIn, commons, webLogos, feedItems, older] = await Promise.all([
-      client || !offHost ? [] : imageSearch(`${brand} ${product} site:${offHost}`, { fetchImpl }).catch(() => []),
+      // the brand's own sitemaps first (no search engine); the site: search only when they give nothing
+      client ? [] : officialFinder(o)({ brand, product, domains: known?.domains }).then((r) => r.length || !offHost ? [...r] : imageSearch(`${brand} ${product} site:${offHost}`, { fetchImpl })).catch(() => []),
       client ? [] : imageSearch(`${brand} ${product}`, { fetchImpl }).catch(() => []),
       client ? [] : imageSearch(`${brand} ${product}`, { fetchImpl, transparent: true }).catch(() => []),
       client ? [] : imageSearch(`${brand} ${product} India`, { fetchImpl }).catch(() => []),
