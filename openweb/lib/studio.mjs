@@ -271,7 +271,7 @@ export function noMatchMessage({ brand, product, scored, minContext, minScore, s
     : !c.v.strip_ok ? `the ad would cover the picture's subject — ${c.v.why || ""}` : `the picture does not suit the ad (score ${c.score.toFixed(1)}, needs ${minScore})`;
   const closest = arts.slice(0, 2).map((c) => `“${c.a.headline}” (fit ${c.v.context_fit ?? "?"}/10): ${missed(c).replace(/[.\s]+$/, "")}`).join(" · ");
   return `No article fits ${brand} ${product} right now — ${arts.length} article${arts.length === 1 ? "" : "s"} checked${closest ? `. Closest: ${closest}` : ""}.` +
-    (searchOn ? "" : " Article search is off (add a Firecrawl key in Settings), so only the publishers' latest feeds were checked — try again later or add the key for a wider search.");
+    (searchOn ? "" : " Article search could not run this time, so only the publishers' latest feeds were checked — try again in a minute.");
 }
 
 // The first topic word (or phrase) found in a headline / URL, by word stem ("walking" finds "walk", "recipes" finds

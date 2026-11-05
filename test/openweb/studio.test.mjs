@@ -421,8 +421,8 @@ test("no match: the message says how many articles were checked, the closest fit
   const m = noMatchMessage({ brand: "Réal", product: "fruit juice", scored, minContext: 8, minScore: 7, searchOn: false });
   assert.match(m, /^No article fits Réal fruit juice right now — 2 articles checked\. Closest: “Whole fruit vs juice/);
   assert.match(m, /\(fit 8\/10\): not brand-safe — Health warnings about juice · “Prabhu Deva's breakfast routine” \(fit 5\/10\): only a loose fit \(5\/10, needs 8\)\./);
-  assert.match(m, /Article search is off \(add a Firecrawl key in Settings\)/);
-  assert.doesNotMatch(noMatchMessage({ brand: "B", product: "p", scored, minContext: 8, minScore: 7, searchOn: true }), /search is off/);
+  assert.match(m, /Article search could not run this time/);
+  assert.doesNotMatch(noMatchMessage({ brand: "B", product: "p", scored, minContext: 8, minScore: 7, searchOn: true }), /could not run/);
 });
 
 // ---------- the story creative (hook over the page → frosted takeover with the medallion → message → strip) ----------

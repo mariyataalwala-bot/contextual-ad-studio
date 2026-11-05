@@ -111,17 +111,17 @@ test("no results: an empty list and a flag, never a loose fit", async () => {
 test("Firecrawl down: the search is retried once, then flagged — the run goes on without it", async () => {
   const calls = [];
   const out = await discoverArticles({ brand: "Nykaa", topics: ["skincare", "makeup", "lipstick", "sunscreen"], publishers: PUBS, fc: fcOf([[/./, json(503, { success: false, error: "overloaded" })]], calls), reader: readerOf({}), now: NOW });
-  assert.equal(calls.length, 12, "six queries, each tried twice");
-  assert.match(out.flags[0], /Firecrawl search failed: HTTP 503: overloaded/);
+  assert.equal(calls.filter((u) => /firecrawl/.test(String(u.url || u))).length, 12, "six queries, each tried twice on Firecrawl");
+  assert.match(out.flags[0], /article search failed: Firecrawl: HTTP 503: overloaded/);
   assert.deepEqual(out.candidates, []);
 });
 
-test("no Firecrawl key: discovery is off and says so; no request is made", async () => {
+test("no Firecrawl key: search stays on through the free news search", async () => {
   let n = 0; const fc = makeFirecrawl({ key: null, fetchImpl: async () => { n++; return json(200, {}); } });
   const a = await discoverArticles({ brand: "Amul", topics: ["butter"], publishers: PUBS, fc, now: NOW });
   const c = await discoverCampaigns({ brand: "Amul", fc, tradePress: ["afaqs.com"] });
-  assert.equal(fc.enabled, false); assert.equal(n, 0);
-  assert.match(a.flags[0], /Firecrawl key not set/); assert.match(c.flags[0], /Firecrawl key not set/);
+  assert.equal(fc.enabled, true); assert.ok(n > 0, "the free search was asked");
+  assert.ok(!a.flags.some((f) => /key not set/.test(f))); assert.ok(!c.flags.some((f) => /key not set/.test(f)));
 });
 
 test("makeFirecrawl: bounded retries (429/5xx/network only), a time limit, and a disk cache", async () => {
@@ -130,7 +130,7 @@ test("makeFirecrawl: bounded retries (429/5xx/network only), a time limit, and a
   assert.equal((await fc.search("q")).results.length, 1); assert.equal(n, 2);
   // 400 (a bad query) is not retried
   n = 0; fc = makeFirecrawl({ key: "k", sleep: async () => {}, fetchImpl: async () => { n++; return json(400, { error: "bad query" }); } });
-  assert.match((await fc.search("q")).error, /HTTP 400: bad query/); assert.equal(n, 1);
+  assert.match((await fc.search("q")).error, /HTTP 400: bad query/); assert.equal(n, 2, "once on Firecrawl, then the free search");
   // a request that never answers is stopped by the time limit, retried once, then reported
   n = 0; fc = makeFirecrawl({ key: "k", timeoutMs: 60, sleep: async () => {}, fetchImpl: (_u, init) => { n++; return new Promise((_r, rej) => init.signal.addEventListener("abort", () => rej(new Error("The operation was aborted due to timeout")))); } });
   const t0 = Date.now(), r = await fc.scrape("https://a.test/slow");
@@ -142,7 +142,7 @@ test("makeFirecrawl: bounded retries (429/5xx/network only), a time limit, and a
   assert.equal(n, 2); assert.ok(!first.cached && second.cached && !other.cached);
   assert.equal(second.results[0].description, "s", "news snippets become descriptions");
   n = 0; fc = makeFirecrawl({ key: "k", cacheDir: dir, sleep: async () => {}, retries: 0, fetchImpl: async () => { n++; return json(500, {}); } });
-  await fc.search("fails"); await fc.search("fails"); assert.equal(n, 2);
+  await fc.search("fails"); await fc.search("fails"); assert.equal(n, 4);
 });
 
 test("dateOf: metadata first, then the article text, then the address; nothing invented", () => {

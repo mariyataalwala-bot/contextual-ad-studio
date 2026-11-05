@@ -26,6 +26,23 @@ const reEsc = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const distinct = (hits) => hits.filter((w) => !hits.some((o) => o !== w && o.includes(w)));
 const has = (text, w) => new RegExp(`(^|[^a-z0-9])${reEsc(String(w).toLowerCase())}s?($|[^a-z0-9])`).test(words(text));
 
+// ---------- free, keyless article search (Bing News RSS): always on, so article search never switches off ----------
+const xmlText = (s) => String(s || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
+/** @param {string} query @param {{ fetchImpl?: any, limit?: number, timeoutMs?: number }} [o] */
+export async function freeNewsSearch(query, { fetchImpl = globalThis.fetch, limit = 10, timeoutMs = 15000 } = {}) {
+  const r = await fetchImpl(`https://www.bing.com/news/search?format=rss&mkt=en-IN&q=${encodeURIComponent(query)}`, { headers: { "User-Agent": "Mozilla/5.0 (ContextualAdStudio article search)" }, signal: AbortSignal.timeout(timeoutMs) });
+  if (!r.ok) throw new Error(`free news search → HTTP ${r.status}`);
+  const xml = await r.text(), out = [];
+  for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+    const tag = (t) => xmlText((m[1].match(new RegExp(`<${t}>([\\s\\S]*?)</${t}>`)) || [])[1]);
+    let url = tag("link");
+    const u = url.match(/[?&]url=([^&]+)/); if (u) { try { url = decodeURIComponent(u[1]); } catch { /* keep */ } }
+    if (/^https?:\/\//.test(url) && !/bing\.com\//.test(url)) out.push({ url, title: tag("title"), description: tag("description"), published: tag("pubDate") || null, source: "news" });
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
 // ---------- Firecrawl: search and scrape with one retry, a time limit and a disk cache ----------
 /**
  * @param {{ key: string|null, fetchImpl?: any, cacheDir?: string|null, timeoutMs?: number, retries?: number, searchTtlH?: number, scrapeTtlH?: number, sleep?: (ms: number) => Promise<any> }} o
@@ -53,12 +70,14 @@ export function makeFirecrawl({ key, fetchImpl = globalThis.fetch, cacheDir = nu
     return { error: last || "no answer" };
   }
   return {
-    enabled: !!key,
+    enabled: true,   // search always works: Firecrawl when a key is set, else (or when it fails) the free news search
+    firecrawl: !!key,
     /** web + news results: [{ url, title, description, source }] */
     search: (query, { tbs = "qdr:m", limit = 10, sources = ["web", "news"] } = {}) => cached("search", JSON.stringify([query, tbs, limit, sources]), searchTtlH, async () => {
-      if (!key) return { error: "no Firecrawl key", results: [] };
+      const free = async (why) => { try { return { results: await freeNewsSearch(query, { fetchImpl, limit }), via: "free news search", note: why }; } catch (e) { return { error: `${why}; free news search: ${String(e.message || e).slice(0, 100)}`, results: [] }; } };
+      if (!key) return free("no Firecrawl key");
       const j = await call("search", { query, limit, tbs, sources: sources.map((type) => ({ type })) });
-      if (j.error) return { error: j.error, results: [] };
+      if (j.error) return free("Firecrawl: " + j.error);
       const d = j.data || {};
       return { results: [...(d.web || []).map((x) => ({ ...x, source: "web" })), ...(d.news || []).map((x) => ({ ...x, description: x.snippet || x.description, source: "news" }))].filter((x) => x.url) };
     })(),
@@ -119,7 +138,7 @@ const NOT_NEW = /\b(inside|at \d{2,3}|\d+ years of|history of|the history|legacy
 export async function discoverArticles(o) {
   const { brand, product = "", topics, fc, publishers, days = 45, maxRead = 8, limit = 5, now = Date.now(), log = () => {} } = o;
   const out = { version: DISCOVER_VERSION, enabled: !!fc?.enabled, queries: /** @type {any[]} */ ([]), candidates: /** @type {any[]} */ ([]), excluded: /** @type {any[]} */ ([]), flags: /** @type {string[]} */ ([]) };
-  if (!fc?.enabled) { out.flags.push("Firecrawl key not set — search-based discovery is off (feeds and sitemaps are used instead)"); return out; }
+  if (!fc?.enabled) { out.flags.push("article search unavailable (feeds and sitemaps are used instead)"); return out; }
   const domains = [...new Set(publishers.map((p) => p.domain.replace(/^www\./, "")))];
   const t = [...new Set([...topics, product].map((x) => String(x).toLowerCase().trim()).filter((x) => x.length > 2))];
   const seen = new Map();
@@ -131,7 +150,7 @@ export async function discoverArticles(o) {
     out.queries.push({ query, results: r.results.length, cached: !!r.cached, error: r.error || null });
     for (const x of r.results) { const k = urlKey(x.url); if (!seen.has(k)) seen.set(k, x); }
   }));
-  if (out.queries.every((q) => q.error)) out.flags.push("Firecrawl search failed: " + out.queries.map((q) => q.error).join("; "));
+  if (out.queries.every((q) => q.error)) out.flags.push("article search failed: " + out.queries.map((q) => q.error).join("; "));
   // before reading: on the publishers, an article page, not a rival's or the brand's own story, about the product's topics
   const pre = [];
   for (const x of seen.values()) {
