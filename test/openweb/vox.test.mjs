@@ -86,7 +86,7 @@ test("vox fit: a long name, long line and wide logo still fit, inside the margin
   try {
     const page = await browser.newPage({ viewport: { width: 412, height: 915 } });
     const long = { ...o, productName: "Ultra Comfort Sleeper Volvo Multi-Axle", headline: "Convenient boarding and dropping points across every city in India", cta: "Book your seat now", logoUrl: wideLogo, campaignUrl: null, productUrl: pack };
-    for (const [html, wait] of [[voxStripeHtml(long), 1600], [voxFullHtml(long), 1400]]) {
+    for (const [html, wait] of [[voxStripeHtml(long), 2200], [voxFullHtml(long), 2000]]) {
       await page.setContent(`<div id="h" style="position:relative;width:380px;height:214px"></div>`);
       await page.evaluate((h) => { document.getElementById("h").attachShadow({ mode: "open" }).innerHTML = h; }, html);
       await page.waitForFunction(() => [...document.getElementById("h").shadowRoot.querySelectorAll("img")].every((i) => i.complete));

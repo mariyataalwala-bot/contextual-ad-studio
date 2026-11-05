@@ -12,6 +12,7 @@ import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { withTimeout } from "./reader.mjs";
+import { layoutIssues } from "./layout-check.mjs";
 
 const pexec = promisify(execFile);
 export const QA_VERSION = "qa.v1";
@@ -98,6 +99,8 @@ const rgb = (c) => { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(c 
 const hexRgb = (h) => (/^#[0-9a-f]{6}$/i.test(h || "") ? [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) : null);
 const relLum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
 const ratio = (a, b) => { const x = relLum(a), y = relLum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+// a text box is its font's em-box; the letters sit inside it (about 12% of the size off the top and bottom)
+const glyph = (/** @type {any} */ x) => (x && x.fs ? { ...x, y: x.y + 0.12 * x.fs, h: Math.max(1, x.h - 0.24 * x.fs) } : x);
 const inter = (a, b) => (a && b ? Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y)) : 0);
 const label = (k) => (k === "close" ? "the Close button" : k === "tag" ? "the Advertisement label" : k.startsWith("headline") ? "the headline" : k.startsWith("chip") ? "a chip" : k === "logo-word" ? "the brand name" : k);
 
@@ -127,13 +130,14 @@ export function productIssues(samples) {
 export function geometryIssues(samples) {
   const out = /** @type {Issue[]} */ ([]), seen = new Set();
   const add = (/** @type {Issue} */ i) => { const k = i.check + i.what; if (!seen.has(k)) { seen.add(k); out.push(i); } };
+  for (const i of layoutIssues(samples)) add(i);   // every word measured in the page: cut, outside, too small, overlapping, low contrast
   for (const { t, geom: g } of samples) {
     if (!g?.card) continue;
     const m = g.card.w * 0.03;   // safe margin: 3% of the card's width
     const texts = (g.texts || []).filter((x) => x.k !== "close" && x.k !== "tag");
     for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
       const a = texts[i], b = texts[j]; if (a.k.startsWith("headline") && b.k.startsWith("headline")) continue;
-      if (inter(a, b) > 2) add(issue("text_overlap", "critical", t, `${label(a.k)} (“${a.text}”) overlaps ${label(b.k)} (“${b.text}”)`, "Shorten the copy or reduce its size so the lines never touch.", "geometry"));
+      if (inter(glyph(a), glyph(b)) > 2) add(issue("text_overlap", "critical", t, `${label(a.k)} (“${a.text}”) overlaps ${label(b.k)} (“${b.text}”)`, "Shorten the copy or reduce its size so the lines never touch.", "geometry"));
     }
     for (const x of g.texts || []) {
       const over = (/** @type {any} */ r, /** @type {string} */ what) => { if (r && inter(x, r) > 2 && x.k !== "tag" && x.k !== "close") add(issue(what === "the picture" ? "text_subject_overlap" : "text_subject_overlap", "critical", t, `${label(x.k)} (“${x.text}”) is over ${what}`, `Move the words out of ${what}; text may only sit in its own row.`, "geometry")); };

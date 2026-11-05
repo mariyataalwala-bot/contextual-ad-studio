@@ -1,0 +1,40 @@
+{
+  "version": "vox-reference.v1",
+  "studied": "2026-11-05",
+  "source": "gallery.voxexchange.io (VOX / Hybrid in-image gallery): 368 examples listed; 72 opened on a phone viewport across 30 categories (Food 63, Auto 45, Beauty 41, House 28, Electronics 25, Health 22, Entertainment 19, Finance 17, Sport, Retail, Parenting, Pets, Fashion, Travel, Airlines, Jewellery, Real Estate, Business …) and captured at 1, 4, 8 and 12 s. Contact sheets: D:/contextual-ads/inimage/_research/vox_gallery/.",
+  "rule": "Learn the thinking, never copy an ad: no VOX layout, artwork, copy or brand asset is reproduced.",
+  "analysis": {
+    "creative_concept": "Every strong unit completes the story the article photo starts. The photo is act one; the ad is the punchline: a cycling-by-the-sea photo gets a holiday-deal stripe with a woman diving out of it (Exim Tours); a sick woman on a sofa gets the cold remedy (Bloxin); a bearded man gets a beard-care range (Kérastase); a skier gets the muscle-pain patch (Dip Hot); a child's bedroom gets the kids range with a plush octopus (IKEA Kids); a Christmas table gets the limited Christmas can (Coca-Cola). The idea is one sentence long and lives in the relationship between photo and product, not in decoration.",
+    "visual_hook": "One bold, physical moment in the first second: the product or a hero element breaks the frame — bottles burst up through the photo with real fruit, flowers and milk splashing (Mlekpol Skyr WOW); a treat pack drops in with real kibble flying (Maced WOW); a person leaps out of the stripe into the photo (Exim Tours); a plush toy climbs over the stripe's top edge (IKEA). Scale and overlap do the work; nothing sparkles.",
+    "art_direction_and_composition": "Two acts. Act 1 (WOW / Full, 3–5 s): the takeover owns the whole picture — campaign photography, the product huge and centred or diagonal, real ingredient cut-outs around it. Act 2 (Stripe, stays): a band of 22–30% of the photo height across the bottom; brand-colour field edge to edge; a fixed left-to-right order — logo or packshot, two-line headline, price/claim, CTA pill — with the packshot or a character allowed to rise above the band's top edge into the photo. The article photo stays readable above the band. Close/V icons sit top-right of the band, an ad label is always shown.",
+    "typography": "Few words, set big. Headlines are 2–4 words on at most two lines; supporting copy is one short line or none. Three registers recur: (1) the brand's own campaign lettering used as an object — hand-drawn sticker type (Mlekpol 'Pełno białka / Pełno smaku'), stacked tilted label blocks in brand red (Maced 'PRZYSMAKI / Z NATURY / NAJLEPSZE'); (2) clean bold sans in white or brand ink on the colour field (IKEA, Bloxin, Decathlon); (3) a big number as the hero when the offer is the message (Exim '1499 zł', Decathlon '399,99', Vuse '299K'). Type is never set on a busy part of the photo — it sits on the band, a solid block, or a sticker.",
+    "product_integration": "The real pack is always shown whole and large — never a thumbnail. It either sits as a clean cut-out on the band (Pedigree, Bloxin, Fantasia), overlaps the band's top edge into the photo, or is the centre of the takeover with its ingredients. Ranges are shown as a lined-up family (Kérastase, Cetaphil, Uzdrovisco). Ambassadors appear as cut-outs beside the pack, not as background.",
+    "colour_and_identity": "The band is the brand's colour at full saturation (IKEA blue, Exim magenta, Pedigree yellow, Alior purple, Play violet, Bloxin royal blue, Deichmann green) or a brand gradient (Coca-Cola's limited can). One accent colour for the CTA pill. Identity is carried by colour + logo + the brand's own type, so the unit is recognisable before it is read.",
+    "storytelling_and_progression": "Enter → hold → settle. The hook arrives (0–1 s), the product and message hold (1–4 s), the unit collapses into the stripe that stays (4 s+), sometimes cycling 2–3 product/price panels inside the stripe (Exim, IKEA, Kaufland) or playing a small muted video window inside the stripe (Air Mauritius, Kérastase, Remington).",
+    "formats_and_variations": "Stripe (bottom band, most common: 230 of 368); Full (the whole picture, then collapses to Stripe); WOW (Full plus elements bursting out of the frame); Flip (the photo turns over to reveal the brand's visual, then flips back); Stripe + Video (a small video window in the band); Product / Button / Sticker (a round badge or single product card in a corner). The same brand runs several variants (Mlekpol: three WOW versions, each with a different ingredient world).",
+    "what_makes_it_memorable": "A single unexpected physical interaction between product and photo; the brand's own colour as a solid field; the product big enough to recognise at a glance; very few words; an ending state that stays clean and useful (logo, product, one line, CTA)."
+  },
+  "principles": [
+    "Start from the article photo: the idea completes the moment it shows.",
+    "One hook in the first second, made of scale, overlap or a physical interaction — not effects.",
+    "Real photography only: the real pack, real ingredients, real campaign imagery; no drawn particles, sparkles or cartoon splashes.",
+    "The product is big and whole; it may break the band's edge, it is never cropped.",
+    "2–4 words of headline, at most one short supporting line, one CTA; a number may be the hero only when it is the client's real offer.",
+    "Type sits on solid colour, a block or a sticker — never on a busy part of a photo.",
+    "The band is the brand's own colour; identity = colour + logo + the brand's type.",
+    "Two acts: a takeover that earns attention, then a stripe that stays clean and readable.",
+    "Vary the device by brand and product; the same template with new colours is a failure."
+  ],
+  "devices": [
+    { "id": "frame-break", "what": "The pack or a hero cut-out rises from the stripe over its top edge into the photo.", "needs": ["product cut-out"] },
+    { "id": "ingredient-burst", "what": "WOW takeover: the pack bursts up through the photo with real ingredient cut-outs around it, then settles into the stripe.", "needs": ["product cut-out", "ingredient photos (real, cut out)"] },
+    { "id": "photo-completion", "what": "The product enters the article photo's own scene where it naturally belongs (on the table, in the hand's direction, at the window), then the stripe settles.", "needs": ["product cut-out"] },
+    { "id": "flip-reveal", "what": "The article photo turns over like a card to reveal the brand's campaign visual, then turns back with the stripe.", "needs": ["campaign photo (official)"] },
+    { "id": "sticker-type", "what": "The headline is set as stacked label blocks or stickers in the brand colour, slapped on one by one beside the product.", "needs": [] },
+    { "id": "hero-number", "what": "A real, client-supplied number (price, EMI, percentage) is the hero of the stripe, set huge.", "needs": ["client-supplied offer"] },
+    { "id": "range-lineup", "what": "The product family lines up across the stripe, one after another.", "needs": ["range cut-outs"] },
+    { "id": "cycling-panels", "what": "Two or three panels (products or benefits) slide through the stripe in turn.", "needs": ["2–3 product cut-outs"] },
+    { "id": "video-window", "what": "A small muted window of the brand's own film inside the stripe.", "needs": ["brand video (official)"] },
+    { "id": "full-takeover", "what": "The brand's campaign photo owns the whole picture with the name and CTA for ~4 s, then collapses to the stripe.", "needs": ["campaign photo (official)"] }
+  ]
+}

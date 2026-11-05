@@ -234,6 +234,9 @@ export function voxGeom(host) {
   const root = host && host.shadowRoot; if (!root) return null;
   const vf = /** @type {HTMLElement|null} */ (root.querySelector(".vf")), vs = /** @type {HTMLElement|null} */ (root.querySelector(".vs"));
   const op = (/** @type {Element} */ el) => parseFloat(getComputedStyle(el).opacity);
+  const busy = (/** @type {Animation} */ a) => { const t = /** @type {any} */ (a.effect)?.getComputedTiming?.(); return (a.playState === "running" || a.pending) && !!t && t.iterations !== Infinity && Number(a.currentTime ?? 0) < Number(t.endTime ?? 0); };
+  if (vf && vf.getAnimations({ subtree: true }).some(busy)) return null;   // the takeover is fading in or collapsing
+  if (vs && vs.getAnimations({ subtree: true }).some(busy)) return null;   // the stripe is sliding or fading in
   const bar = vf && op(vf) > 0.95 ? vf : vs; if (!bar) return null;
   const tx = bar.querySelector(".vtx"); if (!tx || op(tx) < 0.95) return null;
   if (bar === vs) { const t = getComputedStyle(vs).transform; if (t && t !== "none" && Math.abs(new DOMMatrix(t).f) > 1) return null; }

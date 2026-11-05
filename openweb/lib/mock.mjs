@@ -4,6 +4,7 @@
 // is sent to the publisher or any ad server. Each mock keeps a JSON sidecar of its sources (no badge on the page itself).
 import fs from "node:fs";
 import path from "node:path";
+import { fixTextLayout } from "./layout-check.mjs";
 
 export class MockError extends Error { constructor(code, message) { super(message); this.code = code; } }
 
@@ -136,7 +137,7 @@ export async function screencast(page, dir, act, size = { w: 824, h: 1830 }) {
  * `assets` (name → local file, requested as ASSET_URL + name) and `fontsCss`. Its animation starts (data-go on the
  * unit) once the page has scrolled to it, and the recording then holds for holdMs. `strict`: fail rather than fall
  * back to another image when the chosen picture is not on the rendered page.
- * @param {{ articleUrl: string, leadImage?: string|null, creativeFile?: string|null, creativeHtml?: string|null, assets?: Record<string, string>, fontsCss?: string|null, fit?: Function|null, geom?: Function|null, fontFaces?: string[], holdMs?: number, navTimeoutMs?: number, strict?: boolean, format: string, outBase: string, video?: boolean, ffmpeg?: ((args: string[]) => Promise<any>)|null, chromium?: any }} opts
+ * @param {{ articleUrl: string, leadImage?: string|null, creativeFile?: string|null, creativeHtml?: string|null, assets?: Record<string, string>, fontsCss?: string|null, fit?: Function|null, geom?: Function|string|null, fontFaces?: string[], holdMs?: number, navTimeoutMs?: number, strict?: boolean, format: string, outBase: string, video?: boolean, ffmpeg?: ((args: string[]) => Promise<any>)|null, chromium?: any }} opts
  */
 export async function renderMock({ articleUrl, leadImage, creativeFile = null, creativeHtml = null, assets = {}, fontsCss = null, fit = null, geom = null, fontFaces = [], holdMs = 4000, navTimeoutMs = 45000, strict = false, format, outBase, video = false, ffmpeg = null, chromium = null }) {
   const ext = creativeHtml ? ".html" : path.extname(creativeFile || "").toLowerCase(), type = creativeHtml ? "text/html" : TYPES[ext];
@@ -178,7 +179,13 @@ export async function renderMock({ articleUrl, leadImage, creativeFile = null, c
       if (!m) { const ims = [...(root?.querySelectorAll("img") || [])]; return !!root && ims.every((i) => i.complete && i.naturalWidth > 0); }
       return m.tagName === "VIDEO" ? m.readyState >= 2 : m.complete && m.naturalWidth > 0; }, null, { timeout: 15000 }).then(() => true, () => false);
     if (!loaded) throw new MockError("CREATIVE_NOT_RENDERED", "The creative file did not load in the browser (corrupt or unsupported encoding?)");
+    // every face the creative actually uses must have arrived before it is fitted: a font that swaps in later is wider or
+    // narrower than the one the words were fitted with (a name ran 1.5 px past its column that way)
+    await page.evaluate(() => Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 3000))])).catch(() => null);
     if (fit) await page.evaluate(`(${fit})(document.getElementById("mk-slot"))`);
+    // the last safety net for every HTML creative: words that still overflow their box shrink (never below 10 px); what
+    // still does not fit is measured while it plays and blocks approval (layout-check.mjs)
+    if (creativeHtml) await page.evaluate(`(${fixTextLayout})(document.getElementById("mk-slot"))`).catch(() => null);
     Object.assign(slot, await page.evaluate(() => { const u = document.getElementById("mk-slot"), r = (u.shadowRoot.querySelector(".u") || u).getBoundingClientRect(); return { w: r.width, h: r.height }; }));
     if (!(slot.w > 0 && slot.h > 0)) throw new MockError("CREATIVE_NOT_RENDERED", "The creative was placed but has no visible size on this page");
     await page.waitForTimeout(800);

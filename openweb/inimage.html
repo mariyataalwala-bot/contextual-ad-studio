@@ -83,6 +83,7 @@ button:disabled{opacity:.45;cursor:default}.ghost{background:#fff;color:var(--p)
     <div><label for="brand">Brand</label><input type="text" id="brand" placeholder="e.g. Bata" autocomplete="off" list="brandList"><datalist id="brandList"></datalist></div>
     <div><label for="product">Product</label><input type="text" id="product" placeholder="e.g. Power running shoes" autocomplete="off"></div>
     <div><label for="offer">Offer text (optional)</label><input type="text" id="offer" placeholder="e.g. Flat 20% off — shown as typed" autocomplete="off"></div>
+    <div style="grid-column:1/-1"><label for="brief">Campaign brief (optional)</label><textarea id="brief" rows="3" maxlength="8000" placeholder="Paste the client's brief: audience, objective, required lines, mandatory claims and disclaimers, CTA. Claims are used only if they are written here." style="width:100%;font:inherit;padding:10px;border:1px solid var(--line,#d8dbe6);border-radius:10px;resize:vertical"></textarea></div>
   </div>
   <div class="row2" id="findRow"><div><div class="bar" style="margin-top:0"><button type="button" class="ghost" id="findp">Find products</button><span class="s" id="fphint">Optional — lists the brand&rsquo;s real products of this kind, with a picture. Pick one to use its name and photo.</span></div><div class="pl" id="plist"></div></div></div>
   <div class="row2" id="clientRow" hidden><label class="drop"><input type="file" id="cfile" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm"><div><b>Upload the ready ad</b><div class="s" id="cname">PNG, JPG, GIF, WebP, MP4 or WebM · up to 40 MB · shown exactly as supplied</div></div><span id="cprev"></span></label></div>
@@ -188,7 +189,7 @@ async function go(override = null) {
   const useClient = document.querySelector('input[name="src"]:checked').value === "client";
   if (useClient && !clientAd) { $("hint").innerHTML = `<span class="err">Upload the ad file first.</span>`; return; }
   $("go").disabled = true; $("out").hidden = true; $("prog").hidden = false; shown = 0; setPct(1); setStage("search"); $("log").textContent = "";
-  let id; try { id = (await api("/studio/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(useClient ? { brand, product, clientAd } : { brand, product, offer, productImage, productThumb, style, productUpload, ...(override || {}) }) })).id; }
+  let id; try { id = (await api("/studio/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(useClient ? { brand, product, clientAd } : { brand, product, offer, brief: $("brief").value.trim(), productImage, productThumb, style, productUpload, ...(override || {}) }) })).id; }
   catch (e) { stopped(e.message); $("go").disabled = false; return; }
   for (;;) {
     await new Promise((r) => setTimeout(r, 1200));
@@ -263,8 +264,27 @@ function showResult(dir, r) {
       <span>Picture used</span><div><a href="${esc(pl.image.url)}" target="_blank" rel="noopener">${esc(pl.image.width)}×${esc(pl.image.height)}</a>${pl.image.lead ? " · lead image" : ""}</div>
       ${r.recentAds && (r.recentAds.ads?.length || r.recentAds.campaigns?.length || r.recentAds.verifiedCampaigns?.length) ? `<span>Brand reference</span><div>${(r.recentAds.verifiedCampaigns || []).length ? `Recent campaigns: ${r.recentAds.verifiedCampaigns.slice(0, 4).map((c) => `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name || c.title.slice(0, 60))}</a> (${esc(String(c.date).slice(0, 10))})`).join(" · ")}<br>` : ""}${(r.recentAds.campaigns || []).map((c) => c.source ? `<a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)).join(" · ")}${(r.recentAds.campaigns || []).length && (r.recentAds.ads || []).length ? "<br>" : ""}${(r.recentAds.ads || []).slice(0, 4).map((a) => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title.slice(0, 60))}</a>`).join(" · ")}</div>` : ""}${r.discovery?.flags?.length ? `<span>Article search</span><div>${esc(r.discovery.flags.join(" · "))}</div>` : ""}${r.userPhotoRejected ? `<span>Your photo</span><div>Not used — ${esc(r.userPhotoRejected)}</div>` : ""}<span>Inventory</span><div>${esc(pl.inventory.mediaPlan)}</div></div>
     <div class="assets">${f.product ? `<img src="${file(dir, f.product)}" alt="product">` : ""}${f.logo ? `<img src="${file(dir, f.logo)}" alt="logo">` : ""}<img src="${file(dir, f.still)}" alt="still" style="max-width:none"></div>
+    ${conceptsHtml(r)}
     <div class="note">Also considered: ${r.candidates.length} photos · ${r.rejectedArticles.length} articles skipped. Full details are saved with the ad (result.json).</div></div></div>`;
   $("out").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+// the brief (each field with its source) and the concept board: every concept, the strongest three, and the one used
+function conceptsHtml(r) {
+  const b = r.brief?.brief, c = r.concepts;
+  if (!b && !c) return r.conceptProblem ? `<div class="note">Concepts: ${esc(r.conceptProblem)}</div>` : "";
+  const val = (x) => Array.isArray(x.value) ? x.value.join("; ") : x.value;
+  const brief = b ? `<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Campaign brief${r.brief.hadClientBrief ? "" : " — no client brief given"}${r.briefGaps?.length ? ` · missing: ${esc(r.briefGaps.join(", ").replace(/_/g, " "))}` : ""}</summary>
+    <div class="kv" style="margin-top:8px">${Object.entries(b).filter(([, x]) => val(x)).map(([k, x]) => `<span>${esc(k.replace(/_/g, " "))}</span><div>${esc(val(x))} <span class="s" style="font-size:11.5px">(${esc(x.source)})</span></div>`).join("")}</div>
+    ${r.brief.dropped?.length ? `<div class="note">Left out (not in the client's words): ${esc(r.brief.dropped.join("; "))}</div>` : ""}</details>` : "";
+  if (!c) return brief;
+  const top = new Set((c.selected || []).map((x) => x.n)), used = r.conceptUsed?.n;
+  const card = (x, i) => `<div style="border:1px solid var(--line,#e3e6ef);border-radius:12px;padding:12px 14px;margin:8px 0;${top.has(i + 1) ? "border-color:#2f5bff;" : ""}">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${i + 1}. ${esc(x.name)}</b><span class="s" style="font-size:12px">${esc(x.territory)} · ${esc(x.format)} · ${esc(x.device)}${x.needs_generated_imagery ? " · needs generated imagery" : ""}${used === i + 1 ? ` · <b style='color:#2f5bff'>used for this ad${r.conceptUsed.deviceBuilt ? "" : ` (its copy and art direction; its ${esc(x.device)} device is not built yet, so it was made as ${esc(r.conceptUsed.renderedAs || "VOX Full")})`}</b>` : top.has(i + 1) ? " · <b>top 3</b>" : ""}</span></div>
+    <div style="margin:6px 0 4px">${esc(x.idea)}</div>
+    <div class="s" style="font-size:12.5px"><b>Visual:</b> ${esc(x.visual_execution)}<br><b>Product:</b> ${esc(x.product_placement)}<br><b>Copy:</b> “${esc(x.headline)}”${x.support ? ` — ${esc(x.support)}` : ""} [${esc(x.cta)}]<br><b>Art direction:</b> ${esc([x.art_direction?.type, x.art_direction?.lighting, x.art_direction?.composition].filter(Boolean).join(" · "))} ${(x.art_direction?.palette || []).map((h) => `<i style="display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:middle;background:${esc(h)}"></i>`).join("")}<br><b>Why:</b> ${esc(x.why)}<br><b>Scores:</b> stop ${x.scores?.stopping_power} · brand ${x.scores?.brand_fit} · article ${x.scores?.article_fit} · feasible ${x.scores?.feasibility}</div></div>`;
+  return `${brief}<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">${c.concepts.length} creative concepts · ${c.validation?.territories || 0} territories${c.validation?.ok ? "" : ` · ${c.validation.problems.length} check note(s)`}</summary>
+    ${c.article && c.placedOn && c.article !== c.placedOn ? `<div class="note">Written for the best shortlisted article (“${esc(c.article)}”) while the articles were checked; the ad was placed on “${esc(c.placedOn)}”.</div>` : ""}
+    ${c.validation?.ok ? "" : `<div class="note">${esc(c.validation.problems.slice(0, 6).join("; "))}</div>`}${c.concepts.map(card).join("")}</details>`;
 }
 async function loadGallery() {
   try { const l = await api("/studio/list"); if (!l.length) return;

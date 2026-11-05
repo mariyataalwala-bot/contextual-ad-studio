@@ -17,6 +17,10 @@ import { discoverArticles, discoverCampaigns } from "./discover.mjs";
 import { stripHtml, fitStrip, STRIP_VERSION, STYLES, styleFontsUrl, styleFontFaces } from "./strip.mjs";
 import { storyHtml, STORY_VERSION, MOTIFS, hookFor } from "./story.mjs";
 import { voxHtml, fitVox, voxGeom, VOX_LAYOUTS, VOX_VERSION } from "./vox.mjs";
+import { withLayout } from "./layout-check.mjs";
+import { extractBrief, briefGaps, allowedClaims } from "./creative-brief.mjs";
+import { makeConceptBoard } from "./concept-board.mjs";
+import { loadGuideline } from "./brand-guidelines.mjs";
 import { sceneHtml, sceneVersion, directorPrompt, deviceFor, endStyle, DIRECTOR_SCHEMA, DIRECTOR_VERSION, DEVICES } from "./director.mjs";
 import { norm, sha256 } from "./text.mjs";
 import { findBrand, brandBrief, bannedReason, namesBrand, ownNames } from "./brands.mjs";
@@ -372,7 +376,7 @@ const reEsc = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // become "Zomato" in "Order fresh food on Zomato").
 export const withRealName = (text, typed, found, brand) => {
   const real = String(found || "").replace(new RegExp(`^${reEsc(brand)}\\s*`, "i"), "").trim();
-  if (!real || real.split(/\s+/).length > 5 || /^(explore|discover|shop|buy|order|try|get|taste|enjoy|see|find|new|various)\b/i.test(real) || !typed || String(found).toLowerCase() === String(typed).toLowerCase() || real.toLowerCase() === String(brand).toLowerCase()) return text;
+  if (!real || String(text).toLowerCase().includes(real.toLowerCase()) || real.split(/\s+/).length > 5 || /^(explore|discover|shop|buy|order|try|get|taste|enjoy|see|find|new|various)\b/i.test(real) || !typed || String(found).toLowerCase() === String(typed).toLowerCase() || real.toLowerCase() === String(brand).toLowerCase()) return text;
   return String(text).replace(new RegExp(`(^|[^\\w])${reEsc(typed)}(?=$|[^\\w])`, "ig"), (_, pre) => pre + real);
 };
 // copy kept to about n words without cutting a phrase in half: up to two extra words are allowed (the strip fits text
@@ -386,7 +390,7 @@ export const words = (s, n) => {
 };
 
 /**
- * @param {{ brand: string, product: string, discovery?: { fc: any, campaigns?: (brand: string) => Promise<any> }|null, recentAds?: ((q: { brand: string, product?: string }) => Promise<any[]>)|null, offer?: string, productImage?: string, productThumb?: string, override?: any, campaign?: any, style?: string, brands?: any, clientAd?: { file: string, type: "image"|"video", name?: string, seconds?: number }|null, workDir: string, indexDir?: string, studio: any, cfg: any, store: any,
+ * @param {{ brand: string, product: string, discovery?: { fc: any, campaigns?: (brand: string) => Promise<any> }|null, recentAds?: ((q: { brand: string, product?: string }) => Promise<any[]>)|null, offer?: string, briefText?: string, productImage?: string, productThumb?: string, override?: any, campaign?: any, style?: string, brands?: any, clientAd?: { file: string, type: "image"|"video", name?: string, seconds?: number }|null, workDir: string, indexDir?: string, studio: any, cfg: any, store: any,
  *   ask: Function, fetchImpl?: any, py: (args: string[]) => Promise<string>, ffmpeg: (args: string[]) => Promise<any>, chromium?: any, firecrawl?: { key: string }|null, productFile?: string|null,
  *   signal?: AbortSignal, say?: (pct: number, stage: string, msg?: string) => void, qa?: boolean, compact?: boolean }} o
  */
@@ -424,6 +428,10 @@ export async function makeInImage(o) {
   if (known) result.brandProfile = { id: known.id, name: known.name, sub: known.sub, category: known.category };
   const official = (h) => !!h && (brandHost(h, brand) || (known?.domains || []).some((d) => { const x = d.replace(/^www\./, ""); return h === x || h.endsWith("." + x); }));
   const client = o.clientAd || null;   // the client's own creative (image or video file): placed as it is, nothing is generated
+  // the campaign brief, understood before anything is made: the client's own brief text when given (claims and
+  // disclaimers only from it), else brand knowledge and the guideline, each field marked with its source
+  const briefP = client ? null : extractBrief({ brand, product, briefText: o.briefText || "", ask, known, guideline: (() => { try { return loadGuideline(brand); } catch { return null; } })(),
+    placement: { platform: "In-Image on news articles, phone, plays muted", aspect: "the article photo's (landscape, about 16:9)" } }).catch(() => null);
   if (client) result.creative = { source: "client", file: path.basename(client.file), type: client.type, name: client.name || null };
   try {
     // 1) product pictures, logo candidates and the latest articles — all at once
@@ -729,6 +737,11 @@ export async function makeInImage(o) {
     let scored = /** @type {any[]} */ ([]), ok = /** @type {any[]} */ ([]), anyPictures = false, k0 = 0;
     let adRef = null;   // the client's creative as the AI sees it (a frame of a video)
     if (client) { adRef = path.join(cand, "client_ad.jpg"); await ffmpeg(["-loglevel", "error", "-y", ...(client.type === "video" ? ["-ss", "1.5"] : []), "-i", client.file, "-vf", "scale=640:-2", "-frames:v", "1", adRef]).catch(() => { adRef = null; }); }
+    // the concept board is written while the articles are read (it would not fit the 2-minute budget after them): it
+    // starts from the best shortlisted article, which is usually the one placed (the board records which it used)
+    const boardP = client || studio.creative?.conceptBoard === false || !briefP ? null
+      : briefP.then((cb) => cb && makeConceptBoard({ ask, brief: cb, article: { headline: usableShort[0]?.title || "" }, effort: "medium" }))
+        .catch((e) => { result.conceptProblem = String(e.message).slice(0, 200); return null; });
     // two rounds at most: the first shortlisted articles; then (time allowing) the rest of the shortlist — or a fresh
     // shortlist of other articles when it runs out — instead of stopping at the first set that does not fit
     for (let round = 1; round <= (ov ? 1 : 2) && !ok.length; round++) {   // an approved override reads only its own article
@@ -845,6 +858,23 @@ export async function makeInImage(o) {
       const fontDir = path.join(o.indexDir || path.join(workDir, "..", ".."), "_fonts");
       const extra = await styleFonts(style, fontDir, fetchImpl).catch(() => null);   // no font → the design's fallback font
       if (extra) { fontsCss += "\n" + extra.css; Object.assign(files, extra.files); }
+      // the concept board: ten or more genuinely different ideas from the brief, the VOX reference and this article; the
+      // strongest one MediaKart renders today supplies the copy (the others are shown for the pitch, not faked)
+      const cb = await briefP;
+      if (cb) { result.brief = cb; result.briefGaps = briefGaps(cb); }
+      if (cb && boardP) {
+        say(66, "render", "Choosing the strongest of the creative concepts…");
+        const board = await withTimeout(timed(boardP, 40000), 40000, "the concept board")
+          .catch((e) => { result.conceptProblem = String(e.message).slice(0, 200); return null; });
+        if (board) {
+          result.concepts = { ...board, article: usableShort[0]?.title || "", placedOn: ok[0]?.a.headline || "" };
+          const use = board.use;
+          if (use) {
+            copy = { ...copy, headline: words(use.headline, studio.copy.maxHeadlineWords) || copy.headline, subline: offer ? copy.subline : (use.support ? words(use.support, studio.copy.maxSublineWords) : copy.subline), cta: cb.brief.cta?.source === "client brief" ? words(cb.brief.cta.value, 3) : copy.cta };
+            result.copy = copy; result.conceptUsed = { n: use.n, name: use.name, territory: use.territory, device: use.device, deviceBuilt: use.deviceBuilt, renderedAs: result.creative?.format || layoutName };
+          }
+        }
+      }
       const layout = layoutName;
       const look = { brand, ...copy, colour: result.brandLook.colour, accent: result.brandLook.accent, productUrl: files["product.png"] ? ASSET_URL + "product.png" : null, productMode, logoUrl: logoFile ? ASSET_URL + "logo" + path.extname(logoFile) : null, logoKind: result.brandLook.logo?.kind, logoInk: result.brandLook.logo?.ink, logoLight: result.brandLook.logo?.light, logoReverseUrl: logoFile && logoReverseFile ? ASSET_URL + "logo_reverse.png" : null, style, motif };
       if (VOX_LAYOUTS.includes(layout)) {
@@ -897,7 +927,7 @@ export async function makeInImage(o) {
           ? await renderMock({ articleUrl: c.a.url, leadImage: c.im.finalUrl || c.im.src, format: "in-image", outBase: path.join(workDir, base), video: true, strict: true,
             creativeFile: client.file, holdMs: clientHold, navTimeoutMs: 25000, ffmpeg, chromium: o.chromium })
           : await renderMock({ articleUrl: c.a.url, leadImage: c.im.finalUrl || c.im.src, format: "in-image", outBase: path.join(workDir, base), video: true, strict: true,
-            creativeHtml: htmlFor(c), assets: files, fontsCss, fontFaces, fit: VOX_LAYOUTS.includes(result.creative?.format) ? fitVox : fitStrip, geom: VOX_LAYOUTS.includes(result.creative?.format) ? voxGeom : null, holdMs: studio.creative.seconds * 1000, navTimeoutMs: 25000, ffmpeg, chromium: o.chromium });
+            creativeHtml: htmlFor(c), assets: files, fontsCss, fontFaces, fit: VOX_LAYOUTS.includes(result.creative?.format) ? fitVox : fitStrip, geom: withLayout(VOX_LAYOUTS.includes(result.creative?.format) ? voxGeom : null), holdMs: studio.creative.seconds * 1000, navTimeoutMs: 25000, ffmpeg, chromium: o.chromium });
         chosen = c;
         if (!client) fs.writeFileSync(path.join(workDir, "creative.html"), `<!doctype html><meta charset="utf-8"><!-- ${result.creative.version} (${style}, ${result.director?.device || hook}): open inside the mock renderer (assets are served from ${ASSET_URL}) -->\n${htmlFor(c)}`);
         break;
@@ -931,7 +961,7 @@ export async function makeInImage(o) {
       const left = Math.max(25000, (budget() + 55 - (Date.now() - t0) / 1000) * 1000);
       const productPng = path.join(workDir, "assets", "product.png");
       result.qa = await withTimeout(runQa({ file: out.mp4, kind: "inimage", ask, workDir, brand, product, brandNames: ownNames(known).concat([brand]), productNames: [product, result.productInfo?.name || ""].filter(Boolean), texts: said,
-        allowedSource: `${product} ${known ? brandBrief(known) : ""} ${offer}`, supplied: [offer].filter(Boolean), expected: { minSeconds: 3 }, geometry: out.geometry?.length ? out.geometry : null, requireGeometry: !client && VOX_LAYOUTS.includes(result.creative?.format), transitions: [], introSeconds: 0,
+        allowedSource: `${product} ${known ? brandBrief(known) : ""} ${offer} ${allowedClaims(result.brief).join(" ")}`, supplied: [offer, ...allowedClaims(result.brief)].filter(Boolean), expected: { minSeconds: 3 }, geometry: out.geometry?.length ? out.geometry : null, requireGeometry: !client, transitions: [], introSeconds: 0,
         refs: { logo: typeof logoFile === "string" && logoFile && fs.existsSync(logoFile) ? logoFile : null, product: !client && fs.existsSync(productPng) && !result.brandOnly ? productPng : null },
         safety: { status: "safe", note: client ? "The unit is the client's own creative, shown as supplied." : "" }, frames: 10, aiTimeoutMs: Math.min(70000, left - 5000),
         reviewNotes: client ? "The unit over the article photo is the CLIENT'S OWN creative, shown as supplied: judge only whether it covers a person's face or body, the article's main subject, or important text in the article." : "The unit covers the lower part of the article's photo: judge whether it covers a person's face or body or the key action in that photo, and the text inside the unit." }), left, "The quality checks")

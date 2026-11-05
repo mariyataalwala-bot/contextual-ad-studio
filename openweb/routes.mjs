@@ -131,7 +131,7 @@ export function createOpenWeb({ dataDir, ask = null, provider = () => "none", ff
   // In-Image Studio: brand + product → product found online → strip creative → relevant article picture → mock video
   function studioStart(b) {
     if (isLowMemory()) return { code: 503, body: { error: "In-Image records its video in a browser. " + LOW_MEMORY_WHY } };
-    const brand = String(b.brand || "").trim().slice(0, 60), product = String(b.product || "").trim().slice(0, 100), offer = String(b.offer || "").trim().slice(0, 60), productImage = String(b.productImage || "").trim().slice(0, 2000), productThumb = String(b.productThumb || "").trim().slice(0, 2000);
+    const brand = String(b.brand || "").trim().slice(0, 60), product = String(b.product || "").trim().slice(0, 100), offer = String(b.offer || "").trim().slice(0, 60), briefText = String(b.brief || "").trim().slice(0, 8000), productImage = String(b.productImage || "").trim().slice(0, 2000), productThumb = String(b.productThumb || "").trim().slice(0, 2000);
     if (!brand || !product) return { code: 400, body: { error: "Type the brand and the product." } };
     if (productImage && !/^https:\/\//i.test(productImage)) return { code: 400, body: { error: "The product photo link must start with https://" } };
     const refusal = studioRefusal(brands, brand, product);
@@ -160,7 +160,7 @@ export function createOpenWeb({ dataDir, ask = null, provider = () => "none", ff
     const end = (status, outcome, error) => { if (j.status !== "running") return false; Object.assign(j, { status, outcome, tEnd: Date.now() }); if (error) j.error = error; if (studioBusy === j.id) studioBusy = null; return true; };
     const ctl = new AbortController(), limitS = studio.budgetSeconds + 75;
     const dog = setTimeout(() => { ctl.abort(); if (end("failed", "failed", `Stopped: the run took longer than ${limitS} s (last step: ${j.stage}). Nothing was placed.`)) log(j, j.error); }, limitS * 1000);
-    makeInImage({ compact: provider() === "openai", discovery: { fc: fcFor(), campaigns: campaignsFor }, recentAds: findAds, brand, product, offer, productImage, productThumb: /^https:\/\//i.test(productThumb) ? productThumb : "", style, clientAd, brands, workDir, indexDir: studioRoot, studio, cfg, store, ask, fetchImpl, py, ffmpeg, chromium, campaign: ffmpeg ? campaignImage : null, firecrawl: firecrawl(), signal: ctl.signal, say, productFile, override })
+    makeInImage({ compact: provider() === "openai", discovery: { fc: fcFor(), campaigns: campaignsFor }, recentAds: findAds, brand, product, offer, briefText, productImage, productThumb: /^https:\/\//i.test(productThumb) ? productThumb : "", style, clientAd, brands, workDir, indexDir: studioRoot, studio, cfg, store, ask, fetchImpl, py, ffmpeg, chromium, campaign: ffmpeg ? campaignImage : null, firecrawl: firecrawl(), signal: ctl.signal, say, productFile, override })
       .then((r) => { if (end("done", r.status || "success")) { j.result = r; j.pct = 100; log(j, `Ad ready in ${r.seconds} s (${j.outcome}${r.status === "partial" ? ": " + r.statusWhy : ""}).`); } })
       .catch((e) => { if (end("failed", e.status || "failed", e.message)) { j.needsInput = e.needsInput || null; j.overrideOffer = e.overrideOffer || null; log(j, `Stopped (${j.outcome}): ` + e.message); } try { fs.writeFileSync(path.join(workDir, "error.txt"), e.stack || e.message); } catch { /* best effort */ } })
       .finally(() => clearTimeout(dog));

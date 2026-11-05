@@ -534,3 +534,9 @@ test("no underline in any ad: every design carries a no-underline rule and none 
     assert.doesNotMatch(html, /text-decoration:\s*underline/, `${style}: nothing underlines`);
   }
 });
+
+test("withRealName never doubles a name the line already carries", async () => {
+  const { withRealName } = await import("../../openweb/lib/studio.mjs");
+  assert.equal(withRealName("The Dyson Supersonic hair dryer", "hair dryer", "Dyson Supersonic hair dryer", "Dyson"), "The Dyson Supersonic hair dryer");
+  assert.equal(withRealName("Meet the new hair dryer", "hair dryer", "Dyson Supersonic hair dryer", "Dyson"), "Meet the new Supersonic hair dryer");
+});

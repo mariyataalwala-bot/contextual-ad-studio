@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { tidyPage, screencast, ASSET_URL } from "./mock.mjs";
+import { textLayout } from "./layout-check.mjs";
 
 const MOBILE_UA = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36";
 const TYPES = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".mp4": "video/mp4", ".webm": "video/webm", ".mov": "video/quicktime" };
@@ -53,9 +54,12 @@ export async function recordTwoInOne({ fontCss = "", introSeconds = 2.3, article
       const started = Date.now();
       await page.evaluate("window.__mk.open()");
       // the layout is measured while it plays: once the words have arrived, again when the chips are in, and just before the end
-      for (const at of [introSeconds + 2.3, introSeconds + 5.3, Math.max(introSeconds + 6.1, seconds - 1.2)].filter((x) => x < seconds)) {
+      // the opening is measured too (its words were never checked before): just before it hands over to the unit
+      const host = `(document.getElementById("mk-2in1") || document.getElementById("veil"))`;
+      for (const at of [...(introSeconds > 1 ? [introSeconds - 0.4] : []), introSeconds + 2.3, introSeconds + 5.3, Math.max(introSeconds + 6.1, seconds - 1.2)].filter((x) => x < seconds)) {
         const wait = at * 1000 - (Date.now() - started); if (wait > 0) await page.waitForTimeout(wait);
-        geometry.push({ t: at, geom: await page.evaluate("window.__mk.geom()").catch(() => null) });
+        const area = at < introSeconds ? "#intro" : "#unit";
+        geometry.push({ t: at, geom: await page.evaluate(`(() => { const layout = (${textLayout})(${host}, ${JSON.stringify({ area })}); return Object.assign(${at < introSeconds ? "{ kind: \"layout\" }" : "window.__mk.geom() || {}"}, { layout }); })()`).catch(() => null) });
       }
       await page.waitForTimeout(Math.max(0, Math.round(seconds * 1000) - (Date.now() - started)));
     }, { w: SCREEN.w * SCREEN.scale, h: SCREEN.h * SCREEN.scale });
