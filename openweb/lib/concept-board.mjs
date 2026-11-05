@@ -16,7 +16,7 @@ export const TERRITORIES = ["surreal CGI", "visual illusion / forced perspective
 export const MIN_CONCEPTS = 10, MIN_TERRITORIES = 7;
 const TERR = new Set(TERRITORIES.map((t) => t.toLowerCase()));
 // the devices MediaKart renders automatically today (VOX Full → Stripe); the rest can be pitched but are not built yet
-export const BUILT_DEVICES = ["full-takeover"];
+export const BUILT_DEVICES = ["full-takeover", "frame-break"];
 
 export const loadReference = (file = REFERENCE_FILE) => JSON.parse(fs.readFileSync(file, "utf8"));
 
@@ -113,6 +113,17 @@ export function selectConcepts(board, { brief = null, take = 3, renderable = fal
   const out = [], used = new Set();
   for (const c of ranked) { if (used.has(c.territory)) continue; used.add(c.territory); out.push(c); if (out.length >= take) break; }
   return out;
+}
+
+/**
+ * The concept the ad is made from: the best clean one whose device can be built for THIS ad (`can` knows the product
+ * cut-out and the photo); else the best clean concept, its copy going on the built format and labelled as such.
+ * @param {any} board @param {{ brief?: any, can?: (device: string) => boolean }} [o]
+ */
+export function chooseConcept(board, { brief = null, can = (d) => BUILT_DEVICES.includes(d) } = {}) {
+  const ranked = selectConcepts(board, { brief, take: 99 });
+  const ok = ranked.find((c) => BUILT_DEVICES.includes(c.device) && !c.needs_generated_imagery && can(c.device));
+  return ok ? { ...ok, deviceBuilt: true } : ranked[0] ? { ...ranked[0], deviceBuilt: false } : null;
 }
 
 /** The territories split into `n` groups, round-robin (so each call gets a mix of photographic, graphic and conceptual ones). */

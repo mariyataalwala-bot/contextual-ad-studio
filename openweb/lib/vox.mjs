@@ -12,7 +12,7 @@
 import { logoMode, contrast, luminance } from "./strip.mjs";
 
 export const VOX_VERSION = "vox.v1";
-export const VOX_LAYOUTS = ["vox-stripe", "vox-full"];
+export const VOX_LAYOUTS = ["vox-stripe", "vox-full", "vox-break"];
 export const VOX_FULL_MS = 4200;   // the takeover holds this long, then the host gets data-go2 and it collapses
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -152,8 +152,66 @@ ${STRIPE_CSS("data-go2")}
 <div class="vw vox-full" data-vox="full"><div class="vf" data-go2="${VOX_FULL_MS}">${p.cell}${p.logo}${p.text}<div class="vic"><i>i</i><i>&times;</i></div></div>${stripeBody(p)}</div>`;
 }
 
-/** the creative for a layout ("vox-stripe" | "vox-full") */
-export const voxHtml = (layout, o) => layout === "vox-stripe" ? voxStripeHtml(o) : voxFullHtml(o);
+/**
+ * Frame-break (learned from the VOX gallery — IKEA Kids, Exim Tours, Mlekpol, Pedigree): a band in the brand's own colour
+ * slides up over the bottom of the article photo and the real pack rises out of it, over the band's top edge, into the
+ * photo — big, whole, grounded by its shadow. The band carries the headline (the concept's line), the product name, the
+ * button and the logo. Needs a clean pack cut-out (productMode alpha / plain-bg); the caller falls back otherwise.
+ * Uses the stripe's classes (.vs, .vph, .vtx, .vlg) so fitVox, voxGeom and the QA checks measure it like a stripe.
+ * @param {Record<string, any>} o stripHtml's options plus productName
+ */
+export function voxBreakHtml(o) {
+  let c = hex(o.colour) || "#1d2b53";
+  const ink = contrast(c, "#ffffff") >= 4.5 ? "#ffffff" : "#141414";
+  const head = String(o.headline || "").trim(), name = o.productName ? shortName(o.productName, o.brand) : "";
+  const big = head || name || o.brand, small = head && name && name.toLowerCase() !== head.toLowerCase() ? name : String(o.subline || "").trim();
+  // the logo: straight on the brand colour when it stands out; else the brand's own reversed logo; else a small tab
+  const direct = o.logoUrl && logoMode({ kind: o.logoKind || "mark", ink: o.logoInk, behind: c }) === "colour";
+  const logo = direct ? `<div class="vlg"><img src="${esc(o.logoUrl)}" alt="${esc(o.brand)}"></div>`
+    : o.logoReverseUrl && ink === "#ffffff" ? `<div class="vlg"><img src="${esc(o.logoReverseUrl)}" alt="${esc(o.brand)}"></div>`
+    : o.logoUrl ? `<div class="vlg vlg-tab"><img src="${esc(o.logoUrl)}" alt="${esc(o.brand)}"></div>` : `<div class="vlg vlg-text">${esc(o.brand)}</div>`;
+  const pack = o.productUrl ? `<div class="vph vph-break"><img src="${esc(o.productUrl)}" alt=""></div>` : "";
+  // the button sits under the logo in the side column (as in VOX's IKEA / Pedigree stripes), so the middle keeps two tiers
+  const text = `<div class="vtx"><div class="vnm">${esc(big)}</div>${small ? `<div class="vln">${esc(small)}</div>` : ""}</div><div class="vside">${logo}<div class="vcta">${esc(o.cta || "Shop now")}</div></div>`;
+  const side = o.side === "right" ? "right" : "left";   // the pack rises on the side of the photo that holds no face
+  return `<style>
+${BASE(c, ink)}
+.vs.vs-break{position:absolute;left:0;right:0;bottom:0;height:min(max(27cqh,25cqw),40cqh);background:${c};box-shadow:0 -.5cqw 2cqw rgba(0,0,0,.22);overflow:visible;transform:translateY(102%)}
+.vs-break .vph-break{left:2.4cqw;bottom:1.4cqw;width:29%;height:180%;padding:0;background:none;overflow:visible;opacity:0;transform:translateY(28%) scale(.9);transform-origin:50% 100%}
+.vs-break .vph-break img{object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 1.1cqw 1.3cqw rgba(0,0,0,.32)) drop-shadow(0 .2cqw .3cqw rgba(0,0,0,.18))}
+.vs-break .vtx{left:calc(29% + 5cqw);right:27cqw;top:3.6cqw;bottom:3.6cqw;opacity:1}
+.vs-break.r .vph-break{left:auto;right:2.4cqw}
+.vs-break.r .vtx{left:27cqw;right:calc(29% + 5cqw)}
+.vs-break .vside{position:absolute;right:3.6cqw;width:21cqw;top:3.6cqw;bottom:3.6cqw;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1.2cqw}
+.vs-break.r .vside{right:auto;left:3.6cqw}
+.vs-break .vside .vlg{position:relative;inset:auto;flex:1 1 auto;min-height:0;width:100%}
+.vs-break .vside .vcta{margin:0;font-size:max(10.5px,2.5cqw);white-space:nowrap;letter-spacing:.04em;padding:.62em 1.05em;max-width:100%}
+.vs-break .vnm{text-transform:none;letter-spacing:-.025em;line-height:1.04;color:${ink};font-size:var(--vfs,5.6cqw);text-shadow:none}
+.vs-break .vln{color:${ink};opacity:.82;letter-spacing:.04em;font-size:var(--vfl,2.3cqw);margin-top:.45em}
+.vs-break .vcta{background:${ink};color:${c};border-radius:99cqw;padding:.72em 1.45em;box-shadow:0 .3cqw .9cqw rgba(0,0,0,.18)}
+.vs-break .vlg-tab{background:#fff;border-radius:.8cqw;padding:.7cqw 1cqw;flex:0 1 auto;max-height:55%}
+.vs-break .vlg-text{color:${ink};font-size:4.6cqw;letter-spacing:.01em}
+.vs-break .vic{top:.9cqw;right:.9cqw}
+.vs-break .vic i{width:2.4cqw;height:2.4cqw;font-size:1.5cqw;line-height:2.1cqw;opacity:.9}
+.vs-break .vtx>*,.vs-break .vside>*{opacity:0}
+:host([data-go]) .vs{animation:vsUp .55s cubic-bezier(.2,.8,.2,1) forwards}
+:host([data-go]) .vs-break .vph-break{animation:vbRise .8s .3s cubic-bezier(.2,1.25,.35,1) forwards,vbFloat 3.2s 1.3s ease-in-out infinite alternate}
+:host([data-go]) .vs-break .vnm{animation:vbIn .5s .55s ease-out forwards}
+:host([data-go]) .vs-break .vln{animation:vbIn .5s .7s ease-out forwards}
+:host([data-go]) .vs-break .vcta{animation:vbIn .5s .85s ease-out forwards}
+:host([data-go]) .vs-break .vlg{animation:vbIn .5s .75s ease-out forwards}
+:host([data-go]) .vs-break .vic{animation:vFade .4s 1s ease-out forwards}
+@keyframes vsUp{to{transform:none}}
+@keyframes vFade{to{opacity:1}}
+@keyframes vbIn{to{opacity:1}}
+@keyframes vbRise{to{opacity:1;transform:none}}
+@keyframes vbFloat{from{translate:0 0}to{translate:0 -1.4%}}
+</style>
+<div class="vw vox-break" data-vox="break"><div class="vs vs-break${side === "right" ? " r" : ""}">${pack}${text}<div class="vic" data-ui><i>i</i><i>&times;</i></div></div></div>`;
+}
+
+/** the creative for a layout ("vox-stripe" | "vox-full" | "vox-break") */
+export const voxHtml = (layout, o) => layout === "vox-stripe" ? voxStripeHtml(o) : layout === "vox-break" ? voxBreakHtml(o) : voxFullHtml(o);
 
 // Runs inside the page after the unit is placed (self-contained: it is stringified). The client's hard rule: text, logo
 // and product are never cut, trimmed or overlapping. Every size starts at least 10 px (legible on a phone); then, in
@@ -162,7 +220,7 @@ export const voxHtml = (layout, o) => layout === "vox-stripe" ? voxStripeHtml(o)
 //   the name shrinks → the logo shrinks (scaled, so its aspect ratio is kept) → the line shrinks, then is dropped →
 //   the button's text shrinks. Nothing is ever clipped; whatever still does not fit is reported on the host
 //   (data-vox-fit="fail: …"), which the QA geometry check turns into a blocking issue.
-/* global getComputedStyle, document, innerWidth, innerHeight, DOMMatrix */
+/* global getComputedStyle, document, innerWidth, innerHeight, DOMMatrix, DOMRect */
 export function fitVox(host) {
   const root = host.shadowRoot; if (!root) return;
   const vw = /** @type {HTMLElement|null} */ (root.querySelector(".vw")); if (!vw) return;
@@ -193,17 +251,23 @@ export function fitVox(host) {
   for (const tx of /** @type {HTMLElement[]} */ ([...root.querySelectorAll(".vtx")])) {
     const bar = /** @type {HTMLElement} */ (tx.parentElement);
     const nm = /** @type {HTMLElement|null} */ (tx.querySelector(".vnm")), ln = /** @type {HTMLElement|null} */ (tx.querySelector(".vln")), cta = /** @type {HTMLElement|null} */ (tx.querySelector(".vcta"));
-    const lg = /** @type {HTMLElement|null} */ (bar.querySelector(":scope > .vlg")), cell = bar.querySelector(":scope > .vph");
+    const lg = /** @type {HTMLElement|null} */ (bar.querySelector(":scope > .vlg, :scope > .vside > .vlg")), cell = bar.querySelector(":scope > .vph");
     if (!nm) continue;
     const size = (/** @type {HTMLElement|null} */ el) => (el ? parseFloat(getComputedStyle(el).fontSize) / unit : 0);
     const set = (/** @type {string} */ v, /** @type {number} */ f) => tx.style.setProperty(v, f.toFixed(2) + "cqw");
     for (const [v, el] of /** @type {[string, HTMLElement|null][]} */ ([["--vfs", nm], ["--vfl", ln], ["--vfc", cta]])) if (el && size(el) < px10) set(v, px10);
     const lines = (/** @type {HTMLElement} */ el) => el.offsetHeight / (parseFloat(getComputedStyle(el).lineHeight) || 1);
-    const over = () => tx.scrollHeight > tx.clientHeight + 1 || tx.scrollWidth > tx.clientWidth + 1 || nm.scrollWidth > nm.clientWidth + 1 || (!!cta && cta.scrollWidth > cta.clientWidth + 1) || lines(nm) > 2.1;
+    // centred content overflows both ways and scrollHeight sees only the bottom: the letters are compared with the box too
+    // (stricter than the gate's 15% em-box slack, so whatever the fitter accepts the gate accepts too)
+    const letters = (/** @type {HTMLElement} */ el) => { const r = ink(el), g = 0.08 * parseFloat(getComputedStyle(el).fontSize); return { top: r.top + g, bottom: r.bottom - g }; };
+    const outY = () => { const t = R(tx), a = letters(nm), z = ln && ln.isConnected ? letters(ln) : a; return a.top < t.top - 1 || Math.max(a.bottom, z.bottom) > t.bottom + 1; };
+    const over = () => tx.scrollHeight > tx.clientHeight + 1 || tx.scrollWidth > tx.clientWidth + 1 || nm.scrollWidth > nm.clientWidth + 1 || (!!cta && cta.scrollWidth > cta.clientWidth + 1) || lines(nm) > 2.1 || outY();
     const clash = () => {
       const b = R(bar), m = b.width * 0.03, pic = cell ? R(cell) : null;
       const img = lg && lg.querySelector("img");
-      const boxes = /** @type {[string, DOMRect|null][]} */ ([["logo", lg ? (img ? R(img) : ink(lg)) : null], ["name", ink(nm)], ["line", ln && ln.isConnected ? ink(ln) : null], ["button", cta ? R(cta) : null]]).filter((x) => x[1] && x[1].width > 0);
+      // words are measured by their letters: the em-box (ascent + descent) is about 12% of the size taller than them top and bottom
+      const glyph = (/** @type {HTMLElement} */ el) => { const r = ink(el), g = 0.12 * parseFloat(getComputedStyle(el).fontSize); return new DOMRect(r.left, r.top + g, r.width, Math.max(1, r.height - 2 * g)); };
+      const boxes = /** @type {[string, DOMRect|null][]} */ ([["logo", lg ? (img ? R(img) : glyph(lg)) : null], ["name", glyph(nm)], ["line", ln && ln.isConnected ? glyph(ln) : null], ["button", cta ? R(cta) : null]]).filter((x) => x[1] && x[1].width > 0);
       const inside = (/** @type {DOMRect} */ r) => r.left >= b.left + m - 0.5 && r.right <= b.right - m + 0.5 && r.top >= b.top + m - 0.5 && r.bottom <= b.bottom - m + 0.5;
       const hit = (/** @type {DOMRect} */ a, /** @type {DOMRect} */ c) => Math.min(a.right, c.right) - Math.max(a.left, c.left) > 0.5 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 0.5;
       for (let i = 0; i < boxes.length; i++) {
@@ -243,7 +307,7 @@ export function voxGeom(host) {
   const R = (/** @type {Element} */ el) => { const b = el.getBoundingClientRect(); return { x: +b.x.toFixed(1), y: +b.y.toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1) }; };
   const ink = (/** @type {Element} */ el) => { const r = document.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect(); return b.width ? { x: +b.x.toFixed(1), y: +b.y.toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1) } : R(el); };
   const t = (/** @type {string} */ k, /** @type {Element|null} */ el, box = ink) => { if (!el) return null; const cs = getComputedStyle(el); return { k, text: (el.textContent || "").trim(), ...box(el), fs: parseFloat(cs.fontSize), color: cs.color }; };
-  const lg = bar.querySelector(":scope > .vlg"), img = lg && lg.querySelector("img"), cell = bar.querySelector(":scope > .vph");
+  const lg = bar.querySelector(":scope > .vlg, :scope > .vside > .vlg"), img = lg && lg.querySelector("img"), cell = bar.querySelector(":scope > .vph");
   // the product on screen: the drawn picture when contained, the AI's product box when cover-filled
   const shown = (/** @type {Element} */ c) => {
     const im = /** @type {HTMLImageElement|null} */ (c.querySelector("img")); if (!im || !im.naturalWidth) return null;
@@ -255,7 +319,9 @@ export function voxGeom(host) {
     if (k.length !== 4 || !k.every(Number.isFinite)) return { x: +x0.toFixed(1), y: +y0.toFixed(1), w: +DW.toFixed(1), h: +DH.toFixed(1) };   // a cover with no box: the whole frame (so a crop is caught)
     return { x: +(x0 + k[0] / 100 * DW).toFixed(1), y: +(y0 + k[1] / 100 * DH).toFixed(1), w: +(k[2] / 100 * DW).toFixed(1), h: +(k[3] / 100 * DH).toFixed(1) };
   };
-  return { kind: "vox", bar: bar === vf ? "full" : "stripe", card: R(bar), view: { w: innerWidth, h: innerHeight }, panelColour: "#ffffff", fit: host.dataset.voxFit || "",
-    texts: [t("headline", tx.querySelector(".vnm")), t("subline", tx.querySelector(".vln")), t("cta", tx.querySelector(".vcta"), R)].filter(Boolean),
+  const bgc = String(getComputedStyle(bar).backgroundColor).match(/[\d.]+/g), opaque = bgc && (bgc[3] === undefined || +bgc[3] >= 0.9);
+  const panelColour = opaque ? "#" + bgc.slice(0, 3).map((v) => (+v).toString(16).padStart(2, "0")).join("") : "#ffffff";
+  return { kind: "vox", bar: bar === vf ? "full" : "stripe", card: R(bar), view: { w: innerWidth, h: innerHeight }, panelColour, fit: host.dataset.voxFit || "",
+    texts: [t("headline", tx.querySelector(".vnm")), t("subline", tx.querySelector(".vln")), t("cta", bar.querySelector(".vcta"), R)].filter(Boolean),
     logo: lg ? (img ? R(img) : ink(lg)) : null, picture: cell ? R(cell) : null, productBox: cell ? shown(cell) : null };
 }

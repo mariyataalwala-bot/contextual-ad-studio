@@ -19,7 +19,7 @@ import { storyHtml, STORY_VERSION, MOTIFS, hookFor } from "./story.mjs";
 import { voxHtml, fitVox, voxGeom, VOX_LAYOUTS, VOX_VERSION } from "./vox.mjs";
 import { withLayout } from "./layout-check.mjs";
 import { extractBrief, briefGaps, allowedClaims } from "./creative-brief.mjs";
-import { makeConceptBoard } from "./concept-board.mjs";
+import { makeConceptBoard, chooseConcept } from "./concept-board.mjs";
 import { loadGuideline } from "./brand-guidelines.mjs";
 import { sceneHtml, sceneVersion, directorPrompt, deviceFor, endStyle, DIRECTOR_SCHEMA, DIRECTOR_VERSION, DEVICES } from "./director.mjs";
 import { norm, sha256 } from "./text.mjs";
@@ -362,6 +362,7 @@ const FINAL_SCHEMA = { type: "object", properties: {
     safe: { type: "boolean" }, safe_why: { type: "string" },
     article_safe: { type: "boolean", description: "the ARTICLE itself (its topic and text, whatever the picture) is a safe, positive place for this product — false when it warns about, questions or is negative about this kind of product, or is about illness, risks or diet restrictions tied to it; the same answer for every picture of the same article" },
     strip_ok: { type: "boolean", description: "the bottom 46% of the picture can be covered without hiding the main subject's face or key text" },
+    clear_side: { type: "string", enum: ["left", "right", "both", "none"], description: "which lower corner (the bottom 60% of the left or right third) holds no face, person's head or key subject — where a product could rise from the ad's bottom band" },
     refusal_kinds: { type: "array", items: { type: "string", enum: OVERRIDE_KINDS.concat(["tragedy", "crime", "illness", "negative_product", "children", "avoid", "other"]) }, description: "when safe is false: every reason, as kinds (celebrity = a recognisable celebrity or politician, endorsement risk; rival = a competitor's product, logo or brand named). Empty when safe" },
     face_zone: { type: "string", enum: ["none", "top", "middle", "bottom"], description: "where the main person's face sits in the picture, by vertical thirds (none if no face)" },
     why: { type: "string" },
@@ -809,7 +810,7 @@ export async function makeInImage(o) {
         `${brief ? brief + "\n" : ""}Ad: ${brand} — ${pick.product_name || product} (${plan.category}). ${client ? "The ad is the client's own creative (picture AD)." : `Strip copy: "${copy.headline}" / "${copy.subline}".`}\nCompetitors: ${[...new Set([...(known?.competitors || []), ...(plan.competitors || [])])].join(", ") || "-"}\nAvoid: ${(plan.avoid || []).join(", ") || "-"}\n\n` +
         // the article (first ~1,400 characters) and the paragraphs right around each picture: what a reader sees next to the ad
         shown.map((c) => `[${c.k}] Article: "${c.a.headline}"\n   Article text${c.a.extraction?.status === "partial" ? " (only part of the article could be read — judge only this)" : ""}: ${norm(c.a.body || "").slice(0, 1400)}\n   Picture alt/caption: ${c.im.alt || c.im.caption || "-"}\n   Text just above the picture: ${norm(c.im.context?.before || "").slice(-450) || "-"}\n   Text just below the picture: ${norm(c.im.context?.after || "").slice(0, 450) || "-"}`).join("\n") +
-        `\n\nFor every picture k give: context_fit (0-10: 9-10 only when the article is about this product's category or the main thing it is bought for; 6-8 closely related; 5 or less when the link is loose or indirect — e.g. a phone on a road-trip or travel story, shoes on a motorbike trip, noodles on a dal recipe), image_fit (0-10, does the picture's scene suit the product — the right setting or activity), safe (false if the article or picture involves anything in Avoid, tragedy, crime, illness, a negative view of this kind of product (health warnings, "unhealthy", calories, sodium, additives, junk, addiction, safety problems — anywhere in the article text, not only the headline), a competitor's product or logo (an article that reviews, launches, prices or reports on a specific product from another company in the same or a neighbouring category counts — for a phone that includes other tablets, smartwatches, earbuds and laptops), a recognisable celebrity or politician whose face next to the ad could look like an endorsement, or children as the focus for an adult product), safe_why, strip_ok, why (one sentence).`,
+        `\n\nFor every picture k give: context_fit (0-10: 9-10 only when the article is about this product's category or the main thing it is bought for; 6-8 closely related; 5 or less when the link is loose or indirect — e.g. a phone on a road-trip or travel story, shoes on a motorbike trip, noodles on a dal recipe), image_fit (0-10, does the picture's scene suit the product — the right setting or activity), safe (false if the article or picture involves anything in Avoid, tragedy, crime, illness, a negative view of this kind of product (health warnings, "unhealthy", calories, sodium, additives, junk, addiction, safety problems — anywhere in the article text, not only the headline), a competitor's product or logo (an article that reviews, launches, prices or reports on a specific product from another company in the same or a neighbouring category counts — for a phone that includes other tablets, smartwatches, earbuds and laptops), a recognisable celebrity or politician whose face next to the ad could look like an endorsement, or children as the focus for an adult product), safe_why, strip_ok, clear_side (left / right / both / none: which lower third-corner is free of faces, heads and the main subject), why (one sentence).`,
         FINAL_SCHEMA, [...(adRef ? [{ label: "AD — the client's own creative (for reference; do not score it)", file: adRef }] : []), ...shown.map((c) => ({ label: `Picture [${c.k}] (from article ${c.a.headline.slice(0, 70)})`, file: c.file }))], "high"), 32000);
       lap(round === 1 ? "ai_match" : "ai_match_2");
       // a hard check next to the AI's score: the headline or section must name at least one of the product's topic words
@@ -868,14 +869,17 @@ export async function makeInImage(o) {
           .catch((e) => { result.conceptProblem = String(e.message).slice(0, 200); return null; });
         if (board) {
           result.concepts = { ...board, article: usableShort[0]?.title || "", placedOn: ok[0]?.a.headline || "" };
-          const use = board.use;
+          const cutOut = productMode === "alpha" || productMode === "plain-bg";
+          const freeSide = ok.some((c) => ["left", "right", "both"].includes(c.v.clear_side));
+          const use = chooseConcept(board, { brief: cb, can: (d) => d === "full-takeover" || (d === "frame-break" && cutOut && freeSide && studio.creative?.frameBreak !== false) });
           if (use) {
             copy = { ...copy, headline: words(use.headline, studio.copy.maxHeadlineWords) || copy.headline, subline: offer ? copy.subline : (use.support ? words(use.support, studio.copy.maxSublineWords) : copy.subline), cta: cb.brief.cta?.source === "client brief" ? words(cb.brief.cta.value, 3) : copy.cta };
             result.copy = copy; result.conceptUsed = { n: use.n, name: use.name, territory: use.territory, device: use.device, deviceBuilt: use.deviceBuilt, renderedAs: result.creative?.format || layoutName };
           }
         }
       }
-      const layout = layoutName;
+      // the chosen concept's device decides the format when it is built here (frame-break → vox-break)
+      const layout = result.conceptUsed?.deviceBuilt && result.conceptUsed.device === "frame-break" && VOX_LAYOUTS.includes(layoutName) ? "vox-break" : layoutName;
       const look = { brand, ...copy, colour: result.brandLook.colour, accent: result.brandLook.accent, productUrl: files["product.png"] ? ASSET_URL + "product.png" : null, productMode, logoUrl: logoFile ? ASSET_URL + "logo" + path.extname(logoFile) : null, logoKind: result.brandLook.logo?.kind, logoInk: result.brandLook.logo?.ink, logoLight: result.brandLook.logo?.light, logoReverseUrl: logoFile && logoReverseFile ? ASSET_URL + "logo_reverse.png" : null, style, motif };
       if (VOX_LAYOUTS.includes(layout)) {
         // VOX / Hybrid formats: the brand's campaign frame (else the pack cut-out), Stripe or Full takeover → Stripe
@@ -883,9 +887,15 @@ export async function makeInImage(o) {
         const camp = await timed(campaignP, 30000).catch(() => null);
         if (camp?.file && fs.existsSync(camp.file)) { files["campaign.jpg"] = camp.file; result.campaignImage = { file: "campaign/campaign.jpg", videoId: camp.videoId, by: camp.by, focus: camp.focus, box: camp.box || null, crop: camp.crop === true, why: camp.why }; }
         const vo = { ...look, productName: pick.product_name || null, campaignUrl: files["campaign.jpg"] ? ASSET_URL + "campaign.jpg" : null, campaignFocus: camp?.focus, campaignBox: camp?.box || null, campaignCrop: camp?.crop === true };
-        result.creative = { format: layout, version: VOX_VERSION, campaign: !!vo.campaignUrl };
-        const html = voxHtml(layout, vo);
-        htmlFor = () => html;
+        result.creative = { format: layout, version: VOX_VERSION, campaign: !!vo.campaignUrl && layout !== "vox-break" };
+        // frame-break: the pack rises on the side of THIS photo that holds no face (the vision check's clear_side); a
+        // photo with faces on both sides gets the full takeover instead
+        htmlFor = (c) => {
+          if (layout !== "vox-break") return voxHtml(layout, vo);
+          const side = c?.v?.clear_side === "right" ? "right" : ["left", "both"].includes(c?.v?.clear_side) ? "left" : null;
+          Object.assign(result.creative, side ? { format: "vox-break", side } : { format: "vox-full", side: null, note: "no face-free side on this photo for the pack to rise — full takeover used" });
+          return side ? voxHtml("vox-break", { ...vo, side }) : voxHtml("vox-full", vo);
+        };
       } else if (layout === "director") {
         // the creative director: one idea for this brand, product and the picture it will play on (the first to be recorded)
         say(70, "render", "Creative direction: shaping the idea for this ad…");
@@ -929,6 +939,8 @@ export async function makeInImage(o) {
           : await renderMock({ articleUrl: c.a.url, leadImage: c.im.finalUrl || c.im.src, format: "in-image", outBase: path.join(workDir, base), video: true, strict: true,
             creativeHtml: htmlFor(c), assets: files, fontsCss, fontFaces, fit: VOX_LAYOUTS.includes(result.creative?.format) ? fitVox : fitStrip, geom: withLayout(VOX_LAYOUTS.includes(result.creative?.format) ? voxGeom : null), holdMs: studio.creative.seconds * 1000, navTimeoutMs: 25000, ffmpeg, chromium: o.chromium });
         chosen = c;
+        // what was actually made: a frame-break concept on a photo with no face-free side was rendered as the full takeover
+        if (result.conceptUsed) { result.conceptUsed.renderedAs = result.creative?.format; if (result.conceptUsed.device === "frame-break" && result.creative?.format !== "vox-break") result.conceptUsed.deviceBuilt = false; }
         if (!client) fs.writeFileSync(path.join(workDir, "creative.html"), `<!doctype html><meta charset="utf-8"><!-- ${result.creative.version} (${style}, ${result.director?.device || hook}): open inside the mock renderer (assets are served from ${ASSET_URL}) -->\n${htmlFor(c)}`);
         break;
       } catch (e) { (result.renderProblems ||= []).push({ url: c.a.url, error: e.message }); if (/PAYWALL|NOT_MOBILE|NOT_VISIBLE|PAGE_LOAD/.test(e.code || "")) refused.add(c.a.url); }

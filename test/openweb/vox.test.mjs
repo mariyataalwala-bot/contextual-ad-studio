@@ -94,7 +94,8 @@ test("vox fit: a long name, long line and wide logo still fit, inside the margin
       assert.equal(await page.evaluate(() => document.getElementById("h").dataset.voxFit), "ok");
       await page.evaluate(() => document.getElementById("h").setAttribute("data-go", ""));
       await page.waitForTimeout(wait);
-      const geom = await page.evaluate(`(${voxGeom})(document.getElementById("h"))`);
+      let geom = null;   // once settled (a busy machine can run the entrance late)
+      for (let k = 0; k < 25 && !geom; k++) { geom = await page.evaluate(`(${voxGeom})(document.getElementById("h"))`); if (!geom) await page.waitForTimeout(200); }
       assert.ok(geom && geom.kind === "vox" && geom.logo, "the bar is measured");
       const lg = geom.logo; assert.ok(Math.abs(lg.w / lg.h - 10) < 0.3, "the logo keeps its aspect ratio");
       const bad = geometryIssues([{ t: 1, geom }]).filter((i) => ["text_overlap", "safe_margins", "logo_product_obstruction", "text_subject_overlap"].includes(i.check));
@@ -195,4 +196,34 @@ test("in-image: TV-ad / video frames are off in the config; a low-res picture is
   const r = await tryProductPictures(fetched, { maxTries: 1, prepare: async (g) => ({ method: "alpha", sw: g.x.url === "a" ? 400 : 1200, sh: 400 }),
     check: async (g, c) => Math.max(c.sw, c.sh) < 800 ? { ok: false, kind: "low_res", problem: "too small" } : (asks++, { ok: true }) });
   assert.equal(r.got.x.url, "b"); assert.equal(asks, 1);
+});
+
+test("frame-break: the pack rises out of a brand-colour band on the face-free side; it fits and passes the checks", { timeout: 60000 }, async () => {
+  const { voxBreakHtml, voxGeom } = await import("../../openweb/lib/vox.mjs");
+  const { geometryIssues } = await import("../../openweb/lib/qa.mjs");
+  const { textLayout } = await import("../../openweb/lib/layout-check.mjs");
+  const PX = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=";
+  const html = (side) => voxBreakHtml({ brand: "Fizz", headline: "A little something for the weekend", cta: "Buy now", colour: "#472380", productUrl: PX, productMode: "alpha", productName: "Fizz Cola 300 ml can", side });
+  assert.match(html("left"), /class="vs vs-break"/);
+  assert.match(html("right"), /class="vs vs-break r"/);
+  const { chromium } = await import("playwright");
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 412, height: 915 } });
+    for (const side of ["left", "right"]) {
+      await page.setContent(`<div id="h" style="position:relative;width:380px;height:214px"></div>`);
+      await page.evaluate((h) => { document.getElementById("h").attachShadow({ mode: "open" }).innerHTML = h; }, html(side));
+      await page.evaluate(`(${fitVox})(document.getElementById("h"))`);
+      assert.equal(await page.evaluate(() => document.getElementById("h").dataset.voxFit), "ok");
+      await page.evaluate(() => document.getElementById("h").setAttribute("data-go", ""));
+      await page.waitForTimeout(2000);
+      const geom = await page.evaluate(`(${voxGeom})(document.getElementById("h"))`);
+      assert.ok(geom && geom.bar === "stripe" && geom.panelColour === "#472380", "the band is measured with its own colour");
+      assert.deepEqual(geometryIssues([{ t: 2, geom }]).map((i) => i.what), []);
+      assert.deepEqual((await page.evaluate(`(${textLayout})(document.getElementById("h"), {})`)).issues, []);
+      const box = await page.evaluate(() => { const r = document.getElementById("h").shadowRoot; const b = r.querySelector(".vs").getBoundingClientRect(), p = r.querySelector(".vph-break").getBoundingClientRect(); return { band: b.top, pack: p.top, packLeft: p.left, mid: b.left + b.width / 2 }; });
+      assert.ok(box.pack < box.band - 20, "the pack rises over the band's top edge into the photo");
+      assert.equal(box.packLeft < box.mid, side === "left");
+    }
+  } finally { await browser.close(); }
 });

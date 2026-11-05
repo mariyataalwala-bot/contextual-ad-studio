@@ -127,6 +127,7 @@ export function textLayout(host, opts) {
       if (im && im !== "none") {
         const stops = /url\(/.test(im) ? [] : (im.match(/rgba?\([^)]*\)/g) || []).map(rgb).filter((x) => x && (x[3] === undefined || x[3] >= 0.9));
         if (stops.length && !/url\(/.test(im)) { bgs = stops; break; }
+        if (!/url\(/.test(im) && v && (v[3] === undefined || v[3] >= 0.9)) { bgs = [v]; break; }   // a soft sheen over a solid colour
         onPicture = true; break;
       }
       if (v && (v[3] === undefined || v[3] >= 0.9)) { bgs = [v]; break; }

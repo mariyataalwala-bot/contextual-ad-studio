@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { extractBrief, briefGaps, briefText, inBrief, allowedClaims } from "../../openweb/lib/creative-brief.mjs";
-import { validateBoard, selectConcepts, makeConceptBoard, boardPrompt, lineProblem, loadReference, territoryGroups, TERRITORIES, MIN_CONCEPTS } from "../../openweb/lib/concept-board.mjs";
+import { validateBoard, selectConcepts, chooseConcept, makeConceptBoard, boardPrompt, lineProblem, loadReference, territoryGroups, TERRITORIES, MIN_CONCEPTS } from "../../openweb/lib/concept-board.mjs";
 
 const CLIENT = "Launch of Maggi Masala Oats. Audience: working women 25-40 in metros. Objective: trial. Mandatory claim: \"Made with 100% whole grain oats\". Disclaimer: *Serving suggestion. CTA: Buy now.";
 
@@ -93,4 +93,13 @@ test("the prompt carries the brief, the article and the VOX principles", async (
   assert.match(p, /parathas on a tawa/);
   for (const x of loadReference().principles.slice(0, 3)) assert.ok(p.includes(x));
   assert.match(p, /mandatory claims: NONE/);
+});
+
+test("chooseConcept: the best concept this ad can build; otherwise the best one, labelled as not built", () => {
+  const board = { concepts: Array.from({ length: 12 }, (_, i) => mk(i, { device: i === 3 ? "frame-break" : i === 7 ? "full-takeover" : "ingredient-burst", scores: { stopping_power: i === 3 ? 9 : i === 7 ? 6 : 10, brand_fit: 8, article_fit: 8, feasibility: 8 } })) };
+  assert.equal(chooseConcept(board).device, "frame-break");
+  assert.equal(chooseConcept(board, { can: (d) => d === "full-takeover" }).device, "full-takeover");
+  const none = chooseConcept(board, { can: () => false });
+  assert.equal(none.deviceBuilt, false);
+  assert.equal(none.device, "ingredient-burst");
 });
