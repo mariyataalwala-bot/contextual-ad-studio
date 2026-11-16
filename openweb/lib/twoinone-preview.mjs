@@ -137,10 +137,12 @@ export function unitParts(o, { fixed = false } = {}) {
   const cf = chipSize(chips);
   const strip = chips.length ? `<div class="strip" style="--cf:${cf}cqw;--n:${chips.length}">${chips.map((c, k) => `<span style="--k:${k}">${esc(c)}</span>`).join("")}</div>` : "";
   const photo = P.productMode === "photo";
-  const pk = photo ? (lum(field) > 0.55 ? "photo mul" : "photo") : "cut";
+  const stage = photo && /^#[0-9a-f]{6}$/i.test(String(P.productBg || "")) ? P.productBg : null;
+  const pk = stage ? "photo arch" : photo ? (lum(field) > 0.55 ? "photo mul" : "photo") : "cut";
+  const stageAttr = stage ? ` style="--stage:${stage}"` : "";
   const plogo = P.logo ? `<img class="plogo${logoTone ? " " + logoTone : ""}" src="${esc(P.logo)}" alt="${esc(o.brand)}">` : `<div class="plogo word">${esc(o.brand)}</div>`;
   const vis = kind === "prod"
-    ? `<div class="pstage"><i class="pring"></i><i class="pglow"></i><i class="pshadow"></i><img class="pprod ${pk}" src="${esc(P.product)}" alt="${esc(P.productName || o.product)}"></div>`
+    ? `<div class="pstage"><i class="pring"></i><i class="pglow"></i><i class="pshadow"></i><img class="pprod ${pk}"${stageAttr} src="${esc(P.product)}" alt="${esc(P.productName || o.product)}"></div>`
     : kind === "hero" ? `<figure class="hero"><img src="${esc(P.hero)}" alt=""></figure>`
     : P.logo ? `<i class="halo"></i><i class="pring wm"></i><img class="pwm${logoTone ? " " + logoTone : ""}" src="${esc(P.logo)}" alt="${esc(o.brand)}">` : "";
   // a brand panel with no product shows the logo large in the picture row, so it is not repeated in the top row
@@ -166,7 +168,7 @@ ${hw ? `<h2>${hw}</h2>` : `<h2><span class="w"><i style="--k:0">${esc(P.productN
   const itype = iwords ? `<p class="itype">${iwords}</p>` : "";
   const ilogo = P.logo ? `<img class="il${logoTone ? " " + logoTone : ""}" src="${esc(P.logo)}" alt="${esc(o.brand)}">` : `<div class="il word">${esc(o.brand)}</div>`;
   const pu = P.product ? esc(cssUrl(P.product)) : "";
-  const ibox = (/** @type {boolean} */ sweep) => `<div class="ibox"><i class="ishadow"></i><div class="ipw"><img class="ip ${pk}" src="${esc(P.product)}" alt="${esc(P.productName || o.product)}">${sweep ? `<i class="isweep" style="--pu:${pu}"></i>` : ""}</div></div>`;
+  const ibox = (/** @type {boolean} */ sweep) => `<div class="ibox"><i class="ishadow"></i><div class="ipw"><img class="ip ${pk}"${stageAttr} src="${esc(P.product)}" alt="${esc(P.productName || o.product)}">${sweep ? `<i class="isweep" style="--pu:${pu}"></i>` : ""}</div></div>`;
   const colW = range.length ? (88 - (range.length - 1) * 4) / range.length : 0;
   const rs = range.length ? clamp(Math.min(...range.map((r) => fitType(String(r.name).toUpperCase(), colW, 2, 3.2, 2.8, face.k * 1.12).fs)), 2.8, 3.2) : 3;
   const stageInner = layout === "editorial" ? `${itype}${ibox(false)}${ilogo}`
@@ -282,6 +284,8 @@ ${hw ? `<h2>${hw}</h2>` : `<h2><span class="w"><i style="--k:0">${esc(P.productN
 .pprod{position:relative;margin:0;width:auto;height:90%;max-width:84%;object-fit:contain;opacity:0;filter:drop-shadow(0 2.4cqw 2.6cqw rgba(0,0,0,.22)) drop-shadow(0 .4cqw .6cqw rgba(0,0,0,.1));transform-origin:50% 100%}
 .pprod.photo{max-width:66%;filter:drop-shadow(0 3cqw 4cqw rgba(0,0,0,.3))}
 .pprod.mul,.ip.mul{mix-blend-mode:multiply;filter:none;max-width:84%}
+.pprod.arch,.ip.arch{box-sizing:border-box;padding:7% 5% 3%;background:var(--stage);border-radius:99cqw 99cqw 2.4cqw 2.4cqw;object-fit:contain;filter:none;mix-blend-mode:normal;box-shadow:0 0 0 .5cqw rgba(255,255,255,.5),0 3cqw 5cqw rgba(0,0,0,.26)}
+.pprod.arch{height:94%;max-width:58%}
 /* a blend only sees the layers of its own group: the picture row stops being a group of its own (its glow, ring and shadow
    keep their order), and the opening's stage carries the colour field behind the photo */
 .pn.k-mul .vis{z-index:auto}.pn.k-mul .pring,.pn.k-mul .pglow,.pn.k-mul .pshadow{z-index:1}
@@ -305,22 +309,18 @@ ${hw ? `<h2>${hw}</h2>` : `<h2><span class="w"><i style="--k:0">${esc(P.productN
  background:conic-gradient(from 0deg,transparent 0 12%,color-mix(in srgb,var(--btn) 45%,transparent) 22%,transparent 34% 58%,rgba(255,255,255,.75) 70%,transparent 82% 100%);
  -webkit-mask:radial-gradient(closest-side,transparent 64%,#000 66%,#000 69%,transparent 71%);mask:radial-gradient(closest-side,transparent 64%,#000 66%,#000 69%,transparent 71%)}
 .pring.wm{width:70%;max-width:70cqw}
-.ptop h2:after{content:"";position:absolute;left:0;bottom:-1.5cqw;width:15cqw;height:.85cqw;border-radius:1cqw;background:var(--btn);transform:scaleX(0);transform-origin:0 50%}
 .pglow{position:absolute;left:50%;bottom:-4cqw;width:calc(var(--pw,40cqw) * 1.5);height:calc(var(--pw,40cqw) * .5);margin-left:calc(var(--pw,40cqw) * -.75);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--btn) 30%,transparent),rgba(255,255,255,.08) 60%,transparent);opacity:0}
 .halo{position:absolute;inset:0;margin:auto;width:78%;height:78%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.26),transparent 70%);opacity:0}
 .strip span{position:relative}
-.strip span:after{content:"";position:absolute;left:0;right:0;bottom:-1.6cqw;height:.5cqw;border-radius:1cqw;background:currentColor;opacity:.75;transform:scaleX(0);transform-origin:0 50%}
 /* motion — starts when the unit opens and keeps going for the whole video: the entrances play once, then the product
    floats, the background drifts, a light passes, the button breathes and the product lines are lit in turn */
 .unit.in .plogo{animation:logoWipe 1s ${E} .15s both}
 .unit.in .aur.a1{animation:aurIn 1.8s ease .2s both,aurA 15s ease-in-out 1.8s infinite alternate}
 .unit.in .aur.a2{animation:aurIn 1.8s ease .5s both,aurB 18s ease-in-out 2s infinite alternate}
 .unit.in .lsweep{animation:lpassLoop 8s cubic-bezier(.45,0,.2,1) 2.4s infinite}
-.unit.in .ptop h2:after{animation:barIn .9s ${E} 1.15s both}
 .unit.in .pring{animation:fadeIn 1.4s ease 1.2s both,spin 14s linear 1.2s infinite}
 .unit.in .pglow{animation:fadeIn 1.2s ease .9s both,glowBreath 6s ease-in-out 1.7s infinite}
 .unit.in .halo{animation:fadeIn 1.2s ease .6s both,glowBreath 7s ease-in-out 1.6s infinite}
-.unit.in .strip span:after{animation:chipOn calc(var(--n) * 2.4s) ease-in-out calc(2.6s + var(--k) * 2.4s) infinite}
 .unit.in .w>i{animation:wordIn .9s ${E} calc(.3s + var(--k) * .07s) both}
 .unit.in .psub{animation:fadeUp .8s ${E} .8s both}
 .unit.in .cta{animation:fadeUp .7s ${E} 1s both,ctaPulse 3.6s ease-in-out 3s infinite}

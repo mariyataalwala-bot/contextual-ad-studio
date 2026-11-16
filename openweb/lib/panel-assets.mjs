@@ -238,7 +238,7 @@ export async function preparePanel(o) {
       } });
     checks = tried.checks;
     if (tried.got) {
-      productFile = path.join(assets, "product.png"); productInfo = { url: tried.got.x.url, page: tried.got.x.page, site: tried.got.x.host, title: tried.got.x.title, kind: tried.v.kind || tried.got.x.kind, method: tried.c.method, name: pname() || (loose ? rangeName(tried.got.x.title) : product) };
+      productFile = path.join(assets, "product.png"); productInfo = { url: tried.got.x.url, page: tried.got.x.page, site: tried.got.x.host, title: tried.got.x.title, kind: tried.v.kind || tried.got.x.kind, method: tried.c.method, bg: tried.c.bg || null, name: pname() || (loose ? rangeName(tried.got.x.title) : product) };
       if (tried.v.problem === NOT_AI_CHECKED) { productInfo.aiChecked = false; flags.push(`Product ${NOT_AI_CHECKED}.`); }
     }
     else flags.push("No product picture passed the check — the panel is a brand panel.");

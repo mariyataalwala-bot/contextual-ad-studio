@@ -1,0 +1,41 @@
+// Ad quality (Nov 2026): the product is never a raw white box. A cut-out rises free; a photo on a plain background
+// stands in an arch of that same colour; any other photo is a framed card. No bars under headlines or chips.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { voxHtml } from "../../openweb/lib/vox.mjs";
+import { previewHtml } from "../../openweb/lib/twoinone-preview.mjs";
+import { withRealName } from "../../openweb/lib/studio.mjs";
+
+const vox = (extra) => voxHtml("vox-break", { brand: "Dyson", headline: "Then meets now.", cta: "Shop now", colour: "#111111", productUrl: "p.png", productName: "Dyson Supersonic hair dryer", side: "left", ...extra });
+
+test("In-Image band: a cut-out rises free, a plain-background photo stands in an arch of its own colour, another photo is a card", () => {
+  assert.match(vox({ productMode: "plain-bg" }), /class="vph vph-break vb-cut"/);
+  const arch = vox({ productMode: "photo", productBg: "#FFFFFF" });
+  assert.match(arch, /class="vph vph-break vb-arch" style="--stage:#ffffff"/);
+  assert.match(vox({ productMode: "photo" }), /class="vph vph-break vb-card"/);
+  assert.match(vox({ productMode: "photo", productBg: "not a colour" }), /vb-card/, "a bad colour is never written into the page");
+  // the band keeps the article photo in view: it is a band at the bottom, with a soft top edge, never a full cover
+  assert.match(arch, /\.vs\.vs-break\{position:absolute;left:0;right:0;bottom:0;height:min\(/);
+  assert.match(arch, /\.vs\.vs-break::before\{/);
+});
+
+const base = { brand: "Sensodyne", product: "toothpaste", publisher: "P", article: { headline: "h", url: "https://x.test/a", paragraphs: ["a"] }, video: { kind: "file", src: "v.mp4" } };
+
+test("2-in-1 panel: a photo on a plain background stands in an arch of that colour, in the opening and in the panel", () => {
+  const h = previewHtml({ ...base, panel: { colour: "#e30613", logo: "l.png", product: "p.png", productMode: "photo", productBg: "#ffffff", headline: "Helps beat sensitivity fast", cta: "Buy now" } });
+  assert.match(h, /class="pprod photo arch" style="--stage:#ffffff"/);
+  assert.match(h, /class="ip photo arch" style="--stage:#ffffff"/);
+  const plain = previewHtml({ ...base, panel: { colour: "#e30613", logo: "l.png", product: "p.png", productMode: "photo", headline: "Helps beat sensitivity fast", cta: "Buy now" } });
+  assert.doesNotMatch(plain, /class="pprod[^"]* arch"/);
+});
+
+test("2-in-1 panel: no bar under the headline and none under the chips", () => {
+  const h = previewHtml({ ...base, panel: { colour: "#e30613", logo: "l.png", product: "p.png", productMode: "alpha", headline: "Helps beat sensitivity fast", cta: "Buy now", chips: ["Rapid Relief"] } });
+  assert.doesNotMatch(h, /\.ptop h2:after\{content/); assert.doesNotMatch(h, /\.strip span:after\{content/);
+  assert.doesNotMatch(h, /text-decoration:\s*underline/);
+});
+
+test("copy: a line that already names the real product is left alone", () => {
+  assert.equal(withRealName("Sensodyne Rapid Relief toothpaste", "toothpaste", "Sensodyne Rapid Relief", "Sensodyne"), "Sensodyne Rapid Relief toothpaste");
+  assert.equal(withRealName("Fast relief toothpaste", "toothpaste", "Sensodyne Rapid Relief", "Sensodyne"), "Fast relief Rapid Relief");
+});

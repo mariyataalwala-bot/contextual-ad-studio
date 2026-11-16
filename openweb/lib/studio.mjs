@@ -378,6 +378,7 @@ const reEsc = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export const withRealName = (text, typed, found, brand) => {
   const real = String(found || "").replace(new RegExp(`^${reEsc(brand)}\\s*`, "i"), "").trim();
   if (!real || String(text).toLowerCase().includes(real.toLowerCase()) || real.split(/\s+/).length > 5 || /^(explore|discover|shop|buy|order|try|get|taste|enjoy|see|find|new|various)\b/i.test(real) || !typed || String(found).toLowerCase() === String(typed).toLowerCase() || real.toLowerCase() === String(brand).toLowerCase()) return text;
+  if (String(text).toLowerCase().includes(real.toLowerCase())) return text;   // already names the real product: nothing to swap in
   return String(text).replace(new RegExp(`(^|[^\\w])${reEsc(typed)}(?=$|[^\\w])`, "ig"), (_, pre) => pre + real);
 };
 // copy kept to about n words without cutting a phrase in half: up to two extra words are allowed (the strip fits text
