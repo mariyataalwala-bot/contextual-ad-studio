@@ -10,6 +10,11 @@ const lum = (h) => { const n = parseInt(h.slice(1), 16), f = (v) => { v /= 255; 
 const inkOn = (bg) => (lum(bg) > 0.38 ? "#101828" : "#ffffff");
 const mixHex = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
 
+// Optical logo size, the same rule as the In-Image band (vox.mjs logoSize): a logo covers about the area of a square
+// mark h px a side, scaled down (never stretched) to fit maxW x maxH, so wide wordmarks and square marks look equally big.
+const logoAttrs = (h, maxW, maxH) => ` data-logo-h="${h}" data-logo-mw="${maxW}" data-logo-mh="${maxH}"`;
+export const LOGO_FIT_JS = `(function(){function fit(i){var w=i.naturalWidth,h=i.naturalHeight;if(!(w>1&&h>1))return;var r=Math.sqrt(w/h),b=+i.dataset.logoH,W=b*r,H=b/r,k=Math.min(1,i.dataset.logoMw/W,i.dataset.logoMh/H);i.style.width=(W*k).toFixed(1)+"px";i.style.height=(H*k).toFixed(1)+"px";i.style.objectFit="contain";}document.querySelectorAll("img[data-logo-h]").forEach(function(i){i.complete?fit(i):i.addEventListener("load",function(){fit(i);});});})();`;
+
 export const EXPANDABLE_FORMATS = ["corner", "velocity", "hangtime", "skin"];
 
 /**
@@ -65,7 +70,7 @@ export function cornerExpandable(o) {
   const html = `
 <div class="exp-corner" id="expCorner">
   <div class="ec-collapsed" id="ecToggle">
-    ${o.logo ? `<img src="${esc(o.logo)}" alt="${esc(o.brand)}">` : `<span style="color:${ink};font:700 11px/1 ${ff};text-align:center">${esc(o.brand)}</span>`}
+    ${o.logo ? `<img${logoAttrs(36, 52, 52)} src="${esc(o.logo)}" alt="${esc(o.brand)}">` : `<span style="color:${ink};font:700 11px/1 ${ff};text-align:center">${esc(o.brand)}</span>`}
     <span class="ec-pulse"></span>
   </div>
   <div class="ec-expanded">
@@ -73,7 +78,7 @@ export function cornerExpandable(o) {
     <span class="ec-tag">Ad</span>
     <div class="ec-media">${media}</div>
     <div class="ec-body">
-      ${o.logo ? `<img class="ec-logo" src="${esc(o.logo)}" alt="${esc(o.brand)}">` : ""}
+      ${o.logo ? `<img class="ec-logo"${logoAttrs(30, 140, 40)} src="${esc(o.logo)}" alt="${esc(o.brand)}">` : ""}
       ${o.headline ? `<h3 class="ec-headline">${esc(o.headline)}</h3>` : ""}
       ${o.subline ? `<p class="ec-subline">${esc(o.subline)}</p>` : ""}
       ${o.cta ? `<button class="ec-cta">${esc(o.cta)} ${arrow}</button>` : ""}
@@ -139,7 +144,7 @@ export function velocityUnit(o) {
     <div class="ev-inner">
       <div class="ev-media">${media}</div>
       <div class="ev-content">
-        ${o.logo ? `<img class="ev-logo" src="${esc(o.logo)}" alt="${esc(o.brand)}">` : ""}
+        ${o.logo ? `<img class="ev-logo"${logoAttrs(30, 150, 38)} src="${esc(o.logo)}" alt="${esc(o.brand)}">` : ""}
         ${o.headline ? `<h3 class="ev-headline">${esc(o.headline)}</h3>` : ""}
         ${o.subline ? `<p class="ev-subline">${esc(o.subline)}</p>` : ""}
         ${o.cta ? `<button class="ev-cta">${esc(o.cta)}</button>` : ""}
@@ -216,7 +221,7 @@ export function hangTimeUnit(o) {
     <div class="ht-card" id="htCard">
       <div class="ht-media">${media}</div>
       <div class="ht-overlay">
-        ${o.logo ? `<img class="ht-logo" src="${esc(o.logo)}" alt="${esc(o.brand)}">` : ""}
+        ${o.logo ? `<img class="ht-logo"${logoAttrs(34, 170, 44)} src="${esc(o.logo)}" alt="${esc(o.brand)}">` : ""}
         ${o.headline ? `<h3 class="ht-headline">${esc(o.headline)}</h3>` : ""}
         ${o.subline ? `<p class="ht-subline">${esc(o.subline)}</p>` : ""}
         ${o.cta ? `<button class="ht-cta">${esc(o.cta)}</button>` : ""}
@@ -285,7 +290,7 @@ export function skinUnit(o) {
   <div class="sk-bg"></div>
   <div class="sk-overlay"></div>
   <div class="sk-left">
-    ${o.logo ? `<img class="sk-logo" src="${esc(o.logo)}" alt="${esc(o.brand)}">` : ""}
+    ${o.logo ? `<img class="sk-logo"${logoAttrs(50, 220, 64)} src="${esc(o.logo)}" alt="${esc(o.brand)}">` : ""}
     ${o.headline ? `<p class="sk-headline">${esc(o.headline)}</p>` : ""}
   </div>
   <div class="sk-right">
@@ -344,7 +349,8 @@ ${format === "velocity" || format === "hangtime" ? html : ""}
 <p>Et harum quidem rerum facilis est et expedita distinctio. Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime placeat facere possimus.</p>
 </article>
 ${format === "corner" || format === "skin" ? html : ""}
-<script>${js}</script>
+<script>${js}
+${LOGO_FIT_JS}</script>
 </body>
 </html>`;
 }

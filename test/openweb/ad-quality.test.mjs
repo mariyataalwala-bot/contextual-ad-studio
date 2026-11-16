@@ -15,7 +15,7 @@ test("In-Image band: a cut-out rises free, a plain-background photo stands in an
   assert.match(vox({ productMode: "photo" }), /class="vph vph-break vb-card"/);
   assert.match(vox({ productMode: "photo", productBg: "not a colour" }), /vb-card/, "a bad colour is never written into the page");
   // the band keeps the article photo in view: it is a band at the bottom, with a soft top edge, never a full cover
-  assert.match(arch, /\.vs\.vs-break\{position:absolute;left:0;right:0;bottom:0;height:min\(/);
+  assert.match(arch, /\.vs\.vs-break\{position:absolute;left:0;right:0;bottom:0;--bh:clamp\(76px,max\(28cqh,19cqw\),38cqh\)/, "the band is about a third of the photo, at most 38%");
   assert.match(arch, /\.vs\.vs-break::before\{/);
 });
 
@@ -58,4 +58,24 @@ test("non-negotiable: an ad without the advertised product in it is never approv
 test("copy: a line that already names the real product is left alone", () => {
   assert.equal(withRealName("Sensodyne Rapid Relief toothpaste", "toothpaste", "Sensodyne Rapid Relief", "Sensodyne"), "Sensodyne Rapid Relief toothpaste");
   assert.equal(withRealName("Fast relief toothpaste", "toothpaste", "Sensodyne Rapid Relief", "Sensodyne"), "Fast relief Rapid Relief");
+});
+
+test("In-Image logo: optical size by area, never stretched, inside its box; an unmeasured logo gets a plate", async () => {
+  const { logoSize } = await import("../../openweb/lib/vox.mjs");
+  const sq = logoSize(1, 30, 999, 999), wide = logoSize(5, 30, 999, 999);
+  assert.deepEqual(sq, { w: 30, h: 30 });
+  assert.ok(Math.abs(wide.w * wide.h - 900) < 2, "a 5:1 wordmark covers the same area as the square mark");
+  assert.ok(Math.abs(wide.w / wide.h - 5) < 0.05, "its shape is kept");
+  const capped = logoSize(8, 40, 60, 50); assert.ok(capped.w <= 60 && Math.abs(capped.w / capped.h - 8) < 0.1, "scaled down to fit, never stretched");
+  assert.match(vox({ productMode: "alpha", logoUrl: "l.png" }), /class="vlg vlg-tab"/, "no measured ink: a plate that hugs the logo");
+  assert.match(vox({ productMode: "alpha", logoUrl: "l.png", logoInk: "#ffffff" }), /<div class="vlg"><img/, "a white logo on a dark band goes straight on it");
+});
+
+test("expandables: every logo is sized optically by the shared rule", async () => {
+  const { expandablePreview, EXPANDABLE_FORMATS, LOGO_FIT_JS } = await import("../../openweb/lib/expandable.mjs");
+  for (const f of /** @type {("corner"|"velocity"|"hangtime"|"skin")[]} */ (EXPANDABLE_FORMATS)) {
+    const h = expandablePreview({ brand: "B", logo: "https://a.test/l.png", colour: "#112233", headline: "H", cta: "Go" }, f);
+    assert.match(h, /data-logo-h="\d+" data-logo-mw="\d+" data-logo-mh="\d+"/, f);
+    assert.ok(h.includes(LOGO_FIT_JS), f);
+  }
 });

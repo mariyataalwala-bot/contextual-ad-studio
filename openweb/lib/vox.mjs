@@ -166,7 +166,8 @@ export function voxBreakHtml(o) {
   const head = String(o.headline || "").trim(), name = o.productName ? shortName(o.productName, o.brand) : "";
   const big = head || name || o.brand, small = head && name && name.toLowerCase() !== head.toLowerCase() ? name : String(o.subline || "").trim();
   // the logo: straight on the brand colour when it stands out; else the brand's own reversed logo; else a small tab
-  const direct = o.logoUrl && logoMode({ kind: o.logoKind || "mark", ink: o.logoInk, behind: c }) === "colour";
+  // (a logo whose colour was never measured is not trusted straight on the band: it could vanish into it)
+  const direct = o.logoUrl && !!hex(o.logoInk) && logoMode({ kind: o.logoKind || "mark", ink: o.logoInk, behind: c }) === "colour";
   const logo = direct ? `<div class="vlg"><img src="${esc(o.logoUrl)}" alt="${esc(o.brand)}"></div>`
     : o.logoReverseUrl && ink === "#ffffff" ? `<div class="vlg"><img src="${esc(o.logoReverseUrl)}" alt="${esc(o.brand)}"></div>`
     : o.logoUrl ? `<div class="vlg vlg-tab"><img src="${esc(o.logoUrl)}" alt="${esc(o.brand)}"></div>` : `<div class="vlg vlg-text">${esc(o.brand)}</div>`;
@@ -176,55 +177,75 @@ export function voxBreakHtml(o) {
   // the button sits under the logo in the side column (as in VOX's IKEA / Pedigree stripes), so the middle keeps two tiers
   const text = `<div class="vtx"><div class="vnm">${esc(big)}</div>${small ? `<div class="vln">${esc(small)}</div>` : ""}</div><div class="vside">${logo}<div class="vcta">${esc(o.cta || "Shop now")}</div></div>`;
   const side = o.side === "right" ? "right" : "left";   // the pack rises on the side of the photo that holds no face
+  // Layout rules (the client's benchmark: a Hestio heater band on Mashable India). Everything is sized from ONE number,
+  // the band height --bh, so logo, copy, button and pack keep their proportions on any photo size or shape:
+  //   band   about a third of a landscape photo (at most 38%; taller on narrow photos, where the copy stacks)
+  //   pad    13% of the band (at least the 3% safe margin the QA geometry check asks for)
+  //   name   20% of the band, line 9.5%, button 11% (never under 10.5 px)
+  //   logo   optical size: every logo covers about the same AREA as a square mark 30% of the band tall, inside
+  //          max-height 36% of the band and max-width 22% of the photo. fitVox sizes it from its real shape, so it is
+  //          never stretched, never a sliver, and a plate (when one is needed) hugs it instead of boxing a tiny logo
+  //   pack   up to 1.85x the band tall, rising into the photo; its column is exactly as wide as the pack is drawn
+  // A grid, not hand-placed boxes: [pack | copy | logo over button] on wide photos, [pack | logo / copy / button] on
+  // narrow ones (container query), mirrored when the pack rises on the right. The i/x marks sit at the photo's top
+  // corner, away from the pack. Motion is the slide-up and the pack's rise only: no glow, no float loop.
   return `<style>
 ${BASE(c, ink)}
-.vs.vs-break{position:absolute;left:0;right:0;bottom:0;height:min(max(28cqh,26cqw),40cqh);background:linear-gradient(105deg,rgba(255,255,255,.10),rgba(255,255,255,0) 45%,rgba(0,0,0,.14)),${c};box-shadow:inset 0 .12cqw 0 rgba(255,255,255,.28);overflow:visible;transform:translateY(102%)}
-/* the band's top edge melts into the photo instead of cutting it */
-.vs.vs-break::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:9cqh;background:linear-gradient(0deg,${c}8c,${c}00);pointer-events:none}
-/* the light behind the pack while it is the hero */
-.vs-break .vglow{position:absolute;left:-6%;bottom:20%;width:54%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.55),rgba(255,255,255,0));opacity:0;pointer-events:none}
-.vs-break.r .vglow{left:auto;right:-6%}
+.vs.vs-break{position:absolute;left:0;right:0;bottom:0;--bh:clamp(76px,max(28cqh,19cqw),38cqh);--p:max(3.2cqw,calc(var(--bh)*.13));--pw:26cqw;height:var(--bh);padding:var(--p);display:grid;grid-template-columns:var(--pw) minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"pack txt logo" "pack txt cta";column-gap:var(--p);row-gap:calc(var(--p)*.45);background:linear-gradient(105deg,rgba(255,255,255,.08),rgba(255,255,255,0) 45%,rgba(0,0,0,.12)),${c};box-shadow:inset 0 .12cqw 0 rgba(255,255,255,.25);overflow:visible;transform:translateY(102%)}
+.vs.vs-break.r{grid-template-columns:auto minmax(0,1fr) var(--pw);grid-template-areas:"logo txt pack" "cta txt pack"}
+/* the band's top edge melts softly into the photo instead of cutting it (short, so the photo stays in view) */
+.vs.vs-break::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:4.5cqh;background:linear-gradient(0deg,${c}59,${c}00);pointer-events:none}
+.vs-break .vtx{grid-area:txt;position:relative;inset:auto;align-self:stretch;min-height:0;opacity:1}
+.vs-break .vside{display:contents}
+.vs-break .vside .vlg{grid-area:logo;position:relative;inset:auto;min-height:0;height:100%;align-self:start;justify-self:end;align-items:flex-start}
+.vs-break.r .vside .vlg,.vs-break.r .vside .vcta{justify-self:start}
+.vs-break .vside .vcta{grid-area:cta;justify-self:end;align-self:end;margin:0;font-size:max(10.5px,calc(var(--bh)*.11));white-space:nowrap;letter-spacing:.05em;padding:.62em 1.2em;max-width:100%}
+.vs-break .vlg img{max-width:min(22cqw,calc(var(--bh)*1.3));max-height:min(100%,calc(var(--bh)*.36));width:auto;height:auto}
+.vs-break .vlg-tab img{box-sizing:content-box;background:#fff;padding:calc(var(--bh)*.035) calc(var(--bh)*.055);border-radius:calc(var(--bh)*.05)}
+.vs-break .vnm{text-transform:none;letter-spacing:-.02em;line-height:1.05;color:${ink};font-size:var(--vfs,calc(var(--bh)*.2));text-shadow:none}
+.vs-break .vln{color:${ink};opacity:.85;letter-spacing:.06em;font-size:var(--vfl,calc(var(--bh)*.095));margin-top:.5em}
+.vs-break .vcta{background:${ink};color:${c};border-radius:99cqw;box-shadow:0 .3cqw .9cqw rgba(0,0,0,.18)}
+.vs-break .vlg-text{color:${ink};font-size:calc(var(--bh)*.17);letter-spacing:.01em}
+/* the pack: placed over its own grid column, bottom-anchored, never cropped */
+.vs-break .vph-break{position:absolute;left:var(--p);bottom:calc(var(--p)*.55);width:var(--pw);height:min(calc(var(--bh)*1.85),72cqh);padding:0;background:none;overflow:visible;opacity:0;transform:translateY(24%) scale(.94);transform-origin:50% 100%}
+.vs-break.r .vph-break{left:auto;right:var(--p)}
+.vs-break .vph-break img{object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 1cqw 1.2cqw rgba(0,0,0,.3)) drop-shadow(0 .2cqw .3cqw rgba(0,0,0,.16))}
 /* a photo on a plain background stands in an arch of that same colour; any other photo is a framed card */
-.vs-break .vph-break.vb-arch{bottom:0;width:27%;height:172%;padding:2.2cqw 1.8cqw 1.2cqw;background:var(--stage);border-radius:13.5cqw 13.5cqw 0 0;overflow:hidden;box-shadow:0 0 0 .35cqw rgba(255,255,255,.55),0 1.2cqw 2.6cqw rgba(0,0,0,.3)}
+.vs-break .vph-break.vb-arch{bottom:0;height:min(calc(var(--bh)*1.7),70cqh);padding:calc(var(--bh)*.1) calc(var(--bh)*.08) calc(var(--bh)*.05);background:var(--stage);border-radius:999px 999px 0 0;overflow:hidden;box-shadow:0 0 0 .35cqw rgba(255,255,255,.55),0 1.2cqw 2.6cqw rgba(0,0,0,.3)}
 .vs-break .vph-break.vb-arch img{filter:none}
-.vs-break .vph-break.vb-card{left:3.8cqw;bottom:1.6cqw;width:26%;height:150%;padding:0;background:#fff;border:.5cqw solid #fff;border-radius:1.6cqw;overflow:hidden;rotate:-2deg;box-shadow:0 1.2cqw 2.6cqw rgba(0,0,0,.34)}
-.vs-break.r .vph-break.vb-card{left:auto;right:3.8cqw;rotate:2deg}
+.vs-break .vph-break.vb-card{height:min(calc(var(--bh)*1.5),64cqh);background:#fff;border:.5cqw solid #fff;border-radius:1.6cqw;overflow:hidden;rotate:-2deg;box-shadow:0 1.2cqw 2.6cqw rgba(0,0,0,.34)}
+.vs-break.r .vph-break.vb-card{rotate:2deg}
 .vs-break .vph-break.vb-card img{object-fit:cover;object-position:50% 50%;filter:none}
-.vs-break .vph-break{left:2.4cqw;bottom:1.4cqw;width:29%;height:180%;padding:0;background:none;overflow:visible;opacity:0;transform:translateY(28%) scale(.9);transform-origin:50% 100%}
-.vs-break .vph-break img{object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 1.1cqw 1.3cqw rgba(0,0,0,.32)) drop-shadow(0 .2cqw .3cqw rgba(0,0,0,.18))}
-.vs-break .vtx{left:calc(29% + 5cqw);right:27cqw;top:3.6cqw;bottom:3.6cqw;opacity:1}
-.vs-break.r .vph-break{left:auto;right:2.4cqw}
-.vs-break.r .vtx{left:27cqw;right:calc(29% + 5cqw)}
-.vs-break .vside{position:absolute;right:3.6cqw;width:21cqw;top:3.6cqw;bottom:3.6cqw;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1.2cqw}
-.vs-break.r .vside{right:auto;left:3.6cqw}
-.vs-break .vside .vlg{position:relative;inset:auto;flex:1 1 auto;min-height:0;width:100%}
-.vs-break .vside .vcta{margin:0;font-size:max(10.5px,2.5cqw);white-space:nowrap;letter-spacing:.04em;padding:.62em 1.05em;max-width:100%}
-.vs-break .vnm{text-transform:none;letter-spacing:-.025em;line-height:1.04;color:${ink};font-size:var(--vfs,5.6cqw);text-shadow:none}
-.vs-break .vln{color:${ink};opacity:.82;letter-spacing:.04em;font-size:var(--vfl,2.3cqw);margin-top:.45em}
-.vs-break .vcta{background:${ink};color:${c};border-radius:99cqw;padding:.72em 1.45em;box-shadow:0 .3cqw .9cqw rgba(0,0,0,.18)}
-.vs-break .vlg-tab{background:#fff;border-radius:.8cqw;padding:.7cqw 1cqw;flex:0 1 auto;max-height:55%}
-.vs-break .vlg-text{color:${ink};font-size:4.6cqw;letter-spacing:.01em}
-.vs-break .vic{top:.9cqw;right:.9cqw}
-.vs-break .vic i{width:2.4cqw;height:2.4cqw;font-size:1.5cqw;line-height:2.1cqw;opacity:.9}
+.vox-break .vic{top:1cqw;right:1cqw;opacity:0}
+.vox-break .vic i{width:max(14px,2.4cqw);height:max(14px,2.4cqw);font-size:max(9px,1.5cqw);line-height:1.5;opacity:.9}
+/* narrow photos: the copy stacks beside the pack (declared last, so it wins over the wide rules) */
+@container (aspect-ratio < 1.15){
+.vs.vs-break{--bh:clamp(104px,max(32cqh,40cqw),46cqh);--p:max(3.2cqw,calc(var(--bh)*.09));--pw:34cqw;grid-template-columns:var(--pw) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"pack logo" "pack txt" "pack cta"}
+.vs.vs-break.r{grid-template-columns:minmax(0,1fr) var(--pw);grid-template-areas:"logo pack" "txt pack" "cta pack"}
+.vs-break .vside .vlg{height:calc(var(--bh)*.2)}
+.vs-break .vside .vlg,.vs-break .vside .vcta{justify-self:start}}
 .vs-break .vtx>*,.vs-break .vside>*{opacity:0}
 :host([data-go]) .vs{animation:vsUp .55s cubic-bezier(.2,.8,.2,1) forwards}
-:host([data-go]) .vs-break .vph-break{animation:vbRise .9s .3s cubic-bezier(.2,1.25,.35,1) forwards,vbFloat 3.2s 1.4s ease-in-out infinite alternate}
-:host([data-go]) .vs-break .vph-break.vb-arch,:host([data-go]) .vs-break .vph-break.vb-card{animation:vbRise .9s .3s cubic-bezier(.2,1.1,.35,1) forwards}
-:host([data-go]) .vs-break .vglow{animation:vbGlow 1.6s .35s ease-out forwards,vbBreath 4s 2s ease-in-out infinite alternate}
+:host([data-go]) .vs-break .vph-break{animation:vbRise .8s .3s cubic-bezier(.2,1.1,.35,1) forwards}
 :host([data-go]) .vs-break .vnm{animation:vbIn .5s .55s ease-out forwards}
 :host([data-go]) .vs-break .vln{animation:vbIn .5s .7s ease-out forwards}
 :host([data-go]) .vs-break .vcta{animation:vbIn .5s .85s ease-out forwards}
 :host([data-go]) .vs-break .vlg{animation:vbIn .5s .75s ease-out forwards}
-:host([data-go]) .vs-break .vic{animation:vFade .4s 1s ease-out forwards}
+:host([data-go]) .vox-break .vic{animation:vFade .4s 1s ease-out forwards}
 @keyframes vsUp{to{transform:none}}
 @keyframes vFade{to{opacity:1}}
 @keyframes vbIn{to{opacity:1}}
 @keyframes vbRise{to{opacity:1;transform:none}}
-@keyframes vbGlow{0%{opacity:0;transform:scale(.5)}45%{opacity:1;transform:scale(1.15)}100%{opacity:.5;transform:scale(1)}}
-@keyframes vbBreath{from{opacity:.5}to{opacity:.28}}
-@keyframes vbFloat{from{translate:0 0}to{translate:0 -1.4%}}
 </style>
-<div class="vw vox-break" data-vox="break"><div class="vs vs-break${side === "right" ? " r" : ""}"><i class="vglow"></i>${pack}${text}<div class="vic" data-ui><i>i</i><i>&times;</i></div></div></div>`;
+<div class="vw vox-break" data-vox="break"><div class="vs vs-break${side === "right" ? " r" : ""}">${pack}${text}</div><div class="vic" data-ui><i>i</i><i>&times;</i></div></div>`;
+}
+
+// Optical logo size (pure; fitVox and the expandables run the same sums in the page). Logos of different shapes look
+// equally big when they cover the same AREA, not the same height: a square mark gets side h, a 5:1 wordmark gets
+// h*sqrt(5) wide by h/sqrt(5) tall. Then it is scaled down (never stretched) to fit maxW x maxH. ar = width / height.
+export function logoSize(ar, h, maxW, maxH) {
+  const r = Math.sqrt(ar > 0 && Number.isFinite(ar) ? ar : 1), w = h * r, hh = h / r, k = Math.min(1, maxW / w, maxH / hh);
+  return { w: Math.round(w * k * 10) / 10, h: Math.round(hh * k * 10) / 10 };
 }
 
 /** the creative for a layout ("vox-stripe" | "vox-full" | "vox-break") */
@@ -265,6 +286,24 @@ export function fitVox(host) {
     if (pos) img.style.objectPosition = pos;
     else { cell.classList.remove("vph-cover"); cell.classList.add("vph-fit"); img.style.objectPosition = ""; delete img.dataset.box; }
   }
+  // the frame-break band: the pack's column is as wide as the pack is drawn, and the logo gets its optical size
+  for (const vs of /** @type {HTMLElement[]} */ ([...root.querySelectorAll(".vs-break")])) {
+    const bh = vs.clientHeight, W = vw.offsetWidth, narrow = vw.offsetWidth / Math.max(1, vw.offsetHeight) < 1.15;
+    const pk = /** @type {HTMLElement|null} */ (vs.querySelector(".vph-break.vb-cut")), pim = /** @type {HTMLImageElement|null} */ (pk && pk.querySelector("img"));
+    if (pk && pim && pim.naturalWidth > 1 && pim.naturalHeight > 1) {
+      const drawn = pk.clientHeight * pim.naturalWidth / pim.naturalHeight;
+      vs.style.setProperty("--pw", Math.max(W * 0.12, Math.min(W * (narrow ? 0.34 : 0.3), drawn)).toFixed(1) + "px");
+    }
+    const box = /** @type {HTMLElement|null} */ (vs.querySelector(".vlg")), li = /** @type {HTMLImageElement|null} */ (box && box.querySelector("img"));
+    if (box && li && li.naturalWidth > 1 && li.naturalHeight > 1) {
+      const cs = getComputedStyle(li), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      const room = narrow ? bh * 0.2 : box.clientHeight || bh * 0.36;
+      const maxH = Math.min(bh * 0.36, room) - padY, maxW = Math.min(W * 0.22, bh * 1.3) - padX;
+      const r = Math.sqrt(li.naturalWidth / li.naturalHeight), base = bh * (narrow ? 0.2 : 0.3);
+      let w = base * r, h = base / r; const k = Math.min(1, maxW / w, maxH / h); w *= k; h *= k;
+      Object.assign(li.style, { width: w.toFixed(1) + "px", height: h.toFixed(1) + "px", maxWidth: "none", maxHeight: "none" });
+    }
+  }
   for (const tx of /** @type {HTMLElement[]} */ ([...root.querySelectorAll(".vtx")])) {
     const bar = /** @type {HTMLElement} */ (tx.parentElement);
     const nm = /** @type {HTMLElement|null} */ (tx.querySelector(".vnm")), ln = /** @type {HTMLElement|null} */ (tx.querySelector(".vln")), cta = /** @type {HTMLElement|null} */ (tx.querySelector(".vcta"));
@@ -289,7 +328,7 @@ export function fitVox(host) {
       const hit = (/** @type {DOMRect} */ a, /** @type {DOMRect} */ c) => Math.min(a.right, c.right) - Math.max(a.left, c.left) > 0.5 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 0.5;
       for (let i = 0; i < boxes.length; i++) {
         const [k, r] = /** @type {[string, DOMRect]} */ (boxes[i]);
-        if (!inside(r)) return `the ${k} is outside the safe margin`;
+        if (!inside(r) || (k === "name" && !inside(ink(nm))) || (k === "line" && ln && !inside(ink(ln)))) return `the ${k} is outside the safe margin`;   // the margin is judged on the full letter box, as the QA check does
         if (pic && hit(r, pic)) return `the ${k} overlaps the photo`;
         for (let j = i + 1; j < boxes.length; j++) if (hit(r, /** @type {DOMRect} */ (boxes[j][1]))) return `the ${k} overlaps the ${boxes[j][0]}`;
       }
