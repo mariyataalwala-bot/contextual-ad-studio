@@ -44,6 +44,17 @@ test("a publisher page that refuses the recording browser: our own copy of the a
   assert.equal((h.match(/<p>/g) || []).length, 2, "the article's own paragraphs, so the page is not judged empty");
 });
 
+test("non-negotiable: an ad without the advertised product in it is never approved", async () => {
+  const fs = await import("node:fs"), os = await import("node:os"), path = await import("node:path");
+  const { runQa } = await import("../../openweb/lib/qa.mjs");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mk-gate-"));
+  const qa = await runQa({ productRequired: true, hasProduct: false, file: path.join(dir, "missing.mp4"), kind: "inimage", ask: null, workDir: dir, brand: "Honda", product: "car", texts: [] });
+  const gate = qa.issues.find((i) => /advertised product is not in this ad/.test(i.what));
+  assert.ok(gate, "the missing product is reported"); assert.equal(gate.severity, "critical"); assert.equal(qa.approved, false);
+  const ok = await runQa({ productRequired: true, hasProduct: true, file: path.join(dir, "missing.mp4"), kind: "inimage", ask: null, workDir: dir, brand: "Honda", product: "car", texts: [] });
+  assert.ok(!ok.issues.some((i) => /advertised product is not in this ad/.test(i.what)));
+});
+
 test("copy: a line that already names the real product is left alone", () => {
   assert.equal(withRealName("Sensodyne Rapid Relief toothpaste", "toothpaste", "Sensodyne Rapid Relief", "Sensodyne"), "Sensodyne Rapid Relief toothpaste");
   assert.equal(withRealName("Fast relief toothpaste", "toothpaste", "Sensodyne Rapid Relief", "Sensodyne"), "Fast relief Rapid Relief");

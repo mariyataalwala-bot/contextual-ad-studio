@@ -217,10 +217,10 @@ export async function extractFrames(file, times, dir, width = 540) {
 }
 
 // ---------- the AI's look at sampled frames ----------
-const REVIEW_SCHEMA = { type: "object", additionalProperties: false, required: ["frames", "logo_consistent", "logo_note", "product_consistent", "product_note", "labelled_as_ad", "labelled_note"], properties: {
+const REVIEW_SCHEMA = { type: "object", additionalProperties: false, required: ["frames", "logo_consistent", "logo_note", "product_consistent", "product_note", "product_visible", "product_visible_note", "labelled_as_ad", "labelled_note"], properties: {
   frames: { type: "array", items: { type: "object", additionalProperties: false, required: ["k", "texts_read", "issues"], properties: { k: { type: "integer" }, texts_read: { type: "array", items: { type: "string" } },
     issues: { type: "array", items: { type: "object", additionalProperties: false, required: ["type", "severity", "what", "fix"], properties: { type: { type: "string", enum: TYPES }, severity: { type: "string", enum: ["critical", "major", "minor"] }, what: { type: "string" }, fix: { type: "string" } } } } } } },
-  logo_consistent: { type: "boolean" }, logo_note: { type: "string" }, product_consistent: { type: "boolean" }, product_note: { type: "string" }, labelled_as_ad: { type: "boolean" }, labelled_note: { type: "string" } } };
+  logo_consistent: { type: "boolean" }, logo_note: { type: "string" }, product_consistent: { type: "boolean" }, product_note: { type: "string" }, product_visible: { type: "boolean" }, product_visible_note: { type: "string" }, labelled_as_ad: { type: "boolean" }, labelled_note: { type: "string" } } };
 
 /**
  * One vision call over the sampled frames. The brand's own original video ad is judged only as "is anything MediaKart added
@@ -239,7 +239,7 @@ export async function reviewFrames({ ask, frames, settleAt = 0, refs = {}, kind,
     `crowded (too much text or too many competing focal points), misspelling (a word spelled wrongly or garbled), unexpected_text (MediaKart text not in the list above), distorted_logo, duplicate_product. ` +
     `severity: critical = a face, subject, logo, product or the original ad is covered, or text overlaps text; major = clipped, unreadable, misspelled or garbled text, distorted logo; minor = anything small. what: one specific sentence; fix: one concrete correction. ` +
     `texts_read: every piece of MediaKart-added text you can read in that frame, exactly as written. ` +
-    `Also answer: logo_consistent (does the logo shown match the REFERENCE LOGO — same shape, colours, proportions, not distorted or recoloured; true if no reference or no logo is shown) with logo_note; product_consistent (is the product shown the SAME picture as the REFERENCE PRODUCT — not redrawn, stretched, recoloured, with a changed label, or duplicated; the pack is small in the frame, so judge only what you can clearly see, and do not call it different only because it looks smaller, lighter or like another variant) with product_note; labelled_as_ad (is the unit clearly distinguishable as advertising, e.g. an “Advertisement” label) with labelled_note.`,
+    `Also answer: product_visible (once the ad has settled, is the actual advertised product — its pack or the item itself, not just the brand name, logo or a headline — clearly visible, whole and recognisable in the MediaKart unit? false when it is missing, hidden, cropped or too small to recognise; true only when there is no REFERENCE PRODUCT to look for) with product_visible_note; logo_consistent (does the logo shown match the REFERENCE LOGO — same shape, colours, proportions, not distorted or recoloured; true if no reference or no logo is shown) with logo_note; product_consistent (is the product shown the SAME picture as the REFERENCE PRODUCT — not redrawn, stretched, recoloured, with a changed label, or duplicated; the pack is small in the frame, so judge only what you can clearly see, and do not call it different only because it looks smaller, lighter or like another variant) with product_note; labelled_as_ad (is the unit clearly distinguishable as advertising, e.g. an “Advertisement” label) with labelled_note.`,
     REVIEW_SCHEMA, images, "medium");
   return ans;
 }
@@ -248,7 +248,7 @@ export async function reviewFrames({ ask, frames, settleAt = 0, refs = {}, kind,
 /**
  * @param {{ file: string, kind: "2in1"|"inimage", ask: Function, workDir: string, brand: string, product: string, brandNames?: string[], productNames?: string[],
  *   texts?: { where: string, text: string }[], allowedSource?: string, expected?: { width?: number, height?: number, minSeconds?: number },
- *   geometry?: { t: number, geom: any }[]|null, transitions?: number[], settleAt?: number, expectProduct?: boolean, requireGeometry?: boolean, region?: { x: number, y: number, w: number, h: number }|null, introSeconds?: number,
+ *   geometry?: { t: number, geom: any }[]|null, transitions?: number[], settleAt?: number, expectProduct?: boolean, productRequired?: boolean, hasProduct?: boolean, requireGeometry?: boolean, region?: { x: number, y: number, w: number, h: number }|null, introSeconds?: number,
  *   refs?: { logo?: string|null, product?: string|null }, safety?: { status?: string, reasons?: string[], note?: string }|null, supplied?: string[], notes?: string[], reviewNotes?: string, frames?: number, aiTimeoutMs?: number }} o
  */
 export async function runQa(o) {
@@ -274,6 +274,8 @@ export async function runQa(o) {
   // 2–5 layout measured in the page
   if (o.geometry?.length) issues.push(...geometryIssues(o.geometry));
   else if (o.requireGeometry) unchecked.safe_margins = "the layout could not be measured in the page";   // a VOX unit is never approved without its boxes
+  // non-negotiable: the actual advertised product must be in the ad — a brand-only ad (logo, name, headline) is never approved
+  if (o.productRequired && !o.hasProduct) issues.push(issue("logo_product_obstruction", "critical", null, "The advertised product is not in this ad — it shows the brand only", "Pick the product under Find products, or upload / link its pack photo, then generate again.", "pipeline"));
   if (o.expectProduct && o.geometry?.length) issues.push(...productIssues(o.geometry));   // a video without page measurements (In-Image) is judged by eye, from its frames (below)
   // 1–4, 6, 7 the AI's look at the frames
   let frames = /** @type {{ t: number, file: string }[]} */ ([]), review = null, aiError = "";
@@ -297,6 +299,7 @@ export async function runQa(o) {
       }
     }
     if (review.logo_consistent === false) issues.push(issue("consistency", "major", null, `The logo differs from the original: ${review.logo_note}`, "Use the supplied logo file unchanged — no recolouring, stretching or redrawing.", "frames"));
+    if (o.refs?.product && review.product_visible === false) issues.push(issue("logo_product_obstruction", "critical", null, `The product is not clearly visible in the ad: ${review.product_visible_note || "missing, hidden or unrecognisable"}`, "The pack must be whole, large enough to recognise and not covered.", "frames"));
     if (review.product_consistent === false) issues.push(issue("consistency", "major", null, `The product differs from the original: ${review.product_note}`, "Use the checked product picture exactly as it is.", "frames"));
     if (review.labelled_as_ad === false) issues.push(issue("claims_safety", "minor", null, `The unit may not be clearly marked as advertising: ${review.labelled_note}`, "Add an “Advertisement” label.", "frames"));
   } else for (const id of ["face_obstruction", "text_overlap", "text_subject_overlap", "logo_product_obstruction", "spelling_brand", "consistency"]) unchecked[id] = `the frame review could not run (${aiError})`;
