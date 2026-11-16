@@ -1,236 +1,276 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Contextual Ad Studio</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+<title>YouTube Contextual — Contextual Ad Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700&family=Funnel+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--p:#0B6FF0;--p2:#2563EB;--m:#E8337F;--g:#3DFF33;--gd:#1FA81A;--ink:#14152B;--mute:#6B6F80;--line:#E6E7EF;--bg:#F6F8FB;--card:#fff;
-  --grad:linear-gradient(135deg,#0B6FF0 0%,#1E63E9 55%,#E8337F 100%);--sh:0 1px 2px rgba(20,21,43,.04),0 8px 28px rgba(20,21,43,.06);--r:20px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:Poppins,system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;
-  background-image:radial-gradient(900px 420px at 85% -120px,rgba(232,51,127,.10),transparent 70%),radial-gradient(800px 420px at 0% -160px,rgba(11,111,240,.14),transparent 70%);background-repeat:no-repeat}
-a{color:var(--p)}
-/* header */
-header{position:sticky;top:0;z-index:20;backdrop-filter:saturate(1.4) blur(12px);background:rgba(255,255,255,.78);border-bottom:1px solid var(--line)}
-.hin{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:14px 20px}
-.logo{width:42px;height:42px;border-radius:13px;background:radial-gradient(circle at 35% 30%,#E59BFF 0,#9B2BE0 40%,#4A0A8C 78%,#23004D);display:grid;place-items:center;color:#fff;font-size:20px;box-shadow:0 6px 18px rgba(11,111,240,.35)}
-h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.01em}header small{color:var(--mute);font-size:12.5px}.sp{flex:1}
-/* stepper */
-.stepper{max-width:1120px;margin:22px auto 0;padding:0 20px;display:flex;gap:8px;list-style:none}
-.stepper li{flex:1;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mute);transition:.25s}
-.stepper li i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:#EDF0F5;color:var(--mute);flex:none;transition:.25s}
-.stepper li.on{background:#fff;color:var(--ink);border-color:rgba(11,111,240,.35);box-shadow:var(--sh)}.stepper li.on i{background:var(--grad);color:#fff}
-.stepper li.ok{color:var(--ink)}.stepper li.ok i{background:#EEF5FF;color:#0B6FF0}
-/* layout */
-main{max-width:1120px;margin:18px auto 60px;padding:0 20px;display:grid;gap:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:var(--sh);animation:rise .35s ease both}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.ch{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
-.num{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--grad);color:#fff;font-size:15px;font-weight:700}
-.card h2{margin:2px 0 2px;font-size:18px;font-weight:700;letter-spacing:-.01em}.s{color:var(--mute);font-size:13.5px}.card p.s{margin:0}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-label{display:block;font-size:12.5px;font-weight:600;margin:0 0 7px;color:#3A3C52}
-input[type=text],input[type=password],select{width:100%;font:inherit;font-size:14.5px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#FBFBFE;color:var(--ink);transition:border-color .15s,box-shadow .15s,background .15s}
-input[type=text]:focus,input[type=password]:focus,select:focus{outline:none;border-color:var(--p);background:#fff;box-shadow:0 0 0 4px rgba(11,111,240,.13)}
-/* buttons */
-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:14.5px;border:0;border-radius:12px;padding:12px 20px;font-weight:600;cursor:pointer;background:var(--grad);color:#fff;box-shadow:0 6px 18px rgba(11,95,224,.28);transition:transform .12s,box-shadow .12s,opacity .12s}
-button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 24px rgba(11,95,224,.34)}
-button.ghost{background:#fff;color:var(--p);border:1.5px solid rgba(11,111,240,.45);box-shadow:none}button.ghost:hover:not(:disabled){background:#F5F9FF;box-shadow:none}
-button:disabled{opacity:.45;cursor:default;transform:none}
-.bar{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;align-items:center}
-/* uploads */
-.drop{position:relative;display:flex;align-items:center;gap:14px;min-height:92px;padding:14px 16px;border:1.5px dashed #C9CBE0;border-radius:14px;background:#FBFBFE;cursor:pointer;transition:.15s;margin:0;font-weight:500}
-.drop:hover,.drop.over{border-color:var(--p);background:#F5F9FF}
-.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.drop .ico{flex:none;width:44px;height:44px;border-radius:12px;background:#EEF5FF;color:var(--p);display:grid;place-items:center;font-size:20px}
-.drop b{display:block;font-size:13.5px;color:var(--ink)}.drop span{font-size:12.5px;color:var(--mute)}
-.files{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.files img{height:60px;max-width:110px;border-radius:10px;border:1px solid var(--line);background:#fff;object-fit:contain;padding:4px}
-/* option toggles */
-.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:18px}
-.tog{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;margin:0;cursor:pointer;background:#fff;transition:.15s}
-.tog:hover{border-color:#CFD1EA}
-.tog input{appearance:none;flex:none;width:38px;height:22px;border-radius:99px;background:#DADCEB;position:relative;cursor:pointer;transition:.2s;margin:0}
-.tog input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
-.tog input:checked{background:var(--p)}.tog input:checked::after{left:19px}
-.tog b{display:block;font-size:13px}.tog span{display:block;font-size:11.5px;color:var(--mute);font-weight:500}
-/* ads */
-.ads{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.ad{position:relative;border:2px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;background:#fff;transition:.18s}
-.ad:hover{transform:translateY(-2px);box-shadow:var(--sh);border-color:#CFD1EA}
-.ad.sel{border-color:var(--p);box-shadow:0 0 0 4px rgba(11,111,240,.16)}
-.ad.sel::after{content:"✓";position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.25)}
-.ad img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#EEE}
-.ad .meta{padding:11px 13px 13px;font-size:12.5px}.ad b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.35;margin-bottom:5px}
-.ad .ch2{color:var(--mute)}.ad .why{display:inline-block;margin-top:7px;padding:3px 9px;border-radius:99px;background:#F1F0FF;color:#4A45B5;font-size:11.5px;font-weight:500}
-.dur{position:absolute;top:8px;left:8px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff;font-size:11px;font-weight:600}
-.skel{border-radius:16px;overflow:hidden;border:2px solid var(--line);background:#fff}.skel div{background:linear-gradient(90deg,#EEEFF5 0,#F7F7FB 40%,#EEEFF5 80%);background-size:300% 100%;animation:sh 1.3s linear infinite}
-.skel .a{aspect-ratio:16/9}.skel .b{height:12px;margin:14px 13px 8px;border-radius:6px}.skel .c{height:10px;width:55%;margin:0 13px 16px;border-radius:6px}
-@keyframes sh{from{background-position:100% 0}to{background-position:-200% 0}}
-.or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:12px;font-weight:600;margin:22px 0 14px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
-/* progress — dark render console */
-.hero{position:relative;overflow:hidden;background:#0A0B16;border:1px solid rgba(255,255,255,.06);color:#fff;padding:34px 36px 26px;
-  box-shadow:0 30px 80px -20px rgba(40,20,90,.45),0 2px 6px rgba(10,11,22,.2)}
-.aura{position:absolute;inset:-40%;pointer-events:none;background:radial-gradient(38% 30% at 22% 18%,rgba(11,111,240,.38),transparent 70%),radial-gradient(30% 26% at 82% 8%,rgba(232,51,127,.30),transparent 70%),radial-gradient(40% 30% at 60% 110%,rgba(11,95,224,.22),transparent 70%);filter:blur(10px);animation:drift 14s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translate3d(4%,3%,0) rotate(6deg)}}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:22px 22px;-webkit-mask-image:linear-gradient(#000,transparent 70%);mask-image:linear-gradient(#000,transparent 70%)}
-.hero>*:not(.aura){position:relative;z-index:1}
-.hrow{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.eyebrow{display:flex;align-items:center;gap:10px;font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55)}
-.chip{padding:3px 9px;border-radius:99px;border:1px solid rgba(255,255,255,.14);font-size:10px;letter-spacing:.14em;color:#D9CCFF;background:rgba(255,255,255,.04)}
-.chip.live::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#7CF27A;margin-right:7px;vertical-align:1px;box-shadow:0 0 8px #7CF27A;animation:blink 1.6s ease-in-out infinite}
-@keyframes blink{50%{opacity:.35}}
-.big{font-size:96px;font-weight:200;line-height:.95;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin-top:10px;
-  background:linear-gradient(180deg,#fff 30%,#C9B8FF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.big sup{font-size:34px;font-weight:300;letter-spacing:0;vertical-align:top;margin-left:6px;position:relative;top:14px;-webkit-text-fill-color:rgba(255,255,255,.45)}
-.hero .meta{display:flex;gap:34px;padding-bottom:10px}
-.hero .meta small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.16em;color:rgba(255,255,255,.42);margin-bottom:4px}
-.hero .meta b{font-size:22px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.track{position:relative;height:4px;border-radius:99px;background:rgba(255,255,255,.08);margin:26px 0 16px}
-.fill{position:relative;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#0B6FF0,#1E63E9 55%,#D04BFF);transition:width 1.1s cubic-bezier(.22,1,.36,1);
-  box-shadow:0 0 14px rgba(232,51,127,.55),0 0 2px rgba(255,255,255,.4)}
-.fill::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:sweep 2.4s ease-in-out infinite}
-.fill::after{content:"";position:absolute;right:-5px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(208,75,255,.25),0 0 18px 4px rgba(208,75,255,.8)}
-@keyframes sweep{from{background-position:-60% 0}to{background-position:160% 0}}
-.hero.stop .fill::before{animation:none;opacity:0}.hero.stop .fill::after{display:none}.hero.stop .fill{filter:saturate(.4);box-shadow:none}
-.step{font-size:14.5px;font-weight:400;line-height:1.5;color:rgba(255,255,255,.82);min-height:22px}
-.timeline{display:grid;grid-template-columns:repeat(5,1fr);list-style:none;padding:0;margin:30px 0 0}
-.timeline li{position:relative;text-align:center;font-size:12px;font-weight:500;color:rgba(255,255,255,.38);transition:color .4s}
-.timeline li::before{content:"";position:absolute;top:8px;left:-50%;right:50%;height:1px;background:rgba(255,255,255,.12);transition:background .4s}
-.timeline li.first::before{display:none}
-.timeline li i{position:relative;z-index:1;display:grid;place-items:center;width:17px;height:17px;margin:0 auto 10px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:#0A0B16;transition:.4s}
-.timeline li i svg{width:9px;height:9px;opacity:0;grid-area:1/1}
-.timeline li.ok{color:rgba(255,255,255,.8)}.timeline li.ok::before,.timeline li.on::before{background:linear-gradient(90deg,#1E63E9,#C35BFF)}
-.timeline li.ok i{border-color:transparent;background:linear-gradient(135deg,#6E62F0,#C04BFF)}.timeline li.ok i svg{opacity:1}
-.timeline li.on{color:#fff}.timeline li.on i{border-color:#C9A6FF;background:#1A1340;animation:pulse 1.8s ease-out infinite}
-.timeline li.on i::after{content:"";grid-area:1/1;width:5px;height:5px;border-radius:50%;background:#E3CCFF}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(201,166,255,.55)}100%{box-shadow:0 0 0 12px rgba(201,166,255,0)}}
-.hero details{margin-top:26px;border:0;border-top:1px solid rgba(255,255,255,.07);border-radius:0;overflow:visible}
-.hero summary{background:transparent;color:rgba(255,255,255,.5);padding:14px 0 4px;font-weight:500;font-size:12.5px;letter-spacing:.04em}
-.hero summary::before{color:rgba(255,255,255,.4)}
-.hero .log{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.06);border-radius:12px;margin-top:10px;color:#AEB1CC}
-.hero #failNote{background:rgba(255,90,90,.08);border:1px solid rgba(255,120,120,.28);color:#FFD9D9}
-details{margin-top:18px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-summary{cursor:pointer;padding:11px 14px;font-size:13px;font-weight:600;color:#3A3C52;background:#FAFAFD;list-style:none;display:flex;align-items:center;gap:8px}
-summary::-webkit-details-marker{display:none}summary::before{content:"›";font-size:18px;line-height:1;transition:.2s;color:var(--mute)}details[open] summary::before{transform:rotate(90deg)}
-.log{background:#0E0F1A;color:#C9CBE0;padding:14px 16px;font:12px/1.6 ui-monospace,Consolas,monospace;max-height:240px;overflow:auto;white-space:pre-wrap;margin:0}
-.note{background:#FFF8EA;border:1px solid #FFE0A3;border-radius:14px;padding:12px 16px;font-size:13px;margin-top:14px;line-height:1.5}
-#failNote{background:#FFF2F2;border-color:#F5B5B5}
-/* approval */
-.titlebox{padding:16px 18px;background:#0F0F0F;color:#fff;font-size:14px;line-height:1.55;border-radius:14px}
-.checks{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
-.chk{border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;background:#fff}
-.chk .im{position:relative;background:#000;cursor:crosshair;user-select:none;touch-action:none}.chk .im img{width:100%;display:block}
-.chk .box{position:absolute;border:3px solid var(--m);background:rgba(232,51,127,.22);border-radius:4px}
-.chk .titlebox{border-radius:0}
-.chk .t{padding:14px 16px}.chk h3{margin:0 0 6px;font-size:12px;color:var(--m);letter-spacing:.08em;font-weight:700;display:flex;align-items:center;gap:7px}
-.chk h3::before{content:"✓";width:18px;height:18px;border-radius:5px;background:var(--gd);color:#fff;display:grid;place-items:center;font-size:11px}
-.chk p{margin:4px 0;font-size:13px}.chk .t label{margin-top:10px}
-.strip{display:flex;gap:4px;overflow-x:auto;padding:6px;background:#F1F1F6}.strip img{height:44px;border-radius:6px;cursor:pointer;opacity:.55;border:2px solid transparent;transition:.12s}.strip img:hover{opacity:.9}.strip img.on{opacity:1;border-color:var(--m)}
-.jump{display:flex;gap:6px;padding:6px;background:#F1F1F6;border-top:1px solid #E7E7EF}.jump input{padding:7px 10px!important;font-size:13px!important}.jump button{padding:7px 12px;font-size:12.5px;white-space:nowrap}
-.ic{margin-top:8px;padding:7px 10px!important;font-size:13px!important;width:auto!important}
-.kw{display:inline-block;background:rgba(61,255,51,.55);padding:2px 8px;border-radius:6px;margin:3px 4px 0 0;font-weight:600;color:#111}
-/* result */
-.player{position:relative;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 18px 48px rgba(20,21,43,.18)}
-video{width:100%;display:block;background:#000}
-.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;background:#F0FBEF;color:#177713;font-size:12px;font-weight:600;border:1px solid #BFE9BC;vertical-align:middle;margin-left:8px}
-.tag:empty{display:none}
-.hide{display:none!important}
-.logobar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;margin:0 0 18px;border:1px solid var(--line);border-radius:14px;background:#FBFBFE}
-.logobar .lbl{font-size:12.5px;font-weight:600;color:#3A3C52}.lbox{height:52px;min-width:52px;display:grid;place-items:center}.lbox img{max-height:52px;max-width:180px;object-fit:contain;border-radius:8px}
-.uplink{margin:0 0 0 auto;font-size:12.5px;font-weight:600;color:var(--p);cursor:pointer}.uplink:hover{text-decoration:underline}
-.navlink{font-size:13.5px;font-weight:600;text-decoration:none;padding:9px 14px;border-radius:12px;border:1.5px solid rgba(11,111,240,.35);background:#fff;white-space:nowrap}
-/* settings */
-#settings{border-color:rgba(11,111,240,.35)}
-@media (max-width:860px){.checks{grid-template-columns:1fr}}
-@media (max-width:680px){.row{grid-template-columns:1fr}.card{padding:20px 16px}.hin,.stepper,main{padding-left:16px;padding-right:16px}
-  .stepper li span{display:none}.stepper li{justify-content:center;padding:9px}.hero{padding:26px 20px 20px}.big{font-size:72px}.hero .meta{gap:24px;padding-bottom:4px}.hero .meta b{font-size:18px}
-  .timeline li{font-size:10.5px}header small{display:none}h1{font-size:16px}#setBtn{padding:9px 12px;white-space:nowrap}.drop{flex-wrap:wrap}.files{margin-left:0}}
+/* YouTube contextual — only the layout of this page's own pieces. Colours, type and controls come from /brand/mediakart.css */
+
+/* shared-candidate: visually hidden text, a mono label for things that are not <label>, an action row, a switch row */
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.lab{margin:0;font:500 11px/1.2 var(--f-m);letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:18px}
+.bar>.s{flex:1 1 200px;min-width:0}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;margin:0;padding:8px 0;border-top:1px solid var(--line);font:400 13px/1.35 var(--f-b);letter-spacing:0;text-transform:none;color:var(--tx);cursor:pointer}
+.tog b{display:block;font-weight:500}
+.tog small{display:block;margin-top:1px;font-size:12.5px;color:var(--tx2)}
+.s.bad{color:var(--bad)}
+button:not([data-mk-go])>.mk-kbd.go-k{display:none}
+.tip{margin-top:12px}
+
+/* head + the four stages: the pipeline's own line is the divider under the head */
+main>.mk-head{margin-bottom:22px;padding-bottom:0;border-bottom:0}
+main>.mk-head p:not(.mk-kicker){max-width:92ch}
+@media(pointer:coarse),(max-width:700px){.go-k{display:none}}
+#stepper{margin:0 0 26px}
+@media(max-width:700px){#stepper{grid-auto-flow:column}#stepper li{padding:12px 8px 0 0;border-left:0;border-top:1px solid var(--line2)}#stepper li::before{top:-4px;left:0}#stepper li span{display:none}}
+header .hin>button{flex:none}
+main .card,.mk-monitor{scroll-margin-top:calc(var(--top) + 16px)}
+@media(max-width:820px){main .card,.mk-monitor{scroll-margin-top:102px}}
+
+/* 01 brand */
+.fields{display:grid;gap:14px}
+.card hr{margin:20px 0 16px}
+label.drop{position:relative;display:flex;align-items:center;gap:12px;margin:12px 0 4px;padding:12px 14px;text-align:left;text-transform:none;letter-spacing:0;font:400 13px/1.4 var(--f-b)}
+.drop input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop:has(input:focus-visible),.uplink:has(input:focus-visible){outline:2px solid var(--sig);outline-offset:2px}
+.drop b{display:block;font-weight:500;color:var(--tx)}
+.drop small{display:block;font-size:12.5px;color:var(--tx2)}
+.files{display:flex;gap:6px;flex:none;margin-left:auto}
+.files img{display:block;height:40px;max-width:72px;object-fit:contain;padding:2px;border:1px solid var(--line2);border-radius:4px;background:var(--tx)}
+
+/* 02 the ad list */
+.logobar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--s2)}
+.lbox{display:grid;place-items:center;min-height:40px}
+.lbox img{display:block;max-height:40px;max-width:140px;object-fit:contain;padding:3px;border-radius:4px;background:var(--tx)}
+.uplink{margin:0 0 0 auto;font:500 12.5px/1.2 var(--f-b);letter-spacing:0;text-transform:none;color:var(--sig);cursor:pointer}
+.uplink:hover{text-decoration:underline;text-underline-offset:3px}
+#camps{margin:0 0 14px}
+.ads{display:grid;gap:8px;max-height:474px;margin:-3px;padding:3px;overflow:auto}
+.ads>.note,.ads>.err{margin:0}
+.ads .ad{position:relative;display:grid;grid-template-columns:128px minmax(0,1fr);align-items:start;justify-content:stretch;gap:12px;width:100%;min-height:0;padding:8px;border-color:var(--line);background:var(--s2);color:var(--tx2);font:400 12.5px/1.4 var(--f-b);text-align:left;white-space:normal}
+.ads .ad:hover:not(:disabled){background:var(--s3);border-color:var(--line2)}
+.ads .ad.sel,.ads .ad.sel:hover:not(:disabled){background:var(--sig-08);border-color:var(--sig)}
+.ad .th{position:relative;display:block}
+.ad .th img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:var(--s3)}
+.ad .dur{position:absolute;right:4px;bottom:4px;padding:2px 5px;border-radius:3px;background:var(--bg);color:var(--tx);font:500 10.5px/1.2 var(--f-m)}
+.ad .meta{display:block;min-width:0}
+.ad b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500;font-size:13px;line-height:1.35;color:var(--tx)}
+.ad .ch2,.ad .why{display:block;margin-top:3px}
+.ad .why{font-size:12px;color:var(--tx3)}
+.ad .pick{display:none;margin-top:6px}
+.ad.sel .pick{display:inline-flex}
+.ad-skel{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px;padding:8px;border:1px solid var(--line);border-radius:var(--r-s)}
+.ad-skel i{display:block}
+.ad-skel .a{aspect-ratio:16/9}.ad-skel .b{height:12px;margin:4px 0 8px}.ad-skel .c{height:10px;width:55%}
+.or{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--tx3);font:500 11px/1 var(--f-m);letter-spacing:.08em;text-transform:uppercase}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* this run */
+#briefKv dd{overflow-wrap:anywhere}
+
+/* 03 the three checks */
+.titlebox{padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--s2);color:var(--tx2);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.titlebox b{font-weight:600;color:var(--tx)}
+.checks{display:grid;gap:14px;margin-top:14px}
+.rv{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:var(--r-s);background:var(--s2)}
+.rv-h{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.rv h3{font:500 11px/1.2 var(--f-m);letter-spacing:.08em;text-transform:uppercase;color:var(--tx)}
+.rv .im{position:relative;min-height:48px;background:var(--bg);cursor:crosshair;user-select:none;touch-action:none}
+.rv .im img{display:block;width:100%}
+/* the mark as the ad draws it — the house template's magenta is allowed here only */
+.rv .box{position:absolute;border:2px solid var(--m);border-radius:2px;background:color-mix(in srgb,var(--m) 20%,transparent)}
+.strip{display:flex;gap:4px;padding:6px;overflow-x:auto;border-top:1px solid var(--line)}
+.strip:empty{display:none}
+.strip img{flex:none;height:44px;border:2px solid transparent;border-radius:3px;opacity:.5;cursor:pointer}
+.strip img:hover{opacity:.85}
+.strip img.on{opacity:1;border-color:var(--sig)}
+.jump{display:flex;gap:8px;padding:8px 12px;border-top:1px solid var(--line)}
+.jump input{flex:1;min-width:0}
+.jmsg{padding:0 12px 8px}
+.jmsg:empty{display:none}
+.rv .t{display:grid;gap:6px;padding:12px;border-top:1px solid var(--line);font-size:13px}
+.rv .t p b{font:500 12px/1 var(--f-m)}
+.rv .t label{margin:8px 0 0}
+.rv .kwt{border:0;border-radius:0;background:none;font-size:14px;color:var(--tx)}
+.kw{display:inline-block;margin:2px 4px 2px 0;padding:1px 6px;border-radius:3px;background:var(--ok);color:var(--bg);font-weight:600}
+.kwt .kw{display:inline;margin:0;padding:1px 3px}
+
+/* monitor: progress, result */
+@media(max-width:1040px){.mk-monitor .mk-mon-b{min-height:0}#mkIdle{min-height:300px}}
+.prog-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
+.prog-h .lab{margin-bottom:12px}
+.pct small{margin-left:4px;font-size:20px;letter-spacing:0;color:var(--tx3)}
+#s3.stop .pct{color:var(--tx2)}
+.meta2{display:flex;gap:28px;margin:0}
+.meta2 dt{margin-bottom:7px;font:500 10.5px/1 var(--f-m);letter-spacing:.08em;text-transform:uppercase;color:var(--tx3)}
+.meta2 dd{margin:0;font:500 18px/1 var(--f-m);font-feature-settings:"tnum";color:var(--tx)}
+.step{min-height:21px;margin:0 0 14px;font-size:14px;color:var(--tx)}
+#s3 details{margin-top:18px;border-top:1px solid var(--line)}
+#s3 summary{padding:12px 0 0;cursor:pointer;color:var(--tx3);font:500 11px/1.2 var(--f-m);letter-spacing:.08em;text-transform:uppercase}
+#s3 summary:hover{color:var(--tx2)}
+#s3 .log{margin-top:10px}
+#s5{margin-top:0;padding-top:0;border-top:0}
+#s3:not(.hide)+#s5{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+.res-h{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0 0 14px}
+.res-h h2{font-size:15px}
+.res-h p{flex:1 1 100%}
+#kindTag:empty{display:none}
+#s5 .mk-stage{min-height:0;padding:14px}
+.player{width:100%}
+.player video{display:block;width:100%;aspect-ratio:16/9}
+
+/* settings sheet */
+.mk-sheet{overscroll-behavior:contain}
+.sheet-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.grp{display:grid;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.grp label{margin-bottom:6px}
+.grp input+input{margin-top:6px}
+.grp .s:empty{display:none}
+.sheet-f{position:sticky;bottom:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px -22px -22px;padding:14px 22px;border-top:1px solid var(--line);background:var(--s1)}
+.sheet-f .err{flex:1 1 100%;margin:0}
+#setMsg{color:var(--ok)}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/brand/mediakart.css"></head>
-<body>
-<header><div class="hin"><a class="mk-brand" href="/" title="MediaKart"><img src="/brand/mediakart-logo.png" alt="MediaKart"></a><span class="mk-div"></span><div class="mk-prod"><b>YouTube Contextual</b><small>Contextual ads placed into YouTube videos</small></div><div class="sp"></div><nav class="mk-nav"><a href="/" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg><span>YouTube</span></a><a href="/inimage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 14h18"/><circle cx="8.5" cy="9" r="1.6"/></svg><span>In-Image</span></a><a href="/twoinone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><rect x="6" y="6" width="12" height="6" rx="1"/><path d="M6 15h12M6 18h7"/></svg><span>2-in-1</span></a><a href="/openweb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 2.6 15.2 0 18M12 3c-2.6 2.8-2.6 15.2 0 18"/></svg><span>Open Web</span></a></nav><button class="ghost" id="setBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button></div></header>
-<ol class="stepper" id="stepper"><li data-s="1"><i>1</i><span>Brand</span></li><li data-s="2"><i>2</i><span>Pick the ad</span></li><li data-s="3"><i>3</i><span>Making it</span></li><li data-s="4"><i>4</i><span>Watch</span></li></ol>
+<link rel="stylesheet" href="/brand/mediakart.css"></head><body>
+<header><div class="hin">
+<a class="mk-brand" href="/" title="MediaKart Contextual Ad Studio"><img src="/brand/mediakart-logo.png" alt="MediaKart"></a>
+<span class="mk-tool">Contextual Ad Studio</span>
+<nav class="mk-nav" aria-label="Tools"><a href="/" class="on" aria-current="page"><i>01</i><span>YouTube</span></a><a href="/inimage"><i>02</i><span>In-Image</span></a><a href="/twoinone"><i>03</i><span>2-in-1</span></a><a href="/openweb"><i>04</i><span>Open Web</span></a></nav>
+<div class="sp"></div>
+<div class="mk-status" id="mkStatus" role="status"><i class="mk-lamp"></i><span>Checking</span></div>
+<button class="ghost sm" id="setBtn" type="button" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false">Settings</button>
+</div></header>
 <main>
-  <section class="card hide" id="settings">
-    <div class="ch"><div class="num"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></div><div><h2>Settings</h2><p class="s">Keys are stored only on this computer (settings.json in the app folder). Gemini's free tier works; Claude gives the best picks. With no key, the app runs in manual mode.</p></div></div>
-    <div class="row"><div><label for="gkey">Gemini API key (free, from aistudio.google.com)</label><input type="password" id="gkey" placeholder="paste key"></div><div><label for="key">Claude API key (optional, paid)</label><input type="password" id="key" placeholder="sk-ant-…"></div></div>
-    <div class="row" style="margin-top:14px"><div><label for="okey">Free key from another AI service instead of Gemini (Groq, OpenRouter, Together …)</label><input type="password" id="okey" placeholder="paste key — e.g. from console.groq.com"></div><div><label for="obase">Its address and model (optional)</label><input type="text" id="obase" placeholder="https://api.groq.com/openai/v1"><input type="text" id="omodel" placeholder="meta-llama/llama-4-scout-17b-16e-instruct" style="margin-top:6px"></div></div>
-    <div class="row" style="margin-top:14px"><div><label for="gcse">Google image search key (free, for product pictures — console.cloud.google.com, “Custom Search API”)</label><input type="password" id="gcse" placeholder="paste key (starts with AIza)"></div><div><label for="gcx">Its search engine id (from programmablesearchengine.google.com, image search on)</label><input type="text" id="gcx" placeholder="e.g. 1a2b3c4d5e6f7g8h9"></div></div>
-    <div class="row" style="margin-top:14px"><div><label for="ykey">YouTube Data API key (free, from console.cloud.google.com)</label><input type="password" id="ykey" placeholder="paste key"></div><div style="align-self:end;padding-bottom:12px"><span class="s" id="ytNow"></span></div></div>
-    <div class="row" style="margin-top:14px"><div><label for="fkey">Firecrawl API key (article and campaign search, from firecrawl.dev)</label><input type="password" id="fkey" placeholder="paste key"></div><div style="align-self:end;padding-bottom:12px"><span class="s" id="fcNow"></span></div></div>
-    <div class="row" style="margin-top:14px"><div><label for="prov">Use</label><select id="prov"><option value="gemini">Gemini (free)</option><option value="claude">Claude</option><option value="openai">Other free key (Groq, OpenRouter …)</option><option value="none">Manual only (no AI)</option></select></div><div style="align-self:end"><button id="saveKey">Save</button> <span class="s" id="provNow" style="margin-left:8px"></span></div></div>
-  </section>
+  <div class="mk-head"><div><p class="mk-kicker">01 / YouTube</p><h1>A demo video of a brand's ad placed inside a matching YouTube video.</h1><p>Type a brand and pick one of its TV ads. The app chooses a premium YouTube video where three checks — Visual Identify, Keywords, Object Identify — genuinely match the product, then renders the demo in the house template.</p></div>
+    <div class="mk-specs"><span class="mk-chip">16:9</span><span class="mk-chip">720p preview</span><span class="mk-chip">1080p full HD</span><span class="mk-chip">MP4</span></div></div>
+  <ol class="mk-pipe" id="stepper" aria-label="Steps">
+    <li data-s="1"><b>01 Brand<i class="vh"></i></b><span>Name the brand and the product.</span></li>
+    <li data-s="2"><b>02 Pick the ad<i class="vh"></i></b><span>Choose which of its 16:9 TV ads to place.</span></li>
+    <li data-s="3"><b>03 Making it<i class="vh"></i></b><span>A video is chosen where all three checks match, then rendered.</span></li>
+    <li data-s="4"><b>04 Watch<i class="vh"></i></b><span>Play the demo and download the MP4.</span></li>
+  </ol>
 
-  <section class="card" id="s1">
-    <div class="ch"><div class="num">1</div><div><h2>Brand</h2><p class="s">Type the brand — its logo is found online automatically (Wikipedia or the brand's own YouTube channel). Packshots are optional, for an end card. Assets are used unaltered.</p></div></div>
-    <div class="row">
-      <div><label for="brand">Brand name *</label><input type="text" id="brand" placeholder="e.g. Amul" autocomplete="off"></div>
-      <div><label for="product">Product focus (optional)</label><input type="text" id="product" placeholder="e.g. Amul Comfy thermal wear" autocomplete="off"></div>
-    </div>
-    <div style="margin-top:16px">
-      <label class="drop" id="packDrop"><input type="file" id="packs" accept="image/*" multiple><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg></div><div><b>Packshots</b><span>Optional, up to 2 — for the end card</span></div><div class="files" id="packPrev"></div></label>
-    </div>
-    <div class="opts">
-      <label class="tog"><input type="checkbox" id="preview" checked><div><b>Quick preview</b><span>720p, fastest — full HD in one click later</span></div></label>
-      <label class="tog"><input type="checkbox" id="music" checked><div><b>Music bed</b><span>Under the demo, fades into the ad</span></div></label>
-      <label class="tog"><input type="checkbox" id="endcard"><div><b>End card</b><span>Logo + packshots after the ad</span></div></label>
-      <label class="tog"><input type="checkbox" id="review"><div><b>Review the picks first</b><span>Approve the three checks yourself</span></div></label>
-      <label class="tog"><input type="checkbox" id="hq"><div><b>High quality</b><span>Motion blur on full HD, slower</span></div></label>
-    </div>
-    <div class="bar"><button id="findAds">Find this brand's ads →</button><span id="adsMsg" class="s"></span></div>
-  </section>
+  <div class="mk-bench">
+    <div class="mk-col">
+      <div class="note warn hide" id="ffNote" role="alert"><b>ffmpeg was not found.</b> Videos cannot be made without it. Install it once with: <code>winget install Gyan.FFmpeg</code></div>
 
-  <section class="card hide" id="s2">
-    <div class="ch"><div class="num">2</div><div><h2>Which ad should we place?</h2><p class="s">The brand's official 16:9 TV / CTV commercials found on YouTube. Pick one, or paste a link.</p></div></div>
-    <div class="logobar" id="logoBar"><span class="lbl">Logo</span><div class="lbox" id="logoBox"><span class="s">Looking it up…</span></div><span class="s" id="logoSrc"></span><label class="uplink">Wrong logo? Upload one<input type="file" id="logo" accept="image/*" hidden></label></div>
-    <p class="s" id="camps" hidden></p>
-    <div class="ads" id="ads"></div>
-    <div class="or">OR PASTE LINKS</div>
-    <div class="row"><div><label for="adUrl">Ad link (16:9 TV / CTV ad)</label><input type="text" id="adUrl" placeholder="https://www.youtube.com/watch?v=…"></div>
-      <div><label for="videoUrl">Content video (optional) — your own pick</label><input type="text" id="videoUrl" placeholder="Leave empty and the app finds one"></div></div>
-    <div class="bar"><button id="start" disabled>Make the video →</button><span class="s">The app picks the video and the three checks itself — a preview is usually ready in about a minute.</span></div>
-  </section>
+      <section class="card" id="s1" aria-labelledby="s1h">
+        <div class="ch"><span class="num">01</span><div><h2 id="s1h">Brand</h2><p class="s">The brand's logo is found online automatically (Wikipedia or the brand's own YouTube channel). Assets are used unaltered.</p></div></div>
+        <div class="fields">
+          <div><label for="brand">Brand name <small>required</small></label><input type="text" id="brand" placeholder="e.g. Amul" autocomplete="off" aria-required="true" aria-describedby="adsMsg"></div>
+          <div><label for="product">Product focus <small>optional</small></label><input type="text" id="product" placeholder="e.g. Amul Comfy thermal wear" autocomplete="off"></div>
+        </div>
+        <div class="bar"><button id="findAds" type="button" data-mk-go>Find this brand's ads <span class="mk-kbd go-k">Ctrl+Enter</span></button><span id="adsMsg" class="s" role="status" aria-live="polite"></span></div>
+        <hr>
+        <div role="group" aria-labelledby="optsH">
+          <p class="lab" id="optsH">Video options</p>
+          <label class="drop" id="packDrop"><input type="file" id="packs" accept="image/*" multiple><span><b>Packshots</b><small>Optional, up to 2 — for the end card. Drop pictures here or click to choose.</small></span><span class="files" id="packPrev"></span></label>
+          <label class="tog"><span><b>Quick preview</b><small>720p, fastest — full HD in one click later</small></span><input type="checkbox" id="preview" checked></label>
+          <label class="tog"><span><b>Music bed</b><small>Under the demo, fades into the ad</small></span><input type="checkbox" id="music" checked></label>
+          <label class="tog"><span><b>End card</b><small>Logo + packshots after the ad</small></span><input type="checkbox" id="endcard"></label>
+          <label class="tog"><span><b>Review the picks first</b><small>Approve the three checks yourself</small></span><input type="checkbox" id="review"></label>
+          <label class="tog"><span><b>High quality</b><small>Motion blur on full HD, slower</small></span><input type="checkbox" id="hq"></label>
+        </div>
+      </section>
 
-  <section class="card hero hide" id="s3">
-    <div class="aura"></div>
-    <div class="hrow" id="progBox">
-      <div>
-        <div class="eyebrow"><span id="progTitle">Making your video</span><span class="chip live" id="pctLbl">LIVE</span></div>
-        <div class="big"><span id="pct">0</span><sup>%</sup></div>
+      <section class="card hide" id="s2" aria-labelledby="s2h">
+        <div class="ch"><span class="num">02</span><div><h2 id="s2h">Which ad should be placed?</h2><p class="s">The brand's official 16:9 TV / CTV commercials found on YouTube. Pick one, or paste a link.</p></div></div>
+        <div class="logobar" id="logoBar"><span class="lab">Logo</span><div class="lbox" id="logoBox"><span class="s">Looking it up…</span></div><span class="s" id="logoSrc"></span><label class="uplink">Wrong logo? Upload one<input type="file" id="logo" accept="image/*" class="vh"></label></div>
+        <p class="s" id="camps" hidden></p>
+        <div class="ads" id="ads" aria-label="Ads found"></div>
+        <div class="or">Or paste links</div>
+        <div class="fields">
+          <div><label for="adUrl">Ad link <small>16:9 TV / CTV ad</small></label><input type="text" id="adUrl" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" inputmode="url"></div>
+          <div><label for="videoUrl">Content video <small>optional — your own pick</small></label><input type="text" id="videoUrl" placeholder="Leave empty and the app finds one" autocomplete="off" inputmode="url"></div>
+        </div>
+        <div class="bar"><button id="start" type="button" disabled>Generate video <span class="mk-kbd go-k">Ctrl+Enter</span></button><span class="s">The app picks the video and the three checks itself — a preview is usually ready in about a minute.</span></div>
+        <div class="err hide" id="startErr" role="alert"></div>
+      </section>
+
+      <section class="card hide" id="runBrief" aria-labelledby="rbh">
+        <div class="ch"><div><h2 id="rbh">This run</h2><p class="s">The brief the app is working from.</p></div></div>
+        <dl class="kv" id="briefKv"></dl>
+      </section>
+
+      <section class="card hide" id="s4" aria-labelledby="s4h">
+        <div class="ch"><span class="num">03</span><div><h2 id="s4h">Approve the three checks</h2><p class="s">Every check must genuinely match the product. Approve to make the video, or try the next video.</p></div></div>
+        <div class="titlebox" id="vtitle"></div>
+        <div class="checks">
+          <div class="rv"><div class="rv-h"><span class="num">1</span><h3>Visual Identify</h3></div><div class="im" id="imV"></div><div class="strip" id="stV" aria-label="Scanned frames for the visual check"></div><div class="jump"><label class="vh" for="tV">Exact time for the visual check</label><input type="text" id="tV" placeholder="Exact time, e.g. 8:07" autocomplete="off"><button class="ghost" id="gV" type="button">Use this time</button></div><p class="s bad jmsg" id="mV" role="alert"></p><div class="t"><p id="vV"></p><p class="s" id="wV"></p><label for="icV">Icon for this check</label><select class="ic" id="icV"></select></div></div>
+          <div class="rv"><div class="rv-h"><span class="num">2</span><h3>Keywords</h3></div><div class="titlebox kwt" id="kwT"></div><div class="t"><p id="vK"></p><label for="kwIn">Keywords <small>comma-separated, copied from the title</small></label><input type="text" id="kwIn" autocomplete="off"><label for="cardIn">Card text <small>two short lines, use /</small></label><input type="text" id="cardIn" autocomplete="off"></div></div>
+          <div class="rv"><div class="rv-h"><span class="num">3</span><h3>Object Identify</h3></div><div class="im" id="imO"></div><div class="strip" id="stO" aria-label="Scanned frames for the object check"></div><div class="jump"><label class="vh" for="tO">Exact time for the object check</label><input type="text" id="tO" placeholder="Exact time, e.g. 8:05" autocomplete="off"><button class="ghost" id="gO" type="button">Use this time</button></div><p class="s bad jmsg" id="mO" role="alert"></p><div class="t"><p id="vO"></p><p class="s" id="wO"></p><label for="icO">Icon for this check</label><select class="ic" id="icO"></select></div></div>
+        </div>
+        <div class="note warn hide" id="manualNote"><b>Manual mode</b> — the AI is unavailable or out of free quota. Click a frame under each picture to choose the moment, drag on the picture to draw the box, and type the keywords. Only approve if all three genuinely match the product.</div>
+        <div class="note hide" id="notes"></div>
+        <p class="s tip">Tip: drag on a picture to redraw its box; click a small frame to use a different moment.</p>
+        <div class="err hide" id="rvErr" role="alert"></div>
+        <div class="bar"><button id="approve" type="button" data-mk-go>Approve and make the video <span class="mk-kbd go-k">Ctrl+Enter</span></button><button class="ghost" id="next" type="button">Try another video</button></div>
+      </section>
+    </div>
+
+    <aside class="mk-monitor" id="mon" aria-label="Monitor">
+      <div class="mk-mon-h"><b>Monitor</b><span class="sp"></span><span class="mk-chip" id="mkState">Idle</span></div>
+      <div class="mk-mon-b">
+        <div class="mk-stage" id="mkIdle"><div class="mk-idle"><div class="mk-frame" data-ar="16:9">16:9 · MP4<br>720p preview · 1080p full HD</div><p>The finished demo plays here. While it is being made, this shows progress, time left and the log.</p></div></div>
+
+        <section class="card hide" id="s3" aria-label="Progress">
+          <div class="prog-h" id="progBox">
+            <div><p class="lab"><span id="progTitle">Making your video</span><span id="pctLbl" hidden>LIVE</span></p>
+              <div class="pct"><span id="pct">0</span><small>%</small></div></div>
+            <dl class="meta2"><div><dt>Elapsed</dt><dd id="elapsed">0:00</dd></div><div id="etaW"><dt>Time left</dt><dd id="eta">—</dd></div></dl>
+          </div>
+          <div class="track" id="track" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="fill"></div></div>
+          <p class="step" id="step" role="status" aria-live="polite">Starting…</p>
+          <div class="steps" id="stages" role="list" aria-label="Stages"><span role="listitem">Find the video</span><span role="listitem">Capture</span><span role="listitem">Build</span><span role="listitem">Render</span><span role="listitem">Sound</span></div>
+          <div class="note bad hide" id="failNote" role="alert"><b>Something went wrong.</b> <span id="failMsg"></span><div class="bar"><button id="restart" type="button">Start again</button></div></div>
+          <details><summary>Log</summary><pre class="log" id="log"></pre></details>
+        </section>
+
+        <section class="card hide" id="s5" aria-labelledby="s5h">
+          <div class="res-h"><h2 id="s5h">Your video</h2><span class="chip ok" id="kindTag"></span><p class="s" id="doneMeta"></p></div>
+          <div class="mk-stage"><div class="player"><video id="vid" controls controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video></div></div>
+          <div class="bar"><a id="dl" class="btn">Download MP4</a><button id="hdBtn" type="button" class="ghost hide">Make full HD (about 30 seconds)</button><button class="ghost" id="openF" type="button">Show in folder</button><span class="sp"></span><button class="ghost" id="again" type="button">Make another</button></div>
+          <div class="err hide" id="hdErr" role="alert"></div>
+          <p class="note hide" id="viewOnly">Preview only — downloads are available on the computer running the app.</p>
+        </section>
       </div>
-      <div class="meta"><div><small>ELAPSED</small><b id="elapsed">0:00</b></div><div id="etaW"><small>TIME LEFT</small><b id="eta">—</b></div></div>
-    </div>
-    <div class="track"><div class="fill" id="fill"></div></div>
-    <div class="step" id="step">Starting…</div>
-    <ol class="timeline" id="stages">
-      <li><i><svg viewBox="0 0 10 10"><path d="M2 5.2l2 2L8 3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Find the video</li><li><i><svg viewBox="0 0 10 10"><path d="M2 5.2l2 2L8 3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Capture</li><li><i><svg viewBox="0 0 10 10"><path d="M2 5.2l2 2L8 3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Build</li><li><i><svg viewBox="0 0 10 10"><path d="M2 5.2l2 2L8 3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Render</li><li><i><svg viewBox="0 0 10 10"><path d="M2 5.2l2 2L8 3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Sound</li>
-    </ol>
-    <details><summary>Details</summary><pre class="log" id="log"></pre></details>
-    <div class="note hide" id="failNote"><b>Something went wrong.</b> <span id="failMsg"></span><div class="bar"><button id="restart">Start again</button></div></div>
-  </section>
-
-  <section class="card hide" id="s4">
-    <div class="ch"><div class="num"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><div><h2>Approve the three checks</h2><p class="s">Every check must genuinely match the product. Approve to make the video, or try the next video.</p></div></div>
-    <div class="titlebox" id="vtitle"></div>
-    <div class="checks">
-      <div class="chk"><div class="im" id="imV"></div><div class="strip" id="stV"></div><div class="jump"><input type="text" id="tV" placeholder="exact time e.g. 8:07"><button class="ghost" id="gV">Use this time</button></div><div class="t"><h3>VISUAL IDENTIFY</h3><p id="vV"></p><p class="s" id="wV"></p><select class="ic" id="icV"></select></div></div>
-      <div class="chk"><div class="titlebox" id="kwT" style="min-height:120px"></div><div class="t"><h3>KEYWORDS</h3><p id="vK"></p><label for="kwIn">Keywords (comma-separated, copied from the title)</label><input type="text" id="kwIn"><label for="cardIn">Card text (two short lines, use /)</label><input type="text" id="cardIn"></div></div>
-      <div class="chk"><div class="im" id="imO"></div><div class="strip" id="stO"></div><div class="jump"><input type="text" id="tO" placeholder="exact time e.g. 8:05"><button class="ghost" id="gO">Use this time</button></div><div class="t"><h3>OBJECT IDENTIFY</h3><p id="vO"></p><p class="s" id="wO"></p><select class="ic" id="icO"></select></div></div>
-    </div>
-    <div class="note hide" id="manualNote"><b>Manual mode</b> — the AI is unavailable or out of free quota. Click a frame under each picture to choose the moment, drag on the picture to draw the box, and type the keywords. Only approve if all three genuinely match the product.</div>
-    <div class="note hide" id="notes"></div>
-    <p class="s" style="margin-top:12px">Tip: drag on a picture to redraw its box; click a small frame to use a different moment.</p>
-    <div class="bar"><button id="approve">Approve &amp; make the video</button><button class="ghost" id="next">Try another video</button></div>
-  </section>
-
-  <section class="card hide" id="s5">
-    <div class="ch"><div class="num"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></div><div><h2>Your video <span class="tag" id="kindTag"></span></h2><p class="s" id="doneMeta"></p></div></div>
-    <div class="player"><video id="vid" controls controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video></div>
-    <div class="bar"><button id="hdBtn" class="hide">Make full HD (about 30 seconds)</button><a id="dl"><button><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>Download MP4</button></a><button class="ghost" id="openF">Show in folder</button><button class="ghost" id="again">Make another</button></div>
-    <p class="s hide" id="viewOnly" style="margin-top:12px">Preview only — downloads are available on the computer running the app.</p>
-  </section>
+    </aside>
+  </div>
 </main>
-<footer class="mk-foot"><img src="/brand/mediakart-logo.png" alt="MediaKart"><span>Contextual Ad Studio · Previews for pitches only — nothing is served live.</span></footer>
+
+<div class="mk-scrim hide" id="setScrim"></div>
+<aside class="mk-sheet hide" id="settings" role="dialog" aria-modal="true" aria-labelledby="setH">
+  <div class="sheet-h"><div><h2 id="setH">Settings</h2><p class="s">Keys are stored only on this computer (settings.json in the app folder). Settings can only be changed on the computer running the app.</p></div><button class="ghost sm" id="setClose" type="button">Close <span class="mk-kbd">Esc</span></button></div>
+  <p class="note warn hide" id="noKey">No AI key is set yet. Add one below, or close this to work in manual mode.</p>
+  <p class="s">Gemini's free tier works; Claude gives the best picks. With no key, the app runs in manual mode. A field left empty keeps the key that is already saved.</p>
+
+  <div class="grp" role="group" aria-labelledby="g1"><h3 class="lab" id="g1">AI provider</h3>
+    <div><label for="prov">Use</label><select id="prov"><option value="gemini">Gemini (free)</option><option value="claude">Claude</option><option value="openai">Other free key (Groq, OpenRouter …)</option><option value="none">Manual only (no AI)</option></select></div>
+    <span class="s" id="provNow"></span>
+    <div><label for="gkey">Gemini API key <small>free, from aistudio.google.com</small></label><input type="password" id="gkey" placeholder="Paste key (starts with AIza)" autocomplete="off"></div>
+    <div><label for="key">Claude API key <small>optional, paid</small></label><input type="password" id="key" placeholder="sk-ant-…" autocomplete="off"></div>
+  </div>
+  <div class="grp" role="group" aria-labelledby="g2"><h3 class="lab" id="g2">YouTube</h3>
+    <div><label for="ykey">YouTube Data API key <small>free, from console.cloud.google.com</small></label><input type="password" id="ykey" placeholder="Paste key (starts with AIza)" autocomplete="off"></div>
+    <span class="s" id="ytNow"></span>
+  </div>
+  <div class="grp" role="group" aria-labelledby="g3"><h3 class="lab" id="g3">Image search</h3>
+    <div><label for="gcse">Google image search key <small>free, for product pictures — console.cloud.google.com, “Custom Search API”</small></label><input type="password" id="gcse" placeholder="Paste key (starts with AIza)" autocomplete="off"></div>
+    <div><label for="gcx">Its search engine id <small>from programmablesearchengine.google.com, image search on</small></label><input type="text" id="gcx" placeholder="e.g. 1a2b3c4d5e6f7g8h9" autocomplete="off"></div>
+  </div>
+  <div class="grp" role="group" aria-labelledby="g4"><h3 class="lab" id="g4">Article search</h3>
+    <div><label for="fkey">Firecrawl API key <small>article and campaign search, from firecrawl.dev</small></label><input type="password" id="fkey" placeholder="Paste key" autocomplete="off"></div>
+    <span class="s" id="fcNow"></span>
+  </div>
+  <div class="grp" role="group" aria-labelledby="g5"><h3 class="lab" id="g5">Free-key options</h3>
+    <div><label for="okey">Free key from another AI service <small>instead of Gemini — Groq, OpenRouter, Together …</small></label><input type="password" id="okey" placeholder="Paste key — e.g. from console.groq.com" autocomplete="off"></div>
+    <div><label for="obase">Its address and model <small>optional</small></label><input type="text" id="obase" placeholder="https://api.groq.com/openai/v1" autocomplete="off"><input type="text" id="omodel" aria-label="Its model" placeholder="meta-llama/llama-4-scout-17b-16e-instruct" autocomplete="off"></div>
+  </div>
+  <div class="sheet-f"><button id="saveKey" type="button">Save</button><span class="s" id="setMsg" role="status" aria-live="polite"></span><div class="err hide" id="setErr" role="alert"></div></div>
+</aside>
+
+<footer class="mk-foot"><img src="/brand/mediakart-logo.png" alt=""><span>Contextual Ad Studio · previews for pitches only — nothing is served live</span></footer>
+<script src="/brand/mediakart.js"></script>
 <script>
 const $=id=>document.getElementById(id); let job=null, adSel=null, adList=[], logoData=null, packData=[], wikiLogo=null, pastedAd=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -238,64 +278,95 @@ const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:
 const api=async(u,b)=>{const r=await fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});const j=await r.json();if(!r.ok)throw new Error(j.error||r.statusText);return j;};
 const read=f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f);});
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
-// top stepper: 1 brand · 2 ad · 3 making · 4 watch
-function stepTo(n){ document.querySelectorAll('#stepper li').forEach(li=>{const s=+li.dataset.s; li.classList.toggle('on',s===n); li.classList.toggle('ok',s<n); li.querySelector('i').textContent=s<n?'✓':s;}); }
+// shell hooks: the sweep under the top bar, the monitor's state chip, inline errors instead of pop-ups
+const mkBusy=on=>window.mk?.busy(on), mkState=(t,tone)=>window.mk?.state(t,tone);
+const errIn=(id,msg)=>{const e=$(id);e.textContent=msg||'';e.classList.toggle('hide',!msg);};
+const toMonitor=()=>{ if(matchMedia('(max-width:1040px)').matches) $('mon').scrollIntoView({behavior:'smooth',block:'start'}); else window.scrollTo({top:0,behavior:'smooth'}); };
+// the pipeline under the head: 1 brand · 2 ad · 3 making · 4 watch
+function stepTo(n){ document.querySelectorAll('#stepper li').forEach(li=>{const s=+li.dataset.s; li.classList.toggle('on',s===n); li.classList.toggle('ok',s<n); li.querySelector('i').textContent=s<n?' (done)':s===n?' (current step)':''; if(s===n)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');}); }
 stepTo(1);
-$('setBtn').onclick=()=>{$('settings').classList.toggle('hide'); if(!$('settings').classList.contains('hide')) $('settings').scrollIntoView({behavior:'smooth',block:'start'});};
-$('saveKey').onclick=async()=>{let r;try{r=await api('/api/settings',{apiKey:$('key').value,geminiKey:$('gkey').value,youtubeKey:$('ykey').value,firecrawlKey:$('fkey').value,openaiKey:$('okey').value,googleCseKey:$('gcse').value,googleCseCx:$('gcx').value,openaiBaseUrl:$('obase').value,openaiModel:$('omodel').value,provider:$('prov').value});}catch(e){alert(e.message);return;}$('okey').value='';$('gcse').value='';$('key').value='';$('fkey').value='';$('gkey').value='';$('ykey').value='';$('provNow').textContent='Using: '+r.provider;const s=await api('/api/status');$('ytNow').textContent='YouTube search: '+s.youtube;$('fcNow').textContent='Article search: '+(s.articleSearch?'on':'off');$('settings').classList.add('hide');};
+// settings: a sheet on the right. Escape or the scrim closes it and focus goes back to the button.
+const sheetOpen=()=>!$('settings').classList.contains('hide');
+function setOpen(on){ $('settings').classList.toggle('hide',!on); $('setScrim').classList.toggle('hide',!on); $('setBtn').setAttribute('aria-expanded',String(on)); if(on){ errIn('setErr'); $('setMsg').textContent=''; $('prov').focus(); } }
+function closeSet(){ if(!sheetOpen()) return; setOpen(false); if(!$('setBtn').classList.contains('hide')) $('setBtn').focus(); }
+$('setBtn').onclick=()=>sheetOpen()?closeSet():setOpen(true);
+$('setClose').onclick=$('setScrim').onclick=closeSet;
+document.addEventListener('keydown',e=>{ if(!sheetOpen()) return;
+  if(e.key==='Escape'){ e.preventDefault(); closeSet(); return; }
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey||e.target.matches?.('#settings input'))){ e.preventDefault(); e.stopPropagation(); $('saveKey').click(); return; }   // never the page's main action while the sheet is open
+  if(e.key==='Tab'){ const f=[...$('settings').querySelectorAll('button,input,select')].filter(x=>!x.disabled&&x.offsetParent!==null), a=f[0], z=f[f.length-1], at=document.activeElement;
+    if(!$('settings').contains(at)||(!e.shiftKey&&at===z)){ e.preventDefault(); a.focus(); } else if(e.shiftKey&&at===a){ e.preventDefault(); z.focus(); } } },true);
+$('saveKey').onclick=async()=>{let r;errIn('setErr');$('setMsg').textContent='';$('saveKey').disabled=true;
+  try{r=await api('/api/settings',{apiKey:$('key').value,geminiKey:$('gkey').value,youtubeKey:$('ykey').value,firecrawlKey:$('fkey').value,openaiKey:$('okey').value,googleCseKey:$('gcse').value,googleCseCx:$('gcx').value,openaiBaseUrl:$('obase').value,openaiModel:$('omodel').value,provider:$('prov').value});}catch(e){errIn('setErr',e.message);$('saveKey').disabled=false;return;}
+  $('okey').value='';$('gcse').value='';$('key').value='';$('fkey').value='';$('gkey').value='';$('ykey').value='';$('provNow').textContent='Using: '+r.provider;$('noKey').classList.add('hide');
+  try{const s=await api('/api/status');$('ytNow').textContent='YouTube search: '+s.youtube;$('fcNow').textContent='Article search: '+(s.articleSearch?'on':'off');}catch{}
+  $('saveKey').disabled=false;$('setMsg').textContent='Saved. Using: '+r.provider;};
 let LOCAL=true;
-api('/api/status').then(s=>{LOCAL=!!s.local;$('prov').value=s.provider;$('provNow').textContent='Using: '+s.provider;$('ytNow').textContent='YouTube search: '+s.youtube;$('fcNow').textContent='Article search: '+(s.articleSearch?'on':'off'); if(s.keyFromEnv||!s.local){$('setBtn').classList.add('hide');$('openF').classList.add('hide');} else if(!s.hasKey)$('settings').classList.remove('hide'); if(!s.ffmpeg) alert('ffmpeg was not found. Install it once with: winget install Gyan.FFmpeg'); if(s.hosted){$('openF').classList.add('hide');}});
+api('/api/status').then(s=>{LOCAL=!!s.local;$('prov').value=s.provider;$('provNow').textContent='Using: '+s.provider;$('ytNow').textContent='YouTube search: '+s.youtube;$('fcNow').textContent='Article search: '+(s.articleSearch?'on':'off'); if(s.keyFromEnv||!s.local){$('setBtn').classList.add('hide');$('openF').classList.add('hide');} else if(!s.hasKey){$('noKey').classList.remove('hide');setOpen(true);} if(!s.ffmpeg) $('ffNote').classList.remove('hide'); if(s.hosted){$('openF').classList.add('hide');}}).catch(()=>{});
 // the logo: yours if you uploaded one, else Wikipedia's, else the chosen ad's YouTube channel picture
 const logoNow=()=>logoData?{url:logoData,src:'uploaded by you'}:wikiLogo?{url:wikiLogo.url,src:'from Wikipedia'}:(adSel||pastedAd||adList[0])?.logo?{url:(adSel||pastedAd||adList[0]).logo,src:"from the brand's YouTube channel"}:null;
 async function findChannelLogo(ad){ if(!ad||ad.logo) return; try{ const r=await api('/api/logo?adId='+encodeURIComponent(ad.id)); if(r.url){ ad.logo=r.url; showLogo(); } }catch{} }
-function showLogo(){ const l=logoNow(); $('logoBox').innerHTML=l?`<img src="${esc(l.url)}" alt="logo" referrerpolicy="no-referrer">`:'<span class="s">Not found yet — the app looks again when you start</span>'; $('logoSrc').textContent=l?l.src:''; }
+function showLogo(){ const l=logoNow(); $('logoBox').innerHTML=l?`<img src="${esc(l.url)}" alt="Brand logo" referrerpolicy="no-referrer">`:'<span class="s">Not found yet — the app looks again when you start</span>'; $('logoSrc').textContent=l?l.src:''; }
 $('logo').onchange=async e=>{if(!e.target.files[0])return;logoData=await read(e.target.files[0]);showLogo();};
-$('packs').onchange=async e=>{packData=await Promise.all([...e.target.files].slice(0,2).map(read));$('packPrev').innerHTML=packData.map(d=>`<img src="${d}" alt="pack">`).join('');};
+$('packs').onchange=async e=>{packData=await Promise.all([...e.target.files].slice(0,2).map(read));$('packPrev').innerHTML=packData.map((d,i)=>`<img src="${d}" alt="Packshot ${i+1}">`).join('');};
 ['packDrop'].forEach(id=>{const d=$(id);d.ondragover=()=>d.classList.add('over');d.ondragleave=d.ondrop=()=>d.classList.remove('over');});
-const skeleton=()=>Array(4).fill('<div class="skel"><div class="a"></div><div class="b"></div><div class="c"></div></div>').join('');
+const skeleton=()=>Array(4).fill('<div class="ad-skel" aria-hidden="true"><i class="skel a"></i><span><i class="skel b"></i><i class="skel c"></i></span></div>').join('');
+// "Generate video" is on only when an ad is picked or pasted; Ctrl+Enter then presses it instead of the search
+const canStart=v=>{ $('start').disabled=!v; const go=v&&!$('s2').classList.contains('hide')?'start':'findAds'; ['findAds','start'].forEach(id=>$(id).toggleAttribute('data-mk-go',id===go)); };
+const unpick=()=>document.querySelectorAll('.ad').forEach(x=>{x.classList.remove('sel');x.setAttribute('aria-pressed','false');});
 $('findAds').onclick=async()=>{
-  if(!$('brand').value.trim()) return alert('Type the brand name.');
+  if(!$('brand').value.trim()){ $('brand').setAttribute('aria-invalid','true'); $('adsMsg').classList.add('bad'); $('adsMsg').textContent='Type the brand name.'; $('brand').focus(); return; }
+  $('brand').removeAttribute('aria-invalid'); $('adsMsg').classList.remove('bad');
   wikiLogo=null; logoData=null; $('logo').value=''; $('logoBox').innerHTML='<span class="s">Looking it up…</span>'; $('logoSrc').textContent='';
-  $('findAds').disabled=true; $('adsMsg').textContent='Searching YouTube for official ads…';
-  $('ads').innerHTML=skeleton(); $('s2').classList.remove('hide'); stepTo(2); $('s2').scrollIntoView({behavior:'smooth',block:'start'});
+  $('findAds').disabled=true; $('adsMsg').textContent='Searching YouTube for official ads…'; mkBusy(true); mkState('Finding ads','sig');
+  $('ads').setAttribute('aria-busy','true'); $('ads').innerHTML=skeleton(); $('s2').classList.remove('hide'); stepTo(2); $('s2').scrollIntoView({behavior:'smooth',block:'start'});
   try{ const st=await api('/api/ads',{brand:$('brand').value.trim(),product:$('product').value.trim()}); let r;
     for(;;){ await new Promise(z=>setTimeout(z,2000)); r=await api('/api/ads/'+st.id); if(r.status==='failed') throw new Error(r.error); if(r.status==='done') break; }
     const cv=r.campaigns?.verified||[]; $('camps').hidden=!r.campaigns;
     $('camps').innerHTML=cv.length?'Recent campaigns (dated trade-press reports): '+cv.map(c=>`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name||c.title.slice(0,60))}</a> (${esc(String(c.date).slice(0,10))})`).join(' · '):esc((r.campaigns?.flags||[])[0]||'');
-    adList=r.ads; adSel=null; wikiLogo=r.logo||null; showLogo(); if(!wikiLogo&&adList[0]) findChannelLogo(adList[0]); $('start').disabled=!$('adUrl').value.trim();
-    $('ads').innerHTML=adList.length?adList.map((a,i)=>`<div class="ad" data-i="${i}"><img src="https://i.ytimg.com/vi/${esc(a.id)}/mqdefault.jpg" alt="" loading="lazy">${a.length?`<span class="dur">${esc(a.length)}</span>`:''}<div class="meta"><b>${esc(a.title)}</b><span class="ch2">${esc(a.channel)}</span>${a.why?`<br><span class="why">${esc(a.why)}</span>`:''}</div></div>`).join(''):'<p class="s">No official 16:9 TV ads found — paste a link below.</p>';
-    document.querySelectorAll('.ad').forEach(el=>el.onclick=()=>{document.querySelectorAll('.ad').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');adSel=adList[+el.dataset.i];$('adUrl').value='';$('start').disabled=false;prefetch(adSel.id);showLogo();if(!wikiLogo&&!logoData)findChannelLogo(adSel);});
+    adList=r.ads; adSel=null; wikiLogo=r.logo||null; showLogo(); if(!wikiLogo&&adList[0]) findChannelLogo(adList[0]); canStart(!!$('adUrl').value.trim());
+    $('ads').innerHTML=adList.length?adList.map((a,i)=>`<button type="button" class="ad" data-i="${i}" aria-pressed="false"><span class="th"><img src="https://i.ytimg.com/vi/${esc(a.id)}/mqdefault.jpg" alt="" loading="lazy">${a.length?`<span class="dur">${esc(a.length)}</span>`:''}</span><span class="meta"><b>${esc(a.title)}</b><span class="ch2">${esc(a.channel)}</span>${a.why?`<span class="why">${esc(a.why)}</span>`:''}<span class="chip sig pick">Selected</span></span></button>`).join(''):'<p class="note warn">No official 16:9 TV ads found — paste a link below.</p>';
+    document.querySelectorAll('.ad').forEach(el=>el.onclick=()=>{unpick();el.classList.add('sel');el.setAttribute('aria-pressed','true');adSel=adList[+el.dataset.i];$('adUrl').value='';canStart(true);mkState('Ad picked');prefetch(adSel.id);showLogo();if(!wikiLogo&&!logoData)findChannelLogo(adSel);});
     if(adList[0]) prefetch(adList[0].id);   // the top ad starts recording right away
-    $('adsMsg').textContent='';
-  }catch(e){alert(e.message);$('adsMsg').textContent='';$('ads').innerHTML='<p class="s">Search failed — paste an ad link below.</p>';showLogo();} $('findAds').disabled=false;
+    $('adsMsg').textContent=adList.length?adList.length+(adList.length===1?' ad':' ads')+' found — pick one below.':''; mkState(adList.length?'Pick an ad':'No ads found',adList.length?'':'warn');
+  }catch(e){$('adsMsg').textContent='';$('ads').innerHTML=`<p class="err" role="alert"><b>Search failed.</b> ${esc(e.message)} Paste an ad link below, or search again.</p>`;showLogo();mkState('Search failed','bad');} $('ads').removeAttribute('aria-busy'); mkBusy(false); $('findAds').disabled=false;
 };
 // record the ad in the background as soon as it's chosen, so making the video doesn't wait for it
 const prefetch=id=>{ if(id) fetch('/api/prefetch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adId:id})}).catch(()=>{}); };
 $('adUrl').onchange=()=>{ const u=$('adUrl').value.trim(); prefetch(u); pastedAd=u?{id:u}:null; if(pastedAd&&!wikiLogo&&!logoData) findChannelLogo(pastedAd); else showLogo(); };
-$('adUrl').oninput=()=>{ if($('adUrl').value.trim()){adSel=null;document.querySelectorAll('.ad').forEach(x=>x.classList.remove('sel'));} $('start').disabled=!(adSel||$('adUrl').value.trim()); };
+$('adUrl').oninput=()=>{ if($('adUrl').value.trim()){adSel=null;unpick();} const ok=!!(adSel||$('adUrl').value.trim()); canStart(ok); mkState(ok?'Ad picked':'Pick an ad'); };
+// Enter in a field presses that step's button
+['brand','product'].forEach(id=>$(id).addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey&&!$('findAds').disabled){ e.preventDefault(); $('findAds').click(); } }));
+['adUrl','videoUrl'].forEach(id=>$(id).addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey&&!$('start').disabled){ e.preventDefault(); e.target.blur(); $('start').click(); } }));
+// what this run was asked for: shown beside the monitor while the form is put away (kept in this browser only)
+const briefRows=()=>{ const o=[]; if($('music').checked)o.push('music bed'); if($('endcard').checked)o.push('end card'+(packData.length?' with '+packData.length+(packData.length>1?' packshots':' packshot'):'')); if($('review').checked)o.push('review the picks first'); if($('hq').checked)o.push('high quality');
+  return {Brand:$('brand').value.trim(),Product:$('product').value.trim(),Ad:adSel?.title||$('adUrl').value.trim(),'Content video':$('videoUrl').value.trim()||'Picked by the app',Output:$('preview').checked?'720p preview first':'Full HD 1080p',Options:o.join(', ')||'none'}; };
+const lastBrief=()=>{ try{ return JSON.parse(store.get('cadBrief')||'null'); }catch{ return null; } };
+function showBrief(){ const b=lastBrief(); $('briefKv').innerHTML=b&&b.job===job?Object.entries(b.rows).filter(([,v])=>v).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join(''):'<dt>Run</dt><dd>Picked up again after the page was reloaded.</dd>'; $('runBrief').classList.remove('hide'); }
 $('start').onclick=async()=>{
-  $('start').disabled=true;
+  canStart(false); errIn('startErr');
   try{ const r=await api('/api/start',{brand:$('brand').value.trim(),product:$('product').value.trim(),adId:adSel?.id,adTitle:adSel?.title,adUrl:$('adUrl').value.trim(),videoUrl:$('videoUrl').value.trim(),preview:$('preview').checked,review:$('review').checked,hq:$('hq').checked,logo:logoData||undefined,logoUrl:logoData?undefined:logoNow()?.url,packs:packData,endcard:$('endcard').checked,music:$('music').checked});
-    job=r.id; store.set('cadJob',job); showWorking(); poll();
-  }catch(e){alert(e.message);} $('start').disabled=false;
+    job=r.id; store.set('cadJob',job); store.set('cadBrief',JSON.stringify({job,rows:briefRows()})); showWorking(); poll();
+  }catch(e){errIn('startErr',e.message);} canStart(true);
 };
-function showWorking(){ ['s1','s2','s4','s5','settings'].forEach(s=>$(s).classList.add('hide')); $('failNote').classList.add('hide'); $('s3').classList.remove('stop'); $('s3').classList.remove('hide'); stepTo(3); setProgress({pct:0,stage:0,elapsed:0}); window.scrollTo({top:0,behavior:'smooth'}); }
-// progress: big counting number + bar + stage timeline + elapsed / time left (ticks every second between polls)
+function showWorking(){ ['s1','s2','s4','s5'].forEach(s=>$(s).classList.add('hide')); setOpen(false); $('mkIdle').classList.add('hide'); $('failNote').classList.add('hide'); $('s3').classList.remove('stop'); $('s3').classList.remove('hide'); showBrief(); stepTo(3); setProgress({pct:0,stage:0,elapsed:0}); toMonitor(); }
+// progress: big counting number + bar + stage chips + elapsed / time left (ticks every second between polls)
 let P={pct:0,stage:0,elapsed:0,at:Date.now(),running:true,hdOnly:false}, shown=0, counting=false;
 function countUp(){ counting=true; shown+=(P.pct-shown)*0.08; if(Math.abs(P.pct-shown)<0.4) shown=P.pct;
   $('pct').textContent=Math.round(shown); if(shown!==P.pct) requestAnimationFrame(countUp); else counting=false; }
 function setProgress(j){
   const pct=Math.max(0,Math.min(100,j.pct||0)); if(pct===0) shown=0;
   P={pct,stage:j.stage??0,elapsed:j.elapsed||0,at:Date.now(),running:(j.status||'running')==='running',hdOnly:!!j.hdOnly,preview:j.preview!==false};
-  $('fill').style.width=pct+'%'; if(!counting) countUp();
+  $('fill').style.width=pct+'%'; $('track').setAttribute('aria-valuenow',Math.round(pct)); if(!counting) countUp();
   const lbl=j.status==='approve'?'YOUR TURN':j.status==='failed'?'STOPPED':pct>=100?'DONE':'LIVE';
   $('pctLbl').textContent=lbl; $('pctLbl').classList.toggle('live',lbl==='LIVE');
+  // the same state, in words, on the monitor's chip; the line under the top bar sweeps only while the machine works
+  const stt=j.status||'running';
+  if(stt==='approve'){mkBusy(false);mkState('Your turn','warn');} else if(stt==='failed'){mkBusy(false);mkState('Stopped','bad');} else if(stt==='done'){mkBusy(false);mkState('Ready','ok');} else {mkBusy(true);mkState('Running','sig');}
   $('progTitle').textContent=P.hdOnly?'Full HD render':'Making your video';
-  let first=true;
-  document.querySelectorAll('#stages li').forEach((li,i)=>{ const hidden=P.hdOnly&&i<3; li.classList.toggle('hide',hidden);
-    li.classList.toggle('first',!hidden&&first); if(!hidden) first=false;
-    li.classList.toggle('ok',i<P.stage||pct>=100); li.classList.toggle('on',i===P.stage&&pct<100&&P.running); });
-  $('stages').style.gridTemplateColumns=P.hdOnly?'repeat(2,1fr)':'';
+  document.querySelectorAll('#stages span').forEach((li,i)=>{ const hidden=P.hdOnly&&i<3; li.classList.toggle('hide',hidden);
+    const on=i===P.stage&&pct<100&&P.running;
+    li.classList.toggle('ok',i<P.stage||pct>=100); li.classList.toggle('on',on); if(on)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current'); });
   tick();
 }
 function tick(){
@@ -318,19 +389,22 @@ async function poll(){
     $('kindTag').textContent=j.kind==='preview'?'720p preview':'Full HD 1080p'; $('hdBtn').classList.toggle('hide',j.kind!=='preview');
     $('doneMeta').textContent='Made in '+mmss(j.elapsed||0)+(j.kind==='preview'?' · make the full HD version from the same captures in about 30 seconds.':'.');
     $('dl').classList.toggle('hide',!LOCAL); $('viewOnly').classList.toggle('hide',LOCAL);
-    $('s3').classList.add('hide'); stepTo(4); $('s5').classList.remove('hide'); window.scrollTo({top:0,behavior:'smooth'}); return; }
+    mkBusy(false); mkState('Ready','ok'); errIn('hdErr');
+    $('s3').classList.add('hide'); stepTo(4); $('s5').classList.remove('hide'); toMonitor(); return; }
   if(j.status==='failed'){ store.set('cadJob',null); return fail(j.step); }
   setTimeout(poll,1500);
 }
-function fail(msg){ $('s3').classList.remove('hide'); $('s3').classList.add('stop'); P.running=false; tick(); $('failMsg').textContent=msg||''; $('failNote').classList.remove('hide'); document.querySelectorAll('#stages li.on').forEach(li=>li.classList.remove('on')); $('pctLbl').textContent='STOPPED'; $('pctLbl').classList.remove('live'); }
-$('restart').onclick=()=>{ store.set('cadJob',null); location.reload(); };
+function fail(msg){ $('mkIdle').classList.add('hide'); $('s3').classList.remove('hide'); $('s3').classList.add('stop'); P.running=false; tick(); $('failMsg').textContent=msg||''; $('failNote').classList.remove('hide'); document.querySelectorAll('#stages span.on').forEach(li=>{li.classList.remove('on');li.removeAttribute('aria-current');}); $('pctLbl').textContent='STOPPED'; $('pctLbl').classList.remove('live'); mkBusy(false); mkState('Stopped','bad'); }
+// start again keeps the brand and product that were typed, so a retry is one press away
+$('restart').onclick=()=>{ store.set('cadJob',null); store.set('cadRefill','1'); location.reload(); };
+if(store.get('cadRefill')){ store.set('cadRefill',null); const b=lastBrief(); if(b?.rows){ $('brand').value=b.rows.Brand||''; $('product').value=b.rows.Product||''; } }
 // resume a job after a refresh
-(async()=>{ const id=store.get('cadJob'); if(!id) return; job=id; showWorking(); poll(); })();
+(async()=>{ const id=store.get('cadJob'); if(!id){ if(matchMedia('(pointer:fine)').matches&&!sheetOpen()) $('brand').focus(); return; } job=id; showWorking(); poll(); })();
 let ED = null, PROP = null;
 // picture with a box you can redraw by dragging
 function boxImg(el, k) {
   const v = ED[k];
-  el.innerHTML = `<img draggable="false" src="/api/job/${job}/still?k=${k}&_=${Date.now()}"><div class="box" style="left:${v.box[0]*100}%;top:${v.box[1]*100}%;width:${v.box[2]*100}%;height:${v.box[3]*100}%"></div>`;
+  el.innerHTML = `<img draggable="false" alt="Frame for the ${k} check" src="/api/job/${job}/still?k=${k}&_=${Date.now()}"><div class="box" style="left:${v.box[0]*100}%;top:${v.box[1]*100}%;width:${v.box[2]*100}%;height:${v.box[3]*100}%"></div>`;
   let st = null; const bx = el.querySelector('.box');
   el.onpointerdown = e => { const r = el.getBoundingClientRect(); st = [(e.clientX-r.left)/r.width, (e.clientY-r.top)/r.height]; el.setPointerCapture?.(e.pointerId); e.preventDefault(); };
   el.onpointermove = e => { if (!st) return; const r = el.getBoundingClientRect();
@@ -339,14 +413,14 @@ function boxImg(el, k) {
     if (b[2] > 0.02 && b[3] > 0.02) { v.box = b; Object.assign(bx.style, {left:b[0]*100+'%', top:b[1]*100+'%', width:b[2]*100+'%', height:b[3]*100+'%'}); } };
   el.onpointerup = el.onpointercancel = () => { st = null; };
 }
-// strip of scanned frames; clicking one picks that moment
+// strip of scanned frames; clicking one (or Enter / Space on it) picks that moment
 function strip(el, k, frames) {
-  el.innerHTML = frames.map((t,i) => `<img src="/api/job/${job}/frame?i=${i}" title="${t}s" data-t="${t}" class="${t===ED[k].t?'on':''}">`).join('');
-  el.querySelectorAll('img').forEach(im => im.onclick = () => {
+  el.innerHTML = frames.map((t,i) => `<img src="/api/job/${job}/frame?i=${i}" title="${t}s" alt="Frame at ${t}s" role="button" tabindex="0" data-t="${t}" class="${t===ED[k].t?'on':''}">`).join('');
+  el.querySelectorAll('img').forEach(im => { im.onclick = () => {
     ED[k].t = +im.dataset.t; el.querySelectorAll('img').forEach(x => x.classList.toggle('on', x === im));
     const pic = $(k==='visual'?'imV':'imO'); pic.querySelector('img').src = im.src;
     $(k==='visual'?'vV':'vO').innerHTML = `<b>${ED[k].t}s</b> — chosen by you`;
-  });
+  }; im.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); im.click(); } }; });
 }
 function renderTitle(title, kws) {
   let t = title; kws.forEach(k => { const i = t.toLowerCase().indexOf(k.toLowerCase()); if (i >= 0) t = t.slice(0,i)+'\u0001'+t.slice(i,i+k.length)+'\u0002'+t.slice(i+k.length); });
@@ -355,9 +429,9 @@ function renderTitle(title, kws) {
 function showProposal(p) {
   PROP = p; const v = p.pick;
   ED = { visual:{t:v.visual.t, box:v.visual.box.slice(), icon:v.visual.icon}, object:{t:v.object.t, box:v.object.box.slice(), icon:v.object.icon} };
-  $('vtitle').innerHTML = `<b>${esc(p.video.title)}</b><br>${esc(p.video.channel)} · ${Number(p.video.views).toLocaleString()} views · <a style="color:#9BB3FF" target="_blank" rel="noopener" href="https://youtu.be/${esc(p.video.id)}">watch on YouTube</a> · search typed: “${esc(p.query)}”`;
+  $('vtitle').innerHTML = `<b>${esc(p.video.title)}</b><br>${esc(p.video.channel)} · ${Number(p.video.views).toLocaleString()} views · <a target="_blank" rel="noopener" href="https://youtu.be/${esc(p.video.id)}">watch on YouTube</a> · search typed: “${esc(p.query)}”`;
   boxImg($('imV'),'visual'); boxImg($('imO'),'object'); strip($('stV'),'visual',p.frames); strip($('stO'),'object',p.frames);
-  [['icV','visual'],['icO','object']].forEach(([id,k]) => { $(id).innerHTML = p.icons.map(n => `<option ${n===ED[k].icon?'selected':''}>${n}</option>`).join(''); $(id).onchange = () => ED[k].icon = $(id).value; });
+  [['icV','visual'],['icO','object']].forEach(([id,k]) => { $(id).innerHTML = p.icons.map(n => `<option ${n===ED[k].icon?'selected':''}>${esc(n)}</option>`).join(''); $(id).onchange = () => ED[k].icon = $(id).value; });
   $('vV').innerHTML = `<b>${v.visual.t}s</b> — ${esc(v.visual.what || 'pick the moment')}`; $('wV').textContent = v.visual.why || '';
   $('vO').innerHTML = `<b>${v.object.t}s</b> — ${esc(v.object.what || 'pick the object')}`; $('wO').textContent = v.object.why || '';
   $('kwIn').value = v.keywords.join(', '); $('cardIn').value = (v.card || '').split(/\\n|\n/).join(' / ');
@@ -366,33 +440,34 @@ function showProposal(p) {
   $('vK').innerHTML = v.keywords.length ? v.keywords.map(k => `<span class="kw">${esc(k)}</span>`).join('') : '<span class="s">Type words from the title below.</span>';
   $('manualNote').classList.toggle('hide', !p.manual);
   if (v.notes) { $('notes').textContent = 'Note: ' + v.notes; $('notes').classList.remove('hide'); } else $('notes').classList.add('hide');
+  errIn('rvErr'); $('mV').textContent = ''; $('mO').textContent = '';
   $('s4').classList.remove('hide'); $('s4').scrollIntoView({behavior:'smooth',block:'start'});
 }
 // manual mode: type an exact time (8:07 or 487) and the app captures that frame
 const toSec = v => { v = String(v).trim(); if (!v) return NaN; return v.includes(':') ? v.split(':').reduce((a, x) => a * 60 + Number(x), 0) : Number(v); };
-[['gV','tV','visual','imV','stV','vV'],['gO','tO','object','imO','stO','vO']].forEach(([b,inp,k,im,stp,lab]) => $(b).onclick = async () => {
-  const t = toSec($(inp).value); if (!(t >= 0)) return alert('Type a time like 8:07');
+[['gV','tV','visual','imV','stV','vV','mV'],['gO','tO','object','imO','stO','vO','mO']].forEach(([b,inp,k,im,stp,lab,msg]) => { $(b).onclick = async () => {
+  const t = toSec($(inp).value); $(msg).textContent = ''; if (!(t >= 0)) { $(msg).textContent = 'Type a time like 8:07'; $(inp).focus(); return; }
   $(b).disabled = true; $(b).textContent = 'Capturing…';
   try { const r = await api(`/api/job/${job}/grab`, {t}); PROP.frames[r.i] = r.t;
     const src = `/api/job/${job}/frame?i=${r.i}&_=${Date.now()}`;
-    $(stp).insertAdjacentHTML('beforeend', `<img src="${src}" title="${r.t}s" data-t="${r.t}">`);
+    $(stp).insertAdjacentHTML('beforeend', `<img src="${src}" title="${r.t}s" alt="Frame at ${r.t}s" data-t="${r.t}">`);
     strip($('stV'),'visual',PROP.frames); strip($('stO'),'object',PROP.frames);
     ED[k].t = r.t; $(im).querySelector('img').src = src; $(lab).innerHTML = `<b>${r.t}s</b> — chosen by you`;
     $(stp).querySelectorAll('img').forEach(x => x.classList.toggle('on', +x.dataset.t === r.t));
-  } catch (e) { alert(e.message); }
+  } catch (e) { $(msg).textContent = e.message; }
   $(b).disabled = false; $(b).textContent = 'Use this time';
-});
+}; $(inp).addEventListener('keydown', e => { if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); $(b).click(); } }); });
 $('approve').onclick = async () => {
   const edits = { visual:ED.visual, object:ED.object,
     keywords: $('kwIn').value.split(',').map(x => x.trim()).filter(Boolean),
     card: $('cardIn').value.split('/').map(x => x.trim()).filter(Boolean).join('\n') };
-  $('approve').disabled = true;
-  try { await api(`/api/job/${job}/approve`, {edits}); store.set('cadJob', job); $('s4').classList.add('hide'); window.scrollTo({top:0,behavior:'smooth'}); poll(); } catch (e) { alert(e.message); }
+  $('approve').disabled = true; errIn('rvErr');
+  try { await api(`/api/job/${job}/approve`, {edits}); store.set('cadJob', job); $('s4').classList.add('hide'); toMonitor(); poll(); } catch (e) { errIn('rvErr', e.message); }
   $('approve').disabled = false;
 };
-$('next').onclick=async()=>{ $('next').disabled=true; try{ await api(`/api/job/${job}/next`,{}); $('s4').classList.add('hide'); poll(); }catch(e){ alert(e.message); } $('next').disabled=false; };
+$('next').onclick=async()=>{ $('next').disabled=true; errIn('rvErr'); try{ await api(`/api/job/${job}/next`,{}); $('s4').classList.add('hide'); toMonitor(); poll(); }catch(e){ errIn('rvErr',e.message); } $('next').disabled=false; };
 $('openF').onclick=()=>api(`/api/job/${job}/open`,{});
-$('hdBtn').onclick=async()=>{ $('hdBtn').disabled=true; try{ const r=await api(`/api/job/${job}/hd`,{}); store.set('cadJob',job); if(r.ready){ poll(); } else { $('vid').pause(); $('s5').classList.add('hide'); showWorking(); poll(); } }catch(e){ alert(e.message); } $('hdBtn').disabled=false; };
+$('hdBtn').onclick=async()=>{ $('hdBtn').disabled=true; errIn('hdErr'); try{ const r=await api(`/api/job/${job}/hd`,{}); store.set('cadJob',job); if(r.ready){ poll(); } else { $('vid').pause(); $('s5').classList.add('hide'); showWorking(); poll(); } }catch(e){ errIn('hdErr',e.message); } $('hdBtn').disabled=false; };
 $('again').onclick=()=>{ store.set('cadJob',null); location.reload(); };
 </script>
 </body></html>

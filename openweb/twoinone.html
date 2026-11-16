@@ -1,163 +1,319 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>2-in-1 Studio</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<title>2-in-1 Studio — Contextual Ad Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700&family=Funnel+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--p:#0B6FF0;--m:#E8337F;--ink:#14152B;--mute:#6B6F80;--line:#E6E7EF;--bg:#F6F8FB;--ok:#1FA81A;--bad:#D33;
-  --grad:linear-gradient(135deg,#0B6FF0 0%,#1E63E9 55%,#E8337F 100%);--sh:0 1px 2px rgba(20,21,43,.04),0 8px 28px rgba(20,21,43,.06);--r:20px}
-*{box-sizing:border-box}
-body{margin:0;font-family:Poppins,system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;
-  background-image:radial-gradient(900px 420px at 85% -120px,rgba(232,51,127,.10),transparent 70%),radial-gradient(800px 420px at 0% -160px,rgba(11,111,240,.14),transparent 70%);background-repeat:no-repeat}
-a{color:var(--p)}
-header{position:sticky;top:0;z-index:20;backdrop-filter:saturate(1.4) blur(12px);background:rgba(255,255,255,.78);border-bottom:1px solid var(--line)}
-.hin{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:14px 20px;flex-wrap:wrap}
-.logo{width:42px;height:42px;border-radius:13px;background:radial-gradient(circle at 35% 30%,#E59BFF 0,#9B2BE0 40%,#4A0A8C 78%,#23004D);display:grid;place-items:center;color:#fff;font-size:20px;box-shadow:0 6px 18px rgba(11,111,240,.35)}
-h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.01em}header small{color:var(--mute);font-size:12.5px}.sp{flex:1}
-.navlink{font-size:13.5px;font-weight:600;text-decoration:none;padding:9px 14px;border-radius:12px;border:1.5px solid rgba(11,111,240,.35);background:#fff;white-space:nowrap}
-main{max-width:1120px;margin:22px auto 60px;padding:0 20px;display:grid;gap:18px}
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:var(--sh)}
-.ch{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
-.num{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--grad);color:#fff;font-size:15px;font-weight:700}
-.card h2{margin:2px 0;font-size:18px;font-weight:700}.s{color:var(--mute);font-size:13.5px}
-.row{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:14px}
-.src{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.src label{display:flex;align-items:center;gap:8px;margin:0;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-size:13.5px;font-weight:600;background:#FBFBFE}
-.src input{accent-color:var(--p)}.src label:has(input:checked){border-color:var(--p);background:#F5F9FF}
-select{width:100%;font:inherit;font-size:14.5px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#FBFBFE;color:var(--ink)}
-.drop{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1.5px dashed #C9CBE0;border-radius:14px;background:#FBFBFE;cursor:pointer;position:relative}
-.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}.drop b{font-size:13.5px}.drop img,.drop video{height:64px;border-radius:8px;border:1px solid var(--line);margin-left:auto}.row2{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
-label{display:block;font-size:12.5px;font-weight:600;margin:0 0 7px;color:#3A3C52}
-input{width:100%;font:inherit;font-size:14.5px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#FBFBFE;color:var(--ink)}
-input:focus{outline:none;border-color:var(--p);background:#fff;box-shadow:0 0 0 4px rgba(11,111,240,.13)}
-button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:14.5px;border:0;border-radius:12px;padding:12px 22px;font-weight:600;cursor:pointer;background:var(--grad);color:#fff;box-shadow:0 6px 18px rgba(11,95,224,.28);text-decoration:none}
-button:disabled{opacity:.45;cursor:default}.ghost{background:#fff;color:var(--p);border:1.5px solid rgba(11,111,240,.45);box-shadow:none}
-.bar{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;align-items:center}
-.how{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:18px}
-.how div{border:1px solid var(--line);border-radius:14px;padding:12px;font-size:12.5px;color:var(--mute);background:#FBFBFE}.how b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}
-/* progress */
-.pbox{display:flex;align-items:center;gap:18px}
-.pct{font-size:44px;font-weight:700;letter-spacing:-.03em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;min-width:120px}
-.track{flex:1;height:12px;border-radius:99px;background:#EDF0F5;overflow:hidden;position:relative}
-.fill{height:100%;width:0;border-radius:99px;background:var(--grad);transition:width .6s cubic-bezier(.2,.8,.3,1);position:relative;overflow:hidden}
-.fill:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.45) 50%,transparent 80%);animation:sh 1.6s linear infinite}
-@keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-.steps{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.steps span{font-size:12px;font-weight:600;padding:6px 11px;border-radius:99px;background:#F0F0F7;color:var(--mute)}
-.steps span.on{background:#EEF5FF;color:#0B6FF0}.steps span.ok{background:#E8F7E7;color:var(--ok)}.steps span.bad{background:#FDECEC;color:var(--bad)}
-/* a stopped run: the bar stops where it ended and turns red — never a frozen "in progress" */
-#prog.stopped .fill{background:var(--bad)}#prog.stopped .fill:after{display:none}#prog.stopped .pct{background:none;color:var(--bad)}
-.need{border-radius:14px;outline:2px solid var(--bad);outline-offset:6px}
-.up{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--mute)}.up input{width:auto;padding:6px;font-size:12.5px}
-.log{margin-top:14px;font:12px/1.6 ui-monospace,Consolas,monospace;color:#555;max-height:150px;overflow:auto;background:#FAFAFD;border:1px solid var(--line);border-radius:12px;padding:10px 12px;white-space:pre-wrap}
-/* result */
-.res{display:grid;grid-template-columns:330px 1fr;gap:26px;align-items:start}
-.phone{border-radius:34px;padding:10px;background:#111;box-shadow:0 18px 50px rgba(20,21,43,.25)}
-.phone video{width:100%;display:block;border-radius:26px;background:#000}
-.art{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#FBFBFE}.art b{font-size:15px;display:block;margin:2px 0 6px}
-.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line);font-size:13px}.chk:last-child{border:0}
-.chk i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
-.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:13px;margin-top:8px}.kv span{color:var(--mute)}
-.assets{display:flex;gap:12px;margin-top:10px}.assets img{height:70px;max-width:140px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:repeating-conic-gradient(#f1f1f5 0 25%,#fff 0 50%) 0 0/14px 14px;padding:4px}
-.note{font-size:12px;color:var(--mute);margin-top:12px}
-.err{color:var(--bad);font-weight:600;font-size:14px}
-/* the optional "Find products" list: real products of the brand, each with its picture */
-.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+/* ---- 2-in-1: layout of this page's own pieces. Colours, type and panels come from /brand/mediakart.css ---- */
+
+/* shared-candidate: text for screen readers only */
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+/* shared-candidate: an inline error inside a hint line or the log (the .err block is for boxes) */
+.e{color:var(--bad);font-weight:500}
+/* shared-candidate: a quiet disclosure */
+details.disc>summary{display:inline-flex;align-items:center;gap:8px;min-height:36px;cursor:pointer;list-style:none;color:var(--tx2);font:500 11px/1.2 var(--f-m);letter-spacing:.07em;text-transform:uppercase}
+details.disc>summary::-webkit-details-marker{display:none}
+details.disc>summary::before{content:"+";width:9px;color:var(--tx3);font-size:13px}
+details.disc[open]>summary::before{content:"–"}
+details.disc>summary:hover{color:var(--tx)}
+/* shared-candidate: a label that wraps a checkbox or a file drop reads as prose, not as a field label */
+label.ck,label.drop,label.vc{font:400 13px/1.5 var(--f-b);letter-spacing:0;text-transform:none}
+label.ck{display:flex;gap:10px;align-items:flex-start;margin:0;color:var(--tx2);cursor:pointer}
+label.ck input{flex:none;margin-top:3px}
+/* shared-candidate: a pipeline stage that stopped; an empty state */
+.mk-pipe li.bad::before{background:var(--bad);border-color:var(--bad)}
+.mk-pipe li.bad b{color:var(--bad)}
+.empty{grid-column:1/-1;margin:0;padding:28px 16px;border:1px dashed var(--line2);border-radius:var(--r-s);color:var(--tx2);font-size:13px;text-align:center}
+
+/* page head: the kicker keeps its own colour and gap (the shared `.mk-head p` rule outranks `.mk-kicker`) */
+.mk-head .mk-kicker{margin:0 0 10px;color:var(--sig)}
+.mk-head>div:first-child{flex:1 1 560px;max-width:900px}
+.mk-head h1{text-wrap:balance}
+/* the brief (left) */
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px}
+.fld{margin-top:14px}
+.bar{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center}
+.bar>.s{flex:1 1 190px;min-width:0}
+.opt{margin-top:14px;padding-top:8px;border-top:1px solid var(--line)}
+.opt[open]>summary{margin-bottom:8px}
+.opt>summary small{color:var(--tx3);font:400 12px/1.2 var(--f-b);letter-spacing:0;text-transform:none}
+.rh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 11px/1.2 var(--f-m);letter-spacing:.09em;text-transform:uppercase;color:var(--tx2)}
+.src{max-width:100%}
+/* product choices */
+.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:12px;max-height:268px;overflow:auto}
 .pl:empty{display:none}
-.pc{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:10px;background:#fff;color:var(--ink);box-shadow:none;font-weight:500;font-size:13px}
-.pc:hover{border-color:rgba(11,111,240,.45)}.pc.on{border-color:var(--p);background:#F5F9FF}
-.pc img,.pc .noimg{width:64px;height:64px;border-radius:10px;border:1px solid var(--line);object-fit:contain;background:#fff;display:grid;place-items:center;font-size:10.5px;color:var(--mute);text-align:center}
-.pc b{display:block;font-size:13.5px;font-weight:600;margin-bottom:4px;line-height:1.3}
-.tg{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#F0F0F7;color:var(--mute);margin-right:6px}.tg.exact{background:#E8F7E7;color:var(--ok)}
-.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
-.gal a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
-.gal img{width:100%;height:180px;object-fit:cover;object-position:center 40%;display:block;background:#eee}.gal div{padding:9px 11px;font-size:12px}.gal b{display:block;font-size:13px}
-@media(max-width:820px){.row,.res,.how{grid-template-columns:1fr}.phone{max-width:330px;margin:auto}}
+button.pc{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center;justify-content:stretch;min-height:0;padding:8px;border-color:var(--line);background:var(--s2);color:var(--tx2);font:400 12.5px/1.4 var(--f-b);text-align:left;white-space:normal}
+button.pc:hover:not(:disabled){background:var(--s3);border-color:var(--line2)}
+button.pc.on{border-color:var(--sig);background:var(--sig-08)}
+.pc img,.pc .noimg{display:grid;place-items:center;width:48px;height:48px;border-radius:4px;object-fit:contain;background:var(--tx);color:var(--s4);font-size:10px;line-height:1.2;text-align:center}
+.pc b{display:block;margin:0 0 4px;color:var(--tx);font-weight:600;font-size:13px;line-height:1.3}
+.pc .chip{margin-right:6px}
+/* video candidates: compact rows in a scroll box */
+.vbox{margin-top:14px;max-height:404px}
+.vbox:has(.vlist:empty){display:none}
+.vlist{display:grid}
+label.vc{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:8px 12px;align-items:start;margin:0;padding:10px 12px 10px 10px;border-left:2px solid transparent;border-bottom:1px solid var(--line);color:var(--tx2);cursor:pointer}
+label.vc:last-child{border-bottom:0}
+label.vc:hover{background:var(--s2)}
+label.vc:has(input:checked){background:var(--sig-08);border-left-color:var(--sig)}
+label.vc:has(input:focus-visible){outline:2px solid var(--sig);outline-offset:-2px}
+.vc img{display:block;width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:var(--s3)}
+.vc b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--tx);font-weight:600;font-size:13.5px;line-height:1.3}
+.vc-b{display:block;min-width:0}
+.vc-m{display:block;margin-top:4px;color:var(--tx3);font-size:12px;line-height:1.45}
+.vc .chips,.vc-w{grid-column:1/-1}
+.vc-w{display:block;font-size:12.5px}
+.vc input{margin-top:3px}
+.chip.vc-sel{display:none}
+.vc:has(input:checked) .chip.vc-sel{display:inline-flex}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chips .chip{white-space:normal}
+.rej{margin-top:8px}
+.rej ul{margin:4px 0 0;padding:0 0 0 18px;max-height:180px;overflow:auto;color:var(--tx2);font-size:12.5px;line-height:1.5}
+.rej li{margin:0 0 6px}.rej b{color:var(--tx);font-weight:600}
+/* file drops */
+label.drop{position:relative;padding:14px;text-align:left}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop b{display:block;margin:0 0 2px;color:var(--tx);font-weight:600}
+.drop .s{display:block}
+.drop:focus-within{outline:2px solid var(--sig);outline-offset:2px}
+.drop.has{border-style:solid;border-color:var(--sig-30)}
+/* what the run will use */
+#sum{margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--s2)}
+.kv dd{min-width:0;overflow-wrap:anywhere}
+.mut{color:var(--tx3)}
+#go{width:100%}
+#hint{display:block;margin-top:10px}
+
+/* the monitor */
+.mk-monitor{scroll-margin-top:calc(var(--top) + 12px)}
+.mk-mon-b{container-type:inline-size}
+#mkIdle .mk-stage{min-height:420px}
+.mk-idle p{text-wrap:balance}
+.mk-frame.unit{grid-template-rows:auto minmax(0,1fr);place-items:stretch;gap:8px;padding:10px}
+.unit>div{display:grid;place-items:center;padding:6px;border:1px solid var(--line2)}
+.unit .u-v{aspect-ratio:16/9;border-radius:16px 16px 4px 4px;background:var(--s2);color:var(--tx2)}
+.unit .u-p{border-style:dashed;border-radius:4px 4px 16px 16px}
+@container (max-width:600px){
+  .mk-pipe{grid-auto-flow:row}
+  .mk-pipe li{padding:0 0 14px 20px;border-top:0;border-left:1px solid var(--line2)}
+  .mk-pipe li::before{top:3px;left:-4px}
+  .res,.vmed{grid-template-columns:minmax(0,1fr)!important}
+  .phone{max-width:250px}}
+/* progress */
+.pbox{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap}
+.now{flex:1 1 220px;min-width:0;color:var(--tx2);font-size:13px}
+#prog .mk-pipe{margin-top:6px}
+#prog.stopped .fill{background:var(--bad)}
+#prog.stopped .pct{color:var(--bad);font-size:40px}
+#prog .fin-h{display:none;margin:0 0 4px}
+#prog.fin .pbox,#prog.fin .track,#prog.fin #perr{display:none}
+#prog.fin .fin-h{display:flex}
+#prog.fin .mk-pipe{margin-top:22px}
+#out[hidden]+#prog{margin-top:0;padding-top:0;border-top:0}
+#perr .bar{margin-top:10px}
+/* result */
+.rchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+#out>h2{font-size:19px;line-height:1.25}
+#out>h2+.s{margin-top:4px}
+#out .mk-qa,#out>.err{margin-top:16px}
+.qw{margin-left:6px;color:var(--tx);font:500 10.5px/1 var(--f-m);font-style:normal;letter-spacing:.07em;text-transform:uppercase}
+.mk-qa ul.mk-issues{grid-template-columns:minmax(0,1fr)}
+.mk-qa-f{padding:10px 14px;border-top:1px solid var(--line);color:var(--tx3);font-size:12px;line-height:1.5}
+.mk-qa-f p+p{margin-top:6px}
+.res{display:grid;grid-template-columns:minmax(0,236px) minmax(0,1fr);gap:20px 24px;align-items:start;margin-top:18px}
+.res.one{grid-template-columns:minmax(0,1fr)}
+.res .phone{width:100%;margin:0}
+.res .phone video{aspect-ratio:9/16}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.res details{margin-top:10px}
+.pv{display:block;width:100%;max-width:300px;height:auto;aspect-ratio:9/16;margin:4px 0 10px;border:1px solid var(--line2);border-radius:8px;background:var(--s2)}
+.rh{margin:24px 0 12px;padding-top:16px;border-top:1px solid var(--line)}
+.sc{color:var(--tx);font:500 20px/1 var(--f-m);letter-spacing:-.02em}
+.bars{display:grid;gap:6px;max-width:440px}
+.br{display:grid;grid-template-columns:minmax(0,168px) minmax(32px,1fr) 26px;gap:10px;align-items:center;color:var(--tx2);font-size:12.5px}
+.br b{color:var(--tx);font:500 12px/1 var(--f-m);text-align:right}
+.bt{height:2px;background:var(--line2)}.bt i{display:block;height:100%;background:var(--sig)}
+.ev{margin:0 0 4px;padding:0 0 0 12px;border-left:2px solid var(--line2);color:var(--tx)}
+.url{display:block;margin-top:2px;color:var(--tx3);font:400 11.5px/1.5 var(--f-m)}
+.fl{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.vmed{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:16px 20px;align-items:start}
+.vmed img,.vmed video{display:block;width:100%;border-radius:4px}
+.chks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));column-gap:24px;margin-top:10px}
+.chks .chk{border-bottom:1px solid var(--line)}
+.chk .chip{margin-left:6px;vertical-align:1px}
+.chk .s{font-size:12.5px}
+.alist{max-height:220px;margin:4px 0 8px}
+.alist ul{margin:0;padding:0;list-style:none}
+.alist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);color:var(--tx2);font-size:12.5px}
+.alist li:last-child{border-bottom:0}
+.alist b{color:var(--tx);font:500 12px/1 var(--f-m)}
+
+/* library */
+.mk-section>.mk-sh{flex-wrap:wrap;align-items:center}
+#galq{flex:0 1 300px;width:auto;min-height:36px;margin-left:auto}
+#gal{grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+#gal a{display:grid;grid-template-columns:90px minmax(0,1fr);align-items:stretch}
+#gal img,#gal .noth{width:90px;height:100%;min-height:160px;aspect-ratio:9/16;object-fit:cover;object-position:center}
+#gal .noth{display:grid;place-items:center;padding:0;background:var(--s2);color:var(--tx3);font:500 10px/1.3 var(--f-m);letter-spacing:.07em;text-transform:uppercase;text-align:center}
+#gal .gt{display:flex;flex-direction:column;gap:4px;min-width:0}
+#gal .ga{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.gm{display:block;color:var(--tx3);font:500 10.5px/1.5 var(--f-m);letter-spacing:.04em;text-transform:uppercase}
+.gm:last-child{margin-top:auto;padding-top:4px}
+#gal a[aria-current]{border-color:var(--sig);background:var(--sig-08)}
+#gale{margin-top:14px}
+
+@media(max-width:560px){
+  .f2{grid-template-columns:minmax(0,1fr)}
+  label.vc{grid-template-columns:80px minmax(0,1fr) auto}.vc img{width:80px}
+  #galq{flex:1 1 100%;margin-left:0}
+  .br{grid-template-columns:minmax(0,128px) minmax(24px,1fr) 26px}}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/brand/mediakart.css"></head><body>
-<header><div class="hin"><a class="mk-brand" href="/" title="MediaKart"><img src="/brand/mediakart-logo.png" alt="MediaKart"></a><span class="mk-div"></span><div class="mk-prod"><b>2-in-1 Studio</b><small>A brand’s video ad and display panel, placed on the right article</small></div><div class="sp"></div><nav class="mk-nav"><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg><span>YouTube</span></a><a href="/inimage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 14h18"/><circle cx="8.5" cy="9" r="1.6"/></svg><span>In-Image</span></a><a href="/twoinone" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><rect x="6" y="6" width="12" height="6" rx="1"/><path d="M6 15h12M6 18h7"/></svg><span>2-in-1</span></a><a href="/openweb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 2.6 15.2 0 18M12 3c-2.6 2.8-2.6 15.2 0 18"/></svg><span>Open Web</span></a></nav></div></header>
-<section class="mk-hero"><div class="in"><span class="mk-eyebrow">2-in-1 Studio</span><h2>One moment, <em>two ways to be seen.</em></h2><p>Bring the brand&rsquo;s video ad. We find a recent, brand-safe article it belongs beside, and show the video and display panel together over that article.</p><div class="mk-trust"><span>Video checked, never replaced</span><span>Real article, real date</span><span>Preview only &mdash; nothing goes live</span></div></div></section>
-<style>
-.vlist{display:grid;gap:12px;margin-top:16px}
-.vc{display:grid;grid-template-columns:200px 1fr auto;gap:16px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px;background:#fff}
-.vc img{width:200px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#0b0f19;display:block}
-.vc b{font-size:14.5px;display:block;margin-bottom:3px}.vc .s{font-size:12.5px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chip{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:#ecfdf3;color:#067647}.chip.q{background:#fff7e6;color:#9a6700}.chip.n{background:#fdecec;color:#c0262d}
-.rej{margin-top:14px;font-size:12.5px;color:var(--mute)}.rej summary{cursor:pointer;font-weight:600}.rej li{margin:6px 0}
-.badge{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:#eef5ff;color:#0b6ff0}
-.badge.ok{background:#ecfdf3;color:#067647}.badge.bad{background:#fdecec;color:#c0262d}.badge.q{background:#fff7e6;color:#9a6700}
-.panel{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:#fff;margin-bottom:14px}.panel h3{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#4a5468}
-.big{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1}.bars{display:grid;gap:7px;margin-top:12px}.br{display:grid;grid-template-columns:150px 1fr 34px;gap:10px;align-items:center;font-size:12.5px}
-.bt{height:7px;border-radius:9px;background:#edf0f5;overflow:hidden}.bt i{display:block;height:100%;background:var(--mk-blue)}
-.ev{margin:12px 0 0;padding:10px 14px;border-left:3px solid var(--mk-blue);background:#f6f9ff;border-radius:0 10px 10px 0;font-size:13px}
-.pv{width:100%;max-width:360px;aspect-ratio:9/16;height:auto;border:0;border-radius:30px;background:#e9ecf2;box-shadow:0 30px 60px -28px rgba(11,18,32,.5);display:block;margin:auto}
-.sp2{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.stat{font-size:15px;font-weight:700;margin:0 0 6px}
-@media(max-width:820px){.vc{grid-template-columns:1fr}.vc img{width:100%}.br{grid-template-columns:110px 1fr 30px}}
-</style>
+<header><div class="hin">
+<a class="mk-brand" href="/" title="MediaKart Contextual Ad Studio"><img src="/brand/mediakart-logo.png" alt="MediaKart"></a>
+<span class="mk-tool">Contextual Ad Studio</span>
+<nav class="mk-nav" aria-label="Tools"><a href="/"><i>01</i><span>YouTube</span></a><a href="/inimage"><i>02</i><span>In-Image</span></a><a href="/twoinone" class="on" aria-current="page"><i>03</i><span>2-in-1</span></a><a href="/openweb"><i>04</i><span>Open Web</span></a></nav>
+<div class="sp"></div>
+<div class="mk-status" id="mkStatus" role="status"><i class="mk-lamp"></i><span>Checking</span></div>
+</div></header>
 <main>
-<section class="card">
-  <div class="ch"><div class="num">1</div><div><h2>Choose the video ad</h2><p class="s">Use the client&rsquo;s own video, or let us find the brand&rsquo;s official ads on YouTube. The video is checked and shown as it is &mdash; never edited or replaced.</p></div></div>
-  <div class="src"><label><input type="radio" name="src" value="yt" checked> Find on YouTube</label><label><input type="radio" name="src" value="client"> Client&rsquo;s video</label></div>
-  <div class="row" style="grid-template-columns:1fr 1.4fr"><div><label for="brand">Brand</label><input type="text" id="brand" placeholder="e.g. Airtel" autocomplete="off" list="brandList"><datalist id="brandList"></datalist></div>
-    <div><label for="product">Product</label><input type="text" id="product" placeholder="e.g. Priority Postpaid" autocomplete="off"></div></div>
-  <div class="row2"><div><div class="bar" style="margin-top:0"><button type="button" class="ghost" id="findp">Find products</button><span class="s" id="fphint">Optional &mdash; lists the brand&rsquo;s real products of this kind, with a picture. Pick one to use its name and photo.</span></div><div class="pl" id="plist"></div></div></div>
-  <div class="row2"><div><label for="pimg">Product photo (optional)</label><input type="text" id="pimg" placeholder="Pick a product above, or paste a link to the exact product photo to skip the search" autocomplete="off"></div></div>
-  <div id="ytBox"><div class="bar"><button id="find">Find the brand&rsquo;s ads</button><span class="s" id="fhint">Searches YouTube, keeps only official, current, embeddable 16:9 ads.</span></div><div class="vlist" id="vlist"></div><details class="rej" id="rej" hidden></details></div>
-  <div id="clBox" hidden>
-    <div class="row2"><label class="drop"><input type="file" id="vfile" accept="video/mp4,video/webm"><div><b>Upload the brand&rsquo;s video ad</b><div class="s" id="vname">MP4 or WebM · 16:9 landscape · up to 40 MB · shown exactly as supplied</div></div></label></div>
-    <div class="row2"><label style="text-transform:none;letter-spacing:0;font-weight:500;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="cconf" style="width:auto;margin-top:3px"> <span>Only if the video shows no logo: I confirm it is this brand&rsquo;s own ad. (Otherwise a video that does not show the brand is not placed.)</span></label></div>
-    <div class="row2"><div><label for="vurl">or paste a link</label><input type="text" id="vurl" placeholder="https://&hellip;/ad.mp4 or a YouTube link" autocomplete="off"></div></div>
-    <div class="row2"><label class="drop"><input type="file" id="dfile" accept="image/png,image/jpeg,image/gif,image/webp"><div><b>Display panel (optional)</b><div class="s" id="dname">The picture shown under the video. Without one, a brand card is built from the brand&rsquo;s name, colour and logo &mdash; no copy is written.</div></div></label></div>
-    <div class="bar"><button id="go">Create the 2-in-1 preview</button><span class="s" id="hint">Ready in about two minutes.</span></div>
+  <div class="mk-head"><div><p class="mk-kicker">03 / 2-in-1</p>
+    <h1>A 9:16 unit: the brand&rsquo;s own 16:9 video ad on top, an animated product panel below, placed on a matching article.</h1>
+    <p>Give it a brand, a product and the brand&rsquo;s video ad. It checks the video, finds a recent, brand-safe article it belongs beside, scores the match with evidence and records the preview. Preview only &mdash; nothing goes live.</p></div>
+    <div class="mk-specs"><span class="mk-chip">1080 &times; 1920</span><span class="mk-chip">9:16</span><span class="mk-chip">MP4</span><span class="mk-chip">10 quality checks</span></div></div>
+
+  <div class="mk-bench">
+    <div class="mk-col">
+      <section class="card" aria-labelledby="h01">
+        <div class="ch"><span class="num">01</span><div><h2 id="h01">Brand and product</h2><p class="s">Both are needed. The product decides which articles fit.</p></div></div>
+        <div class="f2">
+          <div><label for="brand">Brand <small>required</small></label><input type="text" id="brand" placeholder="e.g. Airtel" autocomplete="off" aria-required="true" list="brandList"><datalist id="brandList"></datalist></div>
+          <div><label for="product">Product <small>required</small></label><input type="text" id="product" placeholder="e.g. Priority Postpaid" autocomplete="off" aria-required="true"></div>
+        </div>
+        <details class="disc opt" id="optBox">
+          <summary>Exact product and photo <small>optional</small></summary>
+          <div class="bar"><button type="button" class="ghost sm" id="findp">Find products</button><span class="s" id="fphint" aria-live="polite">Lists the brand&rsquo;s real products of this kind, with a picture. Pick one to use its name and photo.</span></div>
+          <div class="pl" id="plist"></div>
+          <div class="fld"><label for="pimg">Product photo link <small>optional</small></label><input type="text" id="pimg" inputmode="url" placeholder="https://&hellip;" autocomplete="off" aria-describedby="pimgh"><p class="s sm" id="pimgh" style="margin-top:6px">Pick a product above, or paste a link to the exact product photo to skip the picture search.</p></div>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="h02">
+        <div class="ch"><span class="num">02</span><div><h2 id="h02">Choose the video ad</h2><p class="s">Let us find the brand&rsquo;s official ads on YouTube, or use the client&rsquo;s own video. The video is checked and shown as it is &mdash; never edited or replaced.</p></div></div>
+        <div class="src" role="radiogroup" aria-label="Where the video ad comes from"><label><input type="radio" name="src" value="yt" checked> Find on YouTube</label><label><input type="radio" name="src" value="client"> Client&rsquo;s video</label></div>
+        <div id="ytBox">
+          <div class="bar"><button type="button" class="ghost" id="find">Find the brand&rsquo;s ads</button><span class="s" id="fhint" aria-live="polite">Searches YouTube, keeps only official, current, embeddable 16:9 ads.</span></div>
+          <div class="mk-scroll vbox"><div class="vlist" id="vlist" role="radiogroup" aria-label="Verified ads found on YouTube"></div></div>
+          <details class="disc rej" id="rej" hidden></details>
+        </div>
+        <div id="clBox" hidden>
+          <label class="drop"><input type="file" id="vfile" accept="video/mp4,video/webm"><b>Upload the brand&rsquo;s video ad</b><span class="s" id="vname">MP4 or WebM · 16:9 landscape · up to 40 MB · shown exactly as supplied</span></label>
+          <div class="fld"><label for="vurl">Or paste a link</label><input type="text" id="vurl" inputmode="url" placeholder="https://&hellip;/ad.mp4 or a YouTube link" autocomplete="off"></div>
+          <div class="fld"><label class="ck"><input type="checkbox" id="cconf"> <span>Only if the video shows no logo: I confirm it is this brand&rsquo;s own ad. (Otherwise a video that does not show the brand is not placed.)</span></label></div>
+          <div class="fld"><label class="drop"><input type="file" id="dfile" accept="image/png,image/jpeg,image/gif,image/webp"><b>Display panel <span class="mut">(optional)</span></b><span class="s" id="dname">The picture shown under the video. Without one, a brand card is built from the brand&rsquo;s name, colour and logo &mdash; no copy is written.</span></label></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h03">
+        <div class="ch"><span class="num">03</span><div><h2 id="h03">Generate</h2><p class="s">Finds the article, scores the match, checks safety, records the preview and runs ten quality checks.</p></div></div>
+        <dl class="kv" id="sum" aria-label="What this run will use"></dl>
+        <button type="button" id="go">Generate preview <span class="mk-kbd" aria-hidden="true">Ctrl &crarr;</span></button>
+        <span class="s" id="hint" aria-live="polite">Takes about two minutes.</span>
+      </section>
+    </div>
+
+    <aside class="mk-monitor" id="mon" aria-label="Monitor">
+      <div class="mk-mon-h"><b>Monitor</b><span class="sp"></span><span class="mk-chip" id="mkState" role="status" aria-live="polite">Idle</span></div>
+      <div class="mk-mon-b">
+        <div id="mkIdle">
+          <div class="mk-stage"><div class="mk-idle">
+            <div class="mk-frame unit" data-ar="9:16" role="img" aria-label="A 9:16 frame: the 16:9 video ad on top, the product panel below"><div class="u-v">Video ad<br>16:9</div><div class="u-p">Product panel<br>animated</div></div>
+            <span>1080 &times; 1920 · MP4</span>
+            <p>The preview plays here: the verdict and quality checks first, then the video, then where it was placed and why.</p>
+          </div></div>
+          <ol class="mk-pipe" id="steps">
+            <li data-k="video"><b>Video</b>Checked: right brand, 16:9, current, can be embedded</li>
+            <li data-k="articles"><b>Articles</b>Recent, readable articles on the media-plan publishers</li>
+            <li data-k="match"><b>Match</b>Product, topic, message, recency and source &mdash; scored with evidence</li>
+            <li data-k="match"><b>Safety</b>Page safety, rivals, sensitive topics &mdash; unsafe is never placed</li>
+            <li data-k="render"><b>Preview</b>Video + display over the article, with close and disclosure</li>
+          </ol>
+        </div>
+        <section class="card" id="out" hidden></section>
+        <section class="card" id="prog" hidden>
+          <p class="rh fin-h">Run log</p>
+          <div class="pbox"><div class="pct" id="pct">0%</div><p class="now" id="now" aria-live="polite"></p></div>
+          <div class="track"><div class="fill" id="fill"></div></div>
+          <div class="err" id="perr" role="alert" hidden></div>
+          <div class="log" id="log"></div>
+        </section>
+      </div>
+    </aside>
   </div>
-  <div class="how">
-    <div><b>1 · Video</b>Checked: right brand, 16:9, current, can be embedded</div>
-    <div><b>2 · Articles</b>Recent, readable articles on the media-plan publishers</div>
-    <div><b>3 · Match</b>Product, topic, message, recency and source &mdash; scored with evidence</div>
-    <div><b>4 · Safety</b>Page safety, rivals, sensitive topics &mdash; unsafe is never placed</div>
-    <div><b>5 · Preview</b>Video + display over the article, with close and disclosure</div>
-  </div>
-</section>
-<section class="card" id="prog" hidden>
-  <div class="pbox"><div class="pct" id="pct">0%</div><div class="track"><div class="fill" id="fill"></div></div></div>
-  <div class="steps" id="steps"><span data-k="video">Video</span><span data-k="articles">Articles</span><span data-k="match">Matching</span><span data-k="render">Preview</span></div>
-  <div class="log" id="log"></div>
-</section>
-<section class="card" id="out" hidden></section>
-<section class="card"><div class="ch"><div class="num">&#8634;</div><div><h2>Recent 2-in-1 previews</h2><p class="s">Each keeps its video checks, article and the reasons behind the match.</p></div></div><div class="gal" id="gal"><span class="s">No previews yet &mdash; your first one will appear here.</span></div></section>
+
+  <section class="mk-section" aria-labelledby="hlib">
+    <div class="mk-sh"><h2 id="hlib">Library</h2><small id="galn" aria-live="polite"></small>
+      <label for="galq" class="vh">Filter the library</label><input type="search" id="galq" placeholder="Filter by brand, product, publisher or article" autocomplete="off" hidden></div>
+    <div class="gal" id="gal"><p class="empty">No previews yet &mdash; your first one will appear here. Each keeps its video checks, article and the reasons behind the match.</p></div>
+    <p class="empty" id="gale" hidden></p>
+  </section>
 </main>
-<footer class="mk-foot"><img src="/brand/mediakart-logo.png" alt="MediaKart"><span>Contextual Ad Studio · Previews for pitches only — nothing is served live.</span></footer>
+<footer class="mk-foot"><img src="/brand/mediakart-logo.png" alt=""><span>Contextual Ad Studio · previews for pitches only — nothing is served live</span></footer>
+<script src="/brand/mediakart.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const api = async (p, o) => { const r = await fetch("/api/ow" + p, o); const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || "HTTP " + r.status), { id: j.id }); return j; };
 const post = (p, b) => api(p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
 const ORDER = ["video", "articles", "match", "render", "done"];
-const STATUS = { success: ["Placed", "ok"], partial: ["Partly placed", "q"], needs_review: ["Needs a person to review", "q"], no_match: ["No match", "bad"], failed: ["Stopped", "bad"] };
+const STATUS = { success: ["Placed", "ok"], partial: ["Partly placed", "warn"], needs_review: ["Needs a person to review", "warn"], no_match: ["No match", "bad"], failed: ["Stopped", "bad"] };
+const errT = (m) => `<span class="e">${esc(m)}</span>`;
+const HINT = "Takes about two minutes.";
+// the signal line under the top bar sweeps while a search or a run is going (they can overlap)
+let busyN = 0, running = false;
+const busy = (on) => { busyN = Math.max(0, busyN + (on ? 1 : -1)); window.mk?.busy(busyN > 0); };
 let shown = 0, target = 0, tick;
 function setPct(p) { target = p; if (!tick) tick = setInterval(() => { if (shown < target) shown += Math.max(0.4, (target - shown) / 8); else if (shown < Math.min(99, target + 5)) shown += 0.04; $("pct").textContent = Math.floor(Math.min(shown, 100)) + "%"; $("fill").style.width = Math.min(shown, 100) + "%"; }, 120); }
 function setStage(st) { const i = ORDER.indexOf(st); for (const s of $("steps").children) { const k = ORDER.indexOf(s.dataset.k); s.className = k < i || st === "done" ? "ok" : k === i ? "on" : ""; } }
-function stopped(msg) { clearInterval(tick); tick = null; $("prog").classList.add("stopped"); $("pct").textContent = "Stopped"; for (const s of $("steps").children) if (s.className === "on") s.className = "bad"; $("log").innerHTML += `\n<span class="err">${esc(msg)}</span>`; $("log").scrollTop = 1e9; }
+// a stopped run: the bar stops where it ended and turns red — never a frozen "in progress"
+function stopped(msg) {
+  clearInterval(tick); tick = null; $("prog").classList.add("stopped"); $("pct").textContent = "Stopped"; for (const s of $("steps").children) if (s.className === "on") s.className = "bad";
+  $("log").innerHTML += `\n<span class="e">${esc(msg)}</span>`; $("log").scrollTop = 1e9; $("now").textContent = "";
+  $("perr").innerHTML = `<b>The run stopped.</b> ${esc(msg)}<div class="bar"><button type="button" class="ghost sm" data-retry>Run again</button><span class="s">Nothing was placed. Running again uses the brief on the left as it is now.</span></div>`; $("perr").hidden = false;
+  busy(false); window.mk?.state("Stopped", "bad");
+}
 let mode = "yt", clientVideo = null, display = null;
-for (const el of document.querySelectorAll('input[name="src"]')) el.addEventListener("change", () => { mode = document.querySelector('input[name="src"]:checked').value; $("ytBox").hidden = mode !== "yt"; $("clBox").hidden = mode !== "client"; });
+for (const el of document.querySelectorAll('input[name="src"]')) el.addEventListener("change", () => { mode = document.querySelector('input[name="src"]:checked').value; $("ytBox").hidden = mode !== "yt"; $("clBox").hidden = mode !== "client"; sync(); });
 const readFile = (f, cap) => new Promise((ok, no) => { if (f.size > cap) return no(new Error(f.name + " is larger than " + cap / 1e6 + " MB")); const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(new Error("The file could not be read")); r.readAsDataURL(f); });
-$("vfile").addEventListener("change", async () => { const f = $("vfile").files[0]; clientVideo = null; if (!f) return; try { clientVideo = { name: f.name, data: await readFile(f, 40e6) }; $("vname").textContent = `${f.name} · ${(f.size / 1e6).toFixed(1)} MB`; } catch (e) { $("vname").innerHTML = `<span class="err">${esc(e.message)}</span>`; } });
-$("dfile").addEventListener("change", async () => { const f = $("dfile").files[0]; display = null; if (!f) return; try { display = { name: f.name, data: await readFile(f, 40e6) }; $("dname").textContent = f.name; } catch (e) { $("dname").innerHTML = `<span class="err">${esc(e.message)}</span>`; } });
+$("vfile").addEventListener("change", async () => { const f = $("vfile").files[0]; clientVideo = null; if (f) { try { clientVideo = { name: f.name, data: await readFile(f, 40e6) }; $("vname").textContent = `${f.name} · ${(f.size / 1e6).toFixed(1)} MB`; } catch (e) { $("vname").innerHTML = errT(e.message); } } $("vfile").parentElement.classList.toggle("has", !!clientVideo); sync(); });
+$("dfile").addEventListener("change", async () => { const f = $("dfile").files[0]; display = null; if (f) { try { display = { name: f.name, data: await readFile(f, 40e6) }; $("dname").textContent = f.name; } catch (e) { $("dname").innerHTML = errT(e.message); } } $("dfile").parentElement.classList.toggle("has", !!display); sync(); });
+
+// ---- what the run will use: a readout above the main button, so nothing is sent by surprise ----
+const chosen = () => document.querySelector("#vlist input:checked");
+function sync() {
+  const b = $("brand").value.trim(), p = $("product").value.trim(), c = chosen(), link = $("vurl").value.trim(), none = (t) => `<span class="mut">${t}</span>`;
+  const vid = mode === "yt" ? (c ? "YouTube · " + esc(c.dataset.t) : none($("vlist").children.length ? "not picked yet — pick one in step 02" : "not picked yet — find the ads in step 02")) : clientVideo ? "File · " + esc(clientVideo.name) : link ? "Link · " + esc(link) : none("not added yet — upload or paste a link in step 02");
+  $("sum").innerHTML = `<dt>Brand</dt><dd>${b ? esc(b) : none("not typed yet")}</dd><dt>Product</dt><dd>${p ? esc(p) : none("not typed yet")}</dd><dt>Video ad</dt><dd>${vid}</dd>`
+    + (mode === "client" ? `<dt>Display</dt><dd>${display ? esc(display.name) : none("a brand card is built")}</dd>` : "") + ($("pimg").value.trim() ? `<dt>Photo</dt><dd>the product photo link above</dd>` : "");
+}
+document.querySelector(".mk-col").addEventListener("input", sync); document.querySelector(".mk-col").addEventListener("change", sync);
 
 // ---- optional: find the brand's real products of this kind, pick one (its name fills the product, its photo link is used) ----
 let found = [], picked = null;   // picked: { photo, thumb } — the photo link the run will use
 const photoOf = (p) => (p && /^https:\/\//i.test(p.url || "") ? { photo: p.url, thumb: /^https:\/\//i.test(p.thumb || "") ? p.thumb : "" } : p && /^https:\/\//i.test(p.thumb || "") ? { photo: p.thumb, thumb: "" } : null);
-const forgetPick = () => { if (picked && $("pimg").value.trim() === picked.photo) $("pimg").value = ""; picked = null; for (const b of $("plist").children) b.classList.remove("on"); };
+const forgetPick = () => { if (picked && $("pimg").value.trim() === picked.photo) $("pimg").value = ""; picked = null; for (const b of $("plist").children) { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); } };
 $("brand").addEventListener("input", forgetPick); $("product").addEventListener("input", forgetPick);
 $("findp").onclick = async () => {
   const brand = $("brand").value.trim(), product = $("product").value.trim();
-  if (!brand || !product) { $("fphint").innerHTML = `<span class="err">Type the brand and the product first.</span>`; return; }
+  if (!brand || !product) { $("fphint").innerHTML = errT("Type the brand and the product first."); (brand ? $("product") : $("brand")).focus(); return; }
   $("findp").disabled = true; $("plist").innerHTML = ""; found = []; picked = null; $("fphint").textContent = "Searching for products…";
   try {
     const r = await api("/products?brand=" + encodeURIComponent(brand) + "&product=" + encodeURIComponent(product));
     found = r.items;
     $("fphint").textContent = found.length ? `${found.length} product${found.length === 1 ? "" : "s"} found for ${r.brand} — pick one, or skip this and continue as typed.` : (r.notes?.[0] || "No products found — continue as typed.");
-    $("plist").innerHTML = found.map((x, i) => `<button type="button" class="pc" data-i="${i}">${x.picture?.thumb ? `<img src="${esc(x.picture.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="noimg">no picture</span>`}<span><b>${esc(x.name)}</b><span class="tg ${x.match === "exact" ? "exact" : ""}">${x.match === "exact" ? "exact" : "related"}</span><span class="s">${esc(x.official ? "official site" : x.source)}</span></span></button>`).join("");
-  } catch (e) { $("fphint").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+    $("plist").innerHTML = found.map((x, i) => `<button type="button" class="pc" data-i="${i}" aria-pressed="false">${x.picture?.thumb ? `<img src="${esc(x.picture.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="noimg">no picture</span>`}<span><b>${esc(x.name)}</b><span class="chip ${x.match === "exact" ? "ok" : ""}">${x.match === "exact" ? "exact" : "related"}</span><span>${esc(x.official ? "official site" : x.source)}</span></span></button>`).join("");
+  } catch (e) { $("fphint").innerHTML = errT(e.message); }
   $("findp").disabled = false;
 };
 $("plist").addEventListener("click", (e) => {
@@ -165,101 +321,147 @@ $("plist").addEventListener("click", (e) => {
   const brand = $("brand").value.trim(), esc2 = brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   $("product").value = x.name.replace(new RegExp("^" + esc2 + "\\s+", "i"), "") || x.name;   // the real name (the brand is added again by the run)
   picked = photoOf(x.picture); $("pimg").value = picked ? picked.photo : "";
-  for (const c of $("plist").children) c.classList.toggle("on", c === b);
+  for (const c of $("plist").children) { c.classList.toggle("on", c === b); c.setAttribute("aria-pressed", c === b ? "true" : "false"); }
   $("fphint").textContent = `Using “${x.name}”${picked ? " and its photo" : " (no photo link — the app will search for one)"}.`;
+  sync();
 });
 
 // ---- the YouTube route: verified candidates, one is chosen ----
 async function waitJob(id, onLog) { for (;;) { await new Promise((r) => setTimeout(r, 1200)); const j = await api("/job/" + id); if (onLog) onLog(j); if (j.status !== "running") return j; } }
+const lastLine = (x) => x.log?.[x.log.length - 1]?.replace(/^\S+\s+/, "") || "";
+const tone = (pass) => (pass === true ? "ok" : pass === false ? "bad" : "warn");
+function showCands(r) {
+  const one = r.candidates.length === 1;
+  $("fhint").textContent = r.candidates.length ? `${r.candidates.length} verified ad${one ? "" : "s"} — ${one ? "it is selected. Generate" : "pick one, then generate"} in step 03.` : "No ad passed the checks. Try another product name, or use the client’s video.";
+  $("vlist").innerHTML = r.candidates.map((c) => `<label class="vc"><img src="${esc(c.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="vc-b"><b>${esc(c.title)}</b><span class="vc-m">${esc(c.channel)} · ${esc(c.length || "")}${c.published ? " · " + esc(c.published) : ""} · <a href="${esc(c.url)}" target="_blank" rel="noopener">YouTube ↗</a></span></span>
+      <input type="radio" name="vid" value="${esc(c.id)}" data-t="${esc(c.title)}" aria-label="Use this ad: ${esc(c.title)}"${one ? " checked" : ""}>
+      <span class="chips"><span class="chip sig vc-sel">Selected</span>${c.checks.map((k) => `<span class="chip ${tone(k.pass)}" title="${esc(k.detail)}">${k.pass === false ? "Fail · " : k.pass === null ? "Unsure · " : ""}${esc(k.name)}</span>`).join("")}</span>${c.why ? `<span class="vc-w">${esc(c.why)}</span>` : ""}</label>`).join("");
+  $("rej").innerHTML = r.rejected.length || r.flags.length ? `<summary>${r.rejected.length} turned away · ${r.flags.length} note${r.flags.length === 1 ? "" : "s"}</summary><ul>${r.flags.map((f) => `<li>${esc(f)}</li>`).join("")}${r.rejected.map((c) => `<li><b>${esc(c.title)}</b> (${esc(c.channel)}) — ${esc(c.reasons.join("; "))}</li>`).join("")}</ul>` : ""; $("rej").hidden = !$("rej").innerHTML;
+  sync();
+}
 $("find").onclick = async () => {
   const brand = $("brand").value.trim(), product = $("product").value.trim();
-  if (!brand) { $("fhint").innerHTML = `<span class="err">Type the brand.</span>`; return; }
-  $("find").disabled = true; $("vlist").innerHTML = ""; $("rej").hidden = true; $("fhint").textContent = "Searching YouTube…";
+  if (!brand) { $("fhint").innerHTML = errT("Type the brand."); $("brand").focus(); return; }
+  $("find").disabled = true; $("vlist").innerHTML = ""; $("rej").hidden = true; $("fhint").textContent = "Searching YouTube…"; sync(); busy(true);
   try {
     const { id } = await post("/twoinone/candidates", { brand, product });
-    const j = await waitJob(id, (x) => { $("fhint").textContent = x.log[x.log.length - 1]?.replace(/^\S+\s+/, "") || "Searching…"; });
+    const j = await waitJob(id, (x) => { $("fhint").textContent = lastLine(x) || "Searching…"; });
     if (j.status !== "done") throw new Error(j.error || "The search did not finish.");
-    const r = j.candidates;
-    $("fhint").textContent = r.candidates.length ? `${r.candidates.length} verified ad${r.candidates.length === 1 ? "" : "s"} — pick one.` : "No ad passed the checks.";
-    $("vlist").innerHTML = r.candidates.map((c) => `<div class="vc"><img src="${esc(c.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"><div><b>${esc(c.title)}</b><span class="s">${esc(c.channel)} · ${esc(c.length || "")}${c.published ? " · " + esc(c.published) : ""} · <a href="${esc(c.url)}" target="_blank" rel="noopener">YouTube ↗</a></span>
-      <div class="chips">${c.checks.map((k) => `<span class="chip ${k.pass === true ? "" : k.pass === false ? "n" : "q"}" title="${esc(k.detail)}">${k.pass === false ? "✕" : k.pass === null ? "?" : "✓"} ${esc(k.name)}</span>`).join("")}</div>${c.why ? `<div class="s" style="margin-top:6px">${esc(c.why)}</div>` : ""}</div>
-      <button data-id="${esc(c.id)}">Use this ad</button></div>`).join("");
-    $("rej").innerHTML = r.rejected.length || r.flags.length ? `<summary>${r.rejected.length} turned away · ${r.flags.length} note${r.flags.length === 1 ? "" : "s"}</summary><ul>${r.flags.map((f) => `<li>${esc(f)}</li>`).join("")}${r.rejected.map((c) => `<li><b>${esc(c.title)}</b> (${esc(c.channel)}) — ${esc(c.reasons.join("; "))}</li>`).join("")}</ul>` : ""; $("rej").hidden = !$("rej").innerHTML;
-  } catch (e) { $("fhint").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
-  $("find").disabled = false;
+    showCands(j.candidates);
+  } catch (e) { $("fhint").innerHTML = errT(e.message); }
+  $("find").disabled = false; busy(false);
 };
-$("vlist").addEventListener("click", (e) => { const b = e.target.closest("button[data-id]"); if (b) run({ youtubeId: b.dataset.id }); });
-$("go").onclick = () => { if (!clientVideo && !$("vurl").value.trim()) { $("hint").innerHTML = `<span class="err">Upload the video or paste its link.</span>`; return; } run({ clientVideo, videoUrl: clientVideo ? undefined : $("vurl").value.trim(), display, confirmBrand: $("cconf").checked }); };
+// the main action: the chosen YouTube ad, or the client's video
+$("go").onclick = () => {
+  if (mode === "yt") { const c = chosen(); if (!c) { $("hint").innerHTML = errT($("vlist").children.length ? "Pick one of the ads in step 02 first." : "Find the brand’s ads in step 02 and pick one first — or switch to the client’s video."); return; } run({ youtubeId: c.value }); return; }
+  if (!clientVideo && !$("vurl").value.trim()) { $("hint").innerHTML = errT("Upload the video or paste its link."); return; }
+  run({ clientVideo, videoUrl: clientVideo ? undefined : $("vurl").value.trim(), display, confirmBrand: $("cconf").checked });
+};
+$("product").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && mode === "yt" && !$("find").disabled) $("find").click(); });
+$("vurl").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !$("go").disabled) $("go").click(); });
+document.addEventListener("click", (e) => { if (e.target.closest("[data-retry]") && !$("go").disabled) $("go").click(); });
 
 // ---- the run ----
-const lock = (on) => { for (const b of document.querySelectorAll("#vlist button, #go, #find")) b.disabled = on; };
+const lock = (on) => { for (const b of document.querySelectorAll("#vlist input, #go, #find")) b.disabled = on; };
 async function run(extra) {
   const brand = $("brand").value.trim(), product = $("product").value.trim();
-  if (!brand || !product) { (mode === "yt" ? $("fhint") : $("hint")).innerHTML = `<span class="err">Type the brand and the product.</span>`; return; }
-  $("prog").classList.remove("stopped"); $("prog").hidden = false; $("out").hidden = true; shown = 0; setPct(1); setStage("video"); $("log").textContent = ""; lock(true);
+  if (!brand || !product) { $("hint").innerHTML = errT("Type the brand and the product."); (brand ? $("product") : $("brand")).focus(); return; }
+  $("mkIdle").hidden = true; $("prog").insertBefore($("steps"), $("perr")); $("perr").hidden = true; $("now").textContent = "Starting…";
+  $("prog").classList.remove("stopped", "fin"); $("prog").hidden = false; $("out").hidden = true; shown = 0; setPct(1); setStage("video"); $("log").textContent = ""; lock(true);
+  running = true; busy(true); window.mk?.state("Running", "sig"); $("hint").textContent = "Running — progress is in the monitor.";
+  if (window.matchMedia("(max-width:1040px)").matches) $("mon").scrollIntoView({ behavior: "smooth", block: "start" });
   const productImage = $("pimg").value.trim(), productThumb = picked && picked.photo === productImage ? picked.thumb : "";
-  let id; try { id = (await post("/twoinone/start", { brand, product, productImage, productThumb, ...extra })).id; } catch (e) { stopped(e.message); lock(false); return; }
+  let id; try { id = (await post("/twoinone/start", { brand, product, productImage, productThumb, ...extra })).id; } catch (e) { running = false; stopped(e.message); lock(false); $("hint").textContent = HINT; return; }
   try {
-    const j = await waitJob(id, (x) => { setPct(x.pct || 1); setStage(x.stage); $("log").textContent = x.log.join("\n"); $("log").scrollTop = 1e9; });
-    if (j.status === "done") { setPct(100); setStage("done"); showResult(j.dir, j.result); }
-    else { stopped(`${(STATUS[j.outcome] || STATUS.failed)[0]}: ${j.error}`); try { showResult(j.dir, await api("/twoinone/result?dir=" + encodeURIComponent(j.dir)), j.error); } catch { /* no result file */ } }
-  } catch (e) { stopped("Lost touch with the run: " + e.message); }
-  lock(false); loadGallery();
+    const j = await waitJob(id, (x) => { setPct(x.pct || 1); setStage(x.stage); $("log").textContent = x.log.join("\n"); $("log").scrollTop = 1e9; const l = lastLine(x); if (l && $("now").textContent !== l) $("now").textContent = l; });
+    running = false;
+    if (j.status === "done") { setPct(100); setStage("done"); busy(false); showResult(j.dir, j.result); }
+    else { stopped(`${(STATUS[j.outcome] || STATUS.failed)[0]}: ${j.error}`); try { showResult(j.dir, await api("/twoinone/result?dir=" + encodeURIComponent(j.dir)), j.error || ""); } catch { /* no result file */ } }
+  } catch (e) { running = false; stopped("Lost touch with the run: " + e.message); }
+  lock(false); $("hint").textContent = HINT; loadGallery();
 }
 
 
 // ---- the creative guidelines' quality report (shared by 2-in-1 and In-Image)
 const qaTs = (t) => (t == null ? "whole video" : Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0") + "." + Math.round((t % 1) * 10));
-const qaBadge = (qa) => (!qa ? "" : `<span style="display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:${qa.approved ? "#ecfdf3" : qa.status === "incomplete" ? "#fff7e6" : "#fdecec"};color:${qa.approved ? "#067647" : qa.status === "incomplete" ? "#9a6700" : "#c0262d"}">${qa.approved ? "Approved" : qa.status === "incomplete" ? "Checks incomplete" : "Not approved"}</span>`);
+const qaBadge = (qa) => (!qa ? "" : `<span class="chip ${qa.approved ? "ok" : qa.status === "incomplete" ? "warn" : "bad"}">${qa.approved ? "Approved" : qa.status === "incomplete" ? "Checks incomplete" : "Not approved"}</span>`);
 function qaHtml(qa) {
   if (!qa) return "";
-  const ic = { pass: ["✓", "#12b76a"], warn: ["!", "#d99a00"], fail: ["✕", "#c0262d"], unchecked: ["?", "#d99a00"] };
+  const ic = { pass: ["ok", "Pass"], warn: ["warn", "Note"], fail: ["bad", "Fail"], unchecked: ["warn", "Not checked"] };
   const bad = (qa.issues || []).filter((i) => i.severity !== "minor"), minor = (qa.issues || []).filter((i) => i.severity === "minor");
-  return `<div style="border:1px solid #e6e9ef;border-radius:16px;padding:16px 18px;background:#fff;margin:0 0 14px"><div style="font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4a5468;margin-bottom:8px">Quality checks · ${qaBadge(qa)}</div>
-  <div style="font-size:13px;color:#344054;margin-bottom:8px">${esc(qa.summary || "")}</div>
-  ${bad.length ? `<div style="margin:8px 0 10px">${bad.map((i) => `<div style="border-left:3px solid ${i.severity === "critical" ? "#c0262d" : "#d99a00"};padding:6px 10px;margin:6px 0;background:#fafbfd;font-size:12.5px"><b>${esc(qaTs(i.t))}</b>${i.also?.length ? ` +${i.also.length} more time${i.also.length === 1 ? "" : "s"}` : ""} · ${esc(i.severity)} — ${esc(i.what)}<div style="color:#667085;margin-top:2px">Fix: ${esc(i.fix)}</div></div>`).join("")}</div>` : ""}
-  <div style="display:grid;gap:4px">${(qa.checks || []).map((c) => `<div style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px"><i style="flex:none;width:18px;height:18px;border-radius:50%;background:${ic[c.status][1]};color:#fff;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700">${ic[c.status][0]}</i><span>${esc(c.name)}${c.reason ? ` <span style="color:#9a6700">— ${esc(c.reason)}</span>` : ""}</span></div>`).join("")}</div>
-  ${minor.length ? `<div style="font-size:12px;color:#667085;margin-top:8px">Notes: ${minor.map((i) => esc(qaTs(i.t) + (i.also?.length ? " (+" + i.also.length + ")" : "") + " — " + i.what)).join(" · ")}</div>` : ""}
-  ${(qa.notes || []).length ? `<div style="font-size:12px;color:#667085;margin-top:6px">${qa.notes.map(esc).join("<br>")}</div>` : ""}
-  <div style="font-size:11.5px;color:#98a1b3;margin-top:8px">${(qa.sampled || []).length} frames inspected (${(qa.sampled || []).map(qaTs).join(", ")}) plus whole-file checks · ${esc(qa.version || "")}</div></div>`;
+  const also = (i) => (i.also?.length ? ` <span class="mut">+${i.also.length} more time${i.also.length === 1 ? "" : "s"}</span>` : "");
+  return `<div class="mk-qa"><div class="mk-qa-h"><b>Quality checks</b>${qaBadge(qa)}<span>${esc(qa.summary || "")}</span></div>
+  <ul>${(qa.checks || []).map((c) => { const [t, w] = ic[c.status] || ic.unchecked; return `<li class="${t}"><i class="mk-lamp ${t}"></i><span><span class="vh">${w}: </span>${esc(c.name)}${c.status === "pass" ? "" : `<em class="qw" aria-hidden="true">${w}</em>`}${c.reason ? ` <span class="mut">— ${esc(c.reason)}</span>` : ""}</span></li>`; }).join("")}</ul>
+  ${bad.length ? `<ul class="mk-issues">${bad.map((i) => `<li><span class="chip ${i.severity === "critical" ? "bad" : "warn"}">${esc(i.severity)}</span><time>${esc(qaTs(i.t))}</time>${also(i)} ${esc(i.what)}<small>Fix: ${esc(i.fix)}</small></li>`).join("")}</ul>` : ""}
+  ${minor.length ? `<ul class="mk-issues">${minor.map((i) => `<li><span class="chip">Note</span><time>${esc(qaTs(i.t))}</time>${also(i)} ${esc(i.what)}</li>`).join("")}</ul>` : ""}
+  <div class="mk-qa-f">${(qa.notes || []).length ? `<p>${qa.notes.map(esc).join("<br>")}</p>` : ""}<p>${(qa.sampled || []).length} frames inspected (${(qa.sampled || []).map(qaTs).join(", ")}) plus whole-file checks · ${esc(qa.version || "")}</p></div></div>`;
 }
 
-// ---- the result ----
-const bar = (k, v) => `<div class="br"><span>${esc(k)}</span><div class="bt"><i style="width:${(v ?? 0) * 10}%"></i></div><b>${v == null ? "–" : v}</b></div>`;
+// ---- the result: verdict and quality checks, then the video, then where it was placed and why ----
+const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+const bar = (k, v) => `<div class="br"><span>${esc(k)}</span><div class="bt"><i style="width:${(v ?? 0) * 10}%"></i></div><b>${v == null ? "–" : esc(v)}</b></div>`;
 function showResult(dir, r, why) {
   const pl = r.placement, v = r.video || {}, st = STATUS[r.status] || STATUS.failed, m = pl?.match, bs = pl?.brandSafety;
-  const checks = (v.checks || []).map((k) => typeof k === "string" ? `<div class="chk"><i style="background:#c0262d">!</i><div>${esc(k)}</div></div>` : `<div class="chk"><i style="background:${k.pass === true ? "#12b76a" : k.pass === false ? "#c0262d" : "#d99a00"}">${k.pass === true ? "✓" : k.pass === false ? "✕" : "?"}</i><div><b>${esc(k.name)}</b><div class="s" style="font-size:12.5px">${esc(k.detail)}</div></div></div>`).join("");
-  const facts = v.facts ? `<div class="kv"><span>Format</span><div>${esc(v.facts.format)} · ${esc(v.facts.codec)}</div><span>Shape</span><div>${v.facts.width}×${v.facts.height} (${v.facts.aspect}:1)</div><span>Length</span><div>${v.facts.duration} s · ${v.facts.audio ? "has sound" : "no sound"}</div></div>` : "";
-  const ident = v.identified ? `<div class="kv"><span>Brand seen</span><div>${esc(v.identified.brand_seen || "—")}</div><span>Product seen</span><div>${esc(v.identified.product_seen || "—")}</div><span>Campaign</span><div>${esc(v.identified.campaign || "none readable on screen")}</div><span>Evidence</span><div>${esc(v.identified.evidence || "")}</div></div>` : v.id ? `<div class="kv"><span>Channel</span><div>${esc(v.channel || "—")}${v.official ? " · the brand’s own channel" : ""}</div><span>Published</span><div>${esc(v.published || "date not available")}</div><span>Length</span><div>${esc(v.length ?? "—")}${typeof v.length === "number" ? " s" : ""}</div></div>` : "";
+  const checks = (v.checks || []).map((k) => typeof k === "string" ? `<div class="chk"><i class="mk-lamp bad"></i><div>${esc(k)}</div></div>` : `<div class="chk"><i class="mk-lamp ${tone(k.pass)}"></i><div><b>${esc(k.name)}</b>${k.pass === true ? "" : `<span class="chip ${tone(k.pass)}">${k.pass === false ? "Fail" : "Unsure"}</span>`}<div class="s">${esc(k.detail)}</div></div></div>`).join("");
+  const facts = v.facts ? row("Format", `${esc(v.facts.format)} · ${esc(v.facts.codec)}`) + row("Shape", `${esc(v.facts.width)}×${esc(v.facts.height)} (${esc(v.facts.aspect)}:1)`) + row("Length", `${esc(v.facts.duration)} s · ${v.facts.audio ? "has sound" : "no sound"}`) : "";
+  const ident = v.identified ? row("Brand seen", esc(v.identified.brand_seen || "—")) + row("Product seen", esc(v.identified.product_seen || "—")) + row("Campaign", esc(v.identified.campaign || "none readable on screen")) + row("Evidence", esc(v.identified.evidence || ""))
+    : v.id ? row("Channel", `${esc(v.channel || "—")}${v.official ? " · the brand’s own channel" : ""}`) + row("Published", esc(v.published || "date not available")) + row("Length", `${esc(v.length ?? "—")}${typeof v.length === "number" ? " s" : ""}`) : "";
   const ext = (v.name || "mp4").split(".").pop().toLowerCase(), vsrc = r.files?.video ? `/api/ow/twoinone/file?path=${encodeURIComponent(dir + "/" + r.files.video)}` : null;
-  $("out").hidden = false;
-  $("out").innerHTML = `<div class="ch"><div class="num">${r.status === "success" ? "✓" : "!"}</div><div><h2>${esc(r.brand)} · ${esc(r.product)} <span class="badge ${st[1]}">${st[0]}</span> ${qaBadge(r.qa)}</h2><p class="s">${esc(r.sourceLabel || "")}${r.seconds ? " · made in " + esc(r.seconds) + " s" : ""} · preview only, not a live ad</p></div></div>
-  ${r.status !== "success" ? `<div class="panel"><h3>Why it stopped</h3><p class="stat err">${esc(r.error || why || "")}</p><p class="s">Nothing was placed. ${r.status === "no_match" ? "No article was forced to fit." : ""}</p></div>` : ""}
-  <div class="res"><div>${pl ? (vsrc ? `<div class="phone"><video src="${vsrc}" autoplay muted loop playsinline controls></video></div><div class="sp2" style="justify-content:center"><a class="btn" href="${vsrc}&download=1">${r.qa?.approved ? "Download video" : "Download video (not approved)"}</a><a class="btn ghost" href="${esc(pl.article.url)}" target="_blank" rel="noopener">View article ↗</a></div><div class="note" style="text-align:center">${esc(r.export.size)} · recorded on ${esc(r.export.recordedOn)}</div>`
-    : `<div class="panel"><h3>Video</h3><div class="s err">${r.export?.status === "failed" || r.export?.status === "skipped" ? (r.export.status === "failed" ? "The video could not be recorded: " : "") + esc(r.export.error) : "No video was recorded for this preview."}</div></div>`) + `<details ${vsrc ? "" : "open"} style="margin-top:12px"><summary class="s" style="cursor:pointer">Interactive preview (our copy of the article)</summary><iframe class="pv" id="pv" title="2-in-1 placement preview" sandbox="allow-scripts allow-same-origin allow-popups" allow="autoplay; fullscreen" src="/api/ow/twoinone/preview?dir=${encodeURIComponent(dir)}"></iframe><div class="sp2" style="justify-content:center"><button class="ghost" id="again">↻ Replay the unit</button></div></details>` : ""}</div>
-  <div>
-    ${qaHtml(r.qa)}<div class="panel"><h3>Video · <span class="badge">${esc(r.sourceLabel || "")}</span></h3>
-      ${v.source === "client" && v.facts ? `<video src="/api/ow/twoinone/file?path=${encodeURIComponent(dir + "/assets/client_video." + ext)}" controls muted playsinline style="width:100%;border-radius:12px;background:#000;max-height:220px"></video>` : v.id ? `<a href="${esc(v.url)}" target="_blank" rel="noopener"><img src="${esc(v.thumb)}" alt="" referrerpolicy="no-referrer" style="width:100%;border-radius:12px;display:block"></a>` : ""}
-      <div style="margin-top:10px"><b>${esc(v.title || v.name || "")}</b>${v.url ? ` · <a href="${esc(v.url)}" target="_blank" rel="noopener">YouTube ↗</a>` : ""}</div>${facts}${ident}${checks ? `<div style="margin-top:8px">${checks}</div>` : ""}</div>
-    ${pl ? `<div class="panel"><h3>Selected article</h3><b>${esc(pl.article.headline)}</b><div class="s">${esc(pl.article.publisher)}${pl.article.published ? " · " + esc(new Date(pl.article.published).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })) : " · date not available"}</div>
-      <div class="s" style="margin-top:6px;word-break:break-all"><a href="${esc(pl.article.url)}" target="_blank" rel="noopener">${esc(pl.article.url)}</a></div></div>
-    <div class="panel"><h3>Contextual relevance</h3><div class="big">${esc(m.score)}<span class="s" style="font-size:16px"> / 10</span></div><div class="s">Needs ${esc(m.minScore)} overall and ${esc(m.minContext)} on product relevance.</div>
-      <div class="bars">${bar("Product relevance", m.breakdown.product_relevance)}${bar("Article topic & intent", m.breakdown.topic_intent)}${bar("Campaign message", m.breakdown.campaign_fit)}${bar("Recency", m.breakdown.recency)}${bar("Source reliability", m.breakdown.source)}</div>
-      ${m.evidence ? `<div class="ev">“${esc(m.evidence)}”<div class="s">— sentence from the article that shows the link</div></div>` : `<div class="ev">No verifiable evidence sentence was found in the article.</div>`}<p class="s" style="margin:10px 0 0">${esc(m.why)}</p>${m.flags?.length ? `<p class="s">${esc(m.flags.join(" · "))}</p>` : ""}</div>
-    <div class="panel"><h3>Brand safety · <span class="badge ${bs.status === "safe" ? "ok" : "bad"}">${esc(bs.status)}</span></h3><div class="s">Page safety: ${esc(bs.pageSafety || "n/a")}${bs.pageSafetyReasons?.length ? " (" + esc(bs.pageSafetyReasons.join(", ")) + ")" : ""} · article text: ${esc(bs.extraction)} · AI check: ${esc(bs.aiCheck)}</div></div>
-    <div class="panel"><h3>Product panel</h3><div class="s">${esc(r.panel?.source || "")}.${r.panel?.copy?.headline ? `<br><b>${esc(r.panel.copy.headline)}</b> · ${esc(r.panel.copy.subline || "")} · [${esc(r.panel.copy.cta || "")}]` : ""}${r.panel?.product?.site ? `<br>Product picture: <a href="${esc(r.panel.product.page || "#")}" target="_blank" rel="noopener">${esc(r.panel.product.site)}</a> · ${esc(r.panel.product.method === "photo" ? "photo" : "cut out")}` : ""}${r.panel?.flags?.length ? `<br>${esc(r.panel.flags.join(" · "))}` : ""}</div></div>
-    <div class="panel"><h3>Placement</h3><div class="s">${esc(pl.unit.layout)}.<br>${esc(pl.unit.disclosure)}.</div></div>` : ""}
-    ${r.candidates?.length ? `<div class="note">${r.candidates.length} article${r.candidates.length === 1 ? "" : "s"} scored: ${r.candidates.map((c) => `“${esc(String(c.article).slice(0, 50))}” ${esc(c.score)}${c.fits ? "" : " ✕"}`).join(" · ")}${r.rejectedArticles?.length ? ` · ${r.rejectedArticles.length} left out (${esc(r.rejectedArticles.slice(0, 2).map((x) => x.why).join("; "))})` : ""}</div>` : ""}
-  </div></div>`;
+  const sub = [r.sourceLabel, r.seconds ? "made in " + r.seconds + " s" : "", "preview only, not a live ad"].filter(Boolean).map(esc).join(" · ");
+  const vmedia = v.source === "client" && v.facts ? `<video src="/api/ow/twoinone/file?path=${encodeURIComponent(dir + "/assets/client_video." + ext)}" controls muted playsinline></video>` : v.id ? `<a href="${esc(v.url)}" target="_blank" rel="noopener"><img src="${esc(v.thumb)}" alt="The ad on YouTube" referrerpolicy="no-referrer"></a>` : "";
+  if (!running) $("prog").classList.add("fin");
+  $("mkIdle").hidden = true; $("out").hidden = false;
+  $("out").innerHTML = `<div class="rchips"><span class="chip ${st[1]}">${st[0]}</span>${qaBadge(r.qa)}</div><h2>${esc(r.brand)} · ${esc(r.product)}</h2><p class="s">${sub}</p>
+  ${r.status !== "success" ? `<div class="err" role="alert"><b>Why it stopped</b><br>${esc(r.error || why || "")}<br>Nothing was placed.${r.status === "no_match" ? " No article was forced to fit." : ""}${why !== undefined ? `<div class="bar" style="margin-top:10px"><button type="button" class="ghost sm" data-retry>Run again</button><span class="s">Uses the brief on the left as it is now.</span></div>` : ""}</div>` : ""}
+  ${qaHtml(r.qa)}
+  ${pl ? `<div class="res${vsrc ? "" : " one"}">${vsrc ? `<div class="phone"><video src="${vsrc}" autoplay muted loop playsinline controls></video></div>` : ""}<div>
+    ${vsrc ? `<dl class="kv">${row("File", `${esc(String(r.files.video).split(".").pop().toUpperCase())} · ${esc(r.export?.size || "")}${r.export?.seconds ? " · " + esc(r.export.seconds) + " s" : ""}`)}${row("Recorded on", esc(r.export?.recordedOn || "—"))}</dl>`
+    : `<div class="err" style="margin-top:0"><b>Video</b><br>${r.export?.status === "failed" || r.export?.status === "skipped" ? (r.export.status === "failed" ? "The video could not be recorded: " : "") + esc(r.export.error) : "No video was recorded for this preview."}</div>`}
+    <div class="acts">${vsrc ? `<a class="btn" href="${vsrc}&download=1">${r.qa?.approved ? "Download video" : "Download video (not approved)"}</a>` : ""}<a class="btn ghost" href="/api/ow/twoinone/preview?dir=${encodeURIComponent(dir)}" target="_blank" rel="noopener">Open preview ↗</a><a class="btn ghost" href="${esc(pl.article.url)}" target="_blank" rel="noopener">View article ↗</a></div>
+    <details class="disc" ${vsrc ? "" : "open"}><summary>Interactive preview (our copy of the article)</summary><iframe class="pv" id="pv" loading="lazy" title="2-in-1 placement preview" sandbox="allow-scripts allow-same-origin allow-popups" allow="autoplay; fullscreen" src="/api/ow/twoinone/preview?dir=${encodeURIComponent(dir)}"></iframe><div><button type="button" class="ghost sm" id="again">Replay the unit</button></div></details>
+  </div></div>
+  <h3 class="rh">Placement</h3><dl class="kv">
+    ${row("Article", `<a href="${esc(pl.article.url)}" target="_blank" rel="noopener">${esc(pl.article.headline)}</a><span class="url">${esc(pl.article.url)}</span>`)}
+    ${row("Publisher", `${esc(pl.article.publisher)}${pl.article.published ? " · " + esc(new Date(pl.article.published).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })) : " · date not available"}`)}
+    ${row("Match", `<b class="sc">${esc(m.score)}</b> / 10 <span class="s">· needs ${esc(m.minScore)} overall and ${esc(m.minContext)} on product relevance</span>`)}
+    ${row("Breakdown", `<div class="bars">${bar("Product relevance", m.breakdown.product_relevance)}${bar("Article topic & intent", m.breakdown.topic_intent)}${bar("Campaign message", m.breakdown.campaign_fit)}${bar("Recency", m.breakdown.recency)}${bar("Source reliability", m.breakdown.source)}</div>`)}
+    ${row("Evidence", m.evidence ? `<blockquote class="ev">“${esc(m.evidence)}”</blockquote><span class="s sm">Sentence from the article that shows the link</span>` : "No verifiable evidence sentence was found in the article.")}
+    ${row("Why", esc(m.why))}
+    ${row("Flags", m.flags?.length ? `<ul class="fl">${m.flags.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : `<span class="mut">None</span>`)}
+    ${row("Brand safety", `<span class="chip ${bs.status === "safe" ? "ok" : "bad"}">${esc(bs.status)}</span> <span class="s">Page safety: ${esc(bs.pageSafety || "n/a")}${bs.pageSafetyReasons?.length ? " (" + esc(bs.pageSafetyReasons.join(", ")) + ")" : ""} · article text: ${esc(bs.extraction)} · AI check: ${esc(bs.aiCheck)}</span>`)}
+    ${row("Unit", esc(pl.unit.layout) + ".")}${row("Disclosure", esc(pl.unit.disclosure) + ".")}</dl>` : ""}
+  <h3 class="rh">Video ad${r.sourceLabel ? ` <span class="chip">${esc(r.sourceLabel)}</span>` : ""}</h3>
+  <div class="vmed"${vmedia ? "" : ` style="grid-template-columns:minmax(0,1fr)"`}>${vmedia}<dl class="kv">${row("Title", `${esc(v.title || v.name || "—")}${v.url ? ` · <a href="${esc(v.url)}" target="_blank" rel="noopener">YouTube ↗</a>` : ""}`)}${facts}${ident}</dl></div>
+  ${checks ? `<div class="chks">${checks}</div>` : ""}
+  ${pl ? `<h3 class="rh">Product panel</h3><dl class="kv">${row("Source", esc(r.panel?.source || "—") + ".")}${r.panel?.copy?.headline ? row("Copy", `<b>${esc(r.panel.copy.headline)}</b> · ${esc(r.panel.copy.subline || "")} · [${esc(r.panel.copy.cta || "")}]`) : ""}${r.panel?.product?.site ? row("Picture", `<a href="${esc(r.panel.product.page || "#")}" target="_blank" rel="noopener">${esc(r.panel.product.site)}</a> · ${esc(r.panel.product.method === "photo" ? "photo" : "cut out")}`) : ""}${r.panel?.flags?.length ? row("Flags", esc(r.panel.flags.join(" · "))) : ""}</dl>` : ""}
+  ${r.candidates?.length ? `<h3 class="rh">Articles considered</h3><details class="disc"><summary>${r.candidates.length} article${r.candidates.length === 1 ? "" : "s"} scored${r.rejectedArticles?.length ? ` · ${r.rejectedArticles.length} left out` : ""}</summary><div class="mk-scroll alist"><ul>${r.candidates.map((c) => `<li><span>“${esc(String(c.article).slice(0, 90))}”</span><b>${esc(c.score)}</b><span class="chip ${c.fits ? "ok" : "bad"}">${c.fits ? "Fits" : "Does not fit"}</span></li>`).join("")}</ul></div>${r.rejectedArticles?.length ? `<p class="s sm">${r.rejectedArticles.length} left out (${esc(r.rejectedArticles.slice(0, 2).map((x) => x.why).join("; "))})</p>` : ""}</details>` : ""}`;
   const ag = $("again"); if (ag) ag.onclick = () => { const f = $("pv"); f.src = f.src; };
-  $("out").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!running) { if (r.status === "success") window.mk?.state(r.qa?.approved ? "Ready" : r.qa ? "Needs a fix" : "Not checked", r.qa?.approved ? "ok" : "warn"); else window.mk?.state(st[1] === "warn" ? "Needs a fix" : "Stopped", st[1]); }
+  $("mon").scrollIntoView({ behavior: "smooth", block: "start" });
 }
+
+// ---- the library: earlier previews that were placed, newest first ----
+let libN = 0;
+function filterGal() {
+  const q = $("galq").value.trim().toLowerCase(); let n = 0;
+  for (const a of $("gal").querySelectorAll("a[data-dir]")) { const hit = !q || a.textContent.toLowerCase().includes(q); a.hidden = !hit; if (hit) n++; }
+  $("galn").textContent = !libN ? "" : q ? `${n} of ${libN}` : `${libN} preview${libN === 1 ? "" : "s"} · newest first`;
+  $("gale").hidden = !libN || n > 0; if (libN && !n) $("gale").textContent = `No preview matches “${$("galq").value.trim()}”. Clear the filter to see all ${libN}.`;
+}
+$("galq").addEventListener("input", filterGal);
 async function loadGallery() {
   try { const l = await api("/twoinone/list"); if (!l.length) return;
-    $("gal").innerHTML = l.map((m) => `<a href="#" data-dir="${esc(m.dir)}"><img src="${m.thumb ? "/api/ow/twoinone/file?path=" + encodeURIComponent(m.dir + "/" + m.thumb) : ""}" alt="" loading="lazy"><div><b>${esc(m.brand)} · ${esc(m.product)}</b>${esc(m.publisher || "")} · ${esc(m.score)}/10<br>${esc(String(m.article || "").slice(0, 80))}</div></a>`).join("");
+    libN = l.length; const open = $("gal").querySelector("a[aria-current]")?.dataset.dir;
+    const when = (d) => { const t = new Date(d); return isNaN(t) ? "" : t.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) + " · " + t.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false }); };
+    $("gal").innerHTML = l.map((m) => `<a href="#" data-dir="${esc(m.dir)}" title="Open this preview in the monitor"${m.dir === open ? ` aria-current="true"` : ""}>${m.thumb ? `<img src="/api/ow/twoinone/file?path=${encodeURIComponent(m.dir + "/" + m.thumb)}" alt="" loading="lazy">` : `<span class="noth">No picture</span>`}<div class="gt"><b>${esc(m.brand)} · ${esc(m.product)}</b><span class="gm">${esc(m.publisher || "")} · match ${esc(m.score)}/10</span><span class="ga">${esc(String(m.article || "").slice(0, 110))}</span><span class="gm">${esc(when(m.createdAt))}</span></div></a>`).join("");
+    $("galq").hidden = l.length <= 8; filterGal();
   } catch { /* the list is optional */ }
 }
-$("gal").addEventListener("click", async (e) => { const a = e.target.closest("a[data-dir]"); if (!a) return; e.preventDefault(); showResult(a.dataset.dir, await api("/twoinone/result?dir=" + encodeURIComponent(a.dataset.dir))); });
-loadGallery();
+$("gal").addEventListener("click", async (e) => {
+  const a = e.target.closest("a[data-dir]"); if (!a) return; e.preventDefault();
+  try { const r = await api("/twoinone/result?dir=" + encodeURIComponent(a.dataset.dir)); if (!running) $("prog").hidden = true; showResult(a.dataset.dir, r); for (const t of $("gal").querySelectorAll("a[data-dir]")) { if (t === a) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); } }
+  catch (err) { if (running) return; $("prog").hidden = true; $("mkIdle").hidden = true; $("out").hidden = false; $("out").innerHTML = `<div class="err" role="alert" style="margin-top:0"><b>This preview could not be opened.</b> ${esc(err.message)}</div>`; window.mk?.state("Stopped", "bad"); $("mon").scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
+sync(); loadGallery();
 api("/studio/brands").then((b) => { $("brandList").innerHTML = b.brands.flatMap((x) => [x.name, ...x.subBrands]).map((n) => `<option value="${esc(n)}">`).join(""); }).catch(() => {});
 </script></body></html>

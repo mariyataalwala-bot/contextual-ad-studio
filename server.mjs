@@ -979,7 +979,7 @@ http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://x");
   if (u.pathname === "/healthz") return send(res, 200, { ok: true });
   // the MediaKart look shared by the studio pages: logo + stylesheet from assets/ (only these files)
-  const brandFile = { "/brand/mediakart-logo.png": ["mediakart-logo.png", "image/png"], "/brand/mediakart.css": ["mediakart.css", "text/css; charset=utf-8"] }[u.pathname];
+  const brandFile = { "/brand/mediakart-logo.png": ["mediakart-logo.png", "image/png"], "/brand/mediakart.css": ["mediakart.css", "text/css; charset=utf-8"], "/brand/mediakart.js": ["mediakart.js", "text/javascript; charset=utf-8"] }[u.pathname];
   if (brandFile) { res.writeHead(200, { "Content-Type": brandFile[1], "Cache-Control": "no-cache" }); return res.end(fs.readFileSync(path.join(APP, "assets", brandFile[0]))); }
   const viaShare = !!(req.headers["cf-connecting-ip"] || req.headers["x-forwarded-for"]) || !/^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(req.socket.remoteAddress || "");
   const PW = sharePassword();
