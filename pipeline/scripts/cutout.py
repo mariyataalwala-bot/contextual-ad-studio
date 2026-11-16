@@ -57,9 +57,21 @@ def product(src, dst, force_photo=False):
                 alpha = cv2.GaussianBlur((keep * 255).astype(np.float32), (0, 0), 0.8)
                 a = a.copy(); a[..., 3] = np.clip(alpha, 0, 255).astype(np.uint8)
                 method = 'plain-bg'
+    bg = None
+    if method == 'photo':   # plain border all round → its colour (the stage the photo can stand on, seamlessly)
+        b = np.concatenate([a[0, :, :3], a[-1, :, :3], a[:, 0, :3], a[:, -1, :3]]).astype(np.float32)
+        m = np.median(b, axis=0)
+        if (np.abs(b - m).max(axis=1) < 18).mean() > 0.9: bg = '#%02x%02x%02x' % tuple(int(round(float(v))) for v in m)
+        if bg:   # the empty studio space round the product is cropped away (the product itself is untouched), so it shows large
+            diff = (np.abs(a[..., :3].astype(np.float32) - m).max(axis=2) > 22).astype(np.uint8)
+            diff = cv2.morphologyEx(diff, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+            ys, xs = np.where(diff > 0)
+            if len(xs) > 50:
+                pad = int(max(xs.max() - xs.min(), ys.max() - ys.min()) * 0.07) + 2
+                a = a[max(0, ys.min() - pad):ys.max() + pad + 1, max(0, xs.min() - pad):xs.max() + pad + 1]
     out = trim(a) if method != 'photo' else a
     Image.fromarray(out).save(dst)
-    print(json.dumps({'method': method, 'clear': round(float((a[..., 3] < 20).mean()), 3), 'w': int(out.shape[1]), 'h': int(out.shape[0])}))
+    print(json.dumps({'method': method, 'bg': bg, 'clear': round(float((a[..., 3] < 20).mean()), 3), 'w': int(out.shape[1]), 'h': int(out.shape[0])}))
 
 def colour(src):
     a = load_rgba(src)

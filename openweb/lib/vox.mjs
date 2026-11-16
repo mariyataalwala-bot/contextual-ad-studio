@@ -170,13 +170,26 @@ export function voxBreakHtml(o) {
   const logo = direct ? `<div class="vlg"><img src="${esc(o.logoUrl)}" alt="${esc(o.brand)}"></div>`
     : o.logoReverseUrl && ink === "#ffffff" ? `<div class="vlg"><img src="${esc(o.logoReverseUrl)}" alt="${esc(o.brand)}"></div>`
     : o.logoUrl ? `<div class="vlg vlg-tab"><img src="${esc(o.logoUrl)}" alt="${esc(o.brand)}"></div>` : `<div class="vlg vlg-text">${esc(o.brand)}</div>`;
-  const pack = o.productUrl ? `<div class="vph vph-break"><img src="${esc(o.productUrl)}" alt=""></div>` : "";
+  const cut = o.productMode === "alpha" || o.productMode === "plain-bg", stage = !cut && hex(o.productBg);   // how the picture can be shown
+  const kind = cut ? "cut" : stage ? "arch" : "card";
+  const pack = o.productUrl ? `<div class="vph vph-break vb-${kind}"${stage ? ` style="--stage:${stage}"` : ""}><img src="${esc(o.productUrl)}" alt=""></div>` : "";
   // the button sits under the logo in the side column (as in VOX's IKEA / Pedigree stripes), so the middle keeps two tiers
   const text = `<div class="vtx"><div class="vnm">${esc(big)}</div>${small ? `<div class="vln">${esc(small)}</div>` : ""}</div><div class="vside">${logo}<div class="vcta">${esc(o.cta || "Shop now")}</div></div>`;
   const side = o.side === "right" ? "right" : "left";   // the pack rises on the side of the photo that holds no face
   return `<style>
 ${BASE(c, ink)}
-.vs.vs-break{position:absolute;left:0;right:0;bottom:0;height:min(max(27cqh,25cqw),40cqh);background:${c};box-shadow:0 -.5cqw 2cqw rgba(0,0,0,.22);overflow:visible;transform:translateY(102%)}
+.vs.vs-break{position:absolute;left:0;right:0;bottom:0;height:min(max(28cqh,26cqw),40cqh);background:linear-gradient(105deg,rgba(255,255,255,.10),rgba(255,255,255,0) 45%,rgba(0,0,0,.14)),${c};box-shadow:inset 0 .12cqw 0 rgba(255,255,255,.28);overflow:visible;transform:translateY(102%)}
+/* the band's top edge melts into the photo instead of cutting it */
+.vs.vs-break::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:9cqh;background:linear-gradient(0deg,${c}8c,${c}00);pointer-events:none}
+/* the light behind the pack while it is the hero */
+.vs-break .vglow{position:absolute;left:-6%;bottom:20%;width:54%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.55),rgba(255,255,255,0));opacity:0;pointer-events:none}
+.vs-break.r .vglow{left:auto;right:-6%}
+/* a photo on a plain background stands in an arch of that same colour; any other photo is a framed card */
+.vs-break .vph-break.vb-arch{bottom:0;width:27%;height:172%;padding:2.2cqw 1.8cqw 1.2cqw;background:var(--stage);border-radius:13.5cqw 13.5cqw 0 0;overflow:hidden;box-shadow:0 0 0 .35cqw rgba(255,255,255,.55),0 1.2cqw 2.6cqw rgba(0,0,0,.3)}
+.vs-break .vph-break.vb-arch img{filter:none}
+.vs-break .vph-break.vb-card{left:3.8cqw;bottom:1.6cqw;width:26%;height:150%;padding:0;background:#fff;border:.5cqw solid #fff;border-radius:1.6cqw;overflow:hidden;rotate:-2deg;box-shadow:0 1.2cqw 2.6cqw rgba(0,0,0,.34)}
+.vs-break.r .vph-break.vb-card{left:auto;right:3.8cqw;rotate:2deg}
+.vs-break .vph-break.vb-card img{object-fit:cover;object-position:50% 50%;filter:none}
 .vs-break .vph-break{left:2.4cqw;bottom:1.4cqw;width:29%;height:180%;padding:0;background:none;overflow:visible;opacity:0;transform:translateY(28%) scale(.9);transform-origin:50% 100%}
 .vs-break .vph-break img{object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 1.1cqw 1.3cqw rgba(0,0,0,.32)) drop-shadow(0 .2cqw .3cqw rgba(0,0,0,.18))}
 .vs-break .vtx{left:calc(29% + 5cqw);right:27cqw;top:3.6cqw;bottom:3.6cqw;opacity:1}
@@ -195,7 +208,9 @@ ${BASE(c, ink)}
 .vs-break .vic i{width:2.4cqw;height:2.4cqw;font-size:1.5cqw;line-height:2.1cqw;opacity:.9}
 .vs-break .vtx>*,.vs-break .vside>*{opacity:0}
 :host([data-go]) .vs{animation:vsUp .55s cubic-bezier(.2,.8,.2,1) forwards}
-:host([data-go]) .vs-break .vph-break{animation:vbRise .8s .3s cubic-bezier(.2,1.25,.35,1) forwards,vbFloat 3.2s 1.3s ease-in-out infinite alternate}
+:host([data-go]) .vs-break .vph-break{animation:vbRise .9s .3s cubic-bezier(.2,1.25,.35,1) forwards,vbFloat 3.2s 1.4s ease-in-out infinite alternate}
+:host([data-go]) .vs-break .vph-break.vb-arch,:host([data-go]) .vs-break .vph-break.vb-card{animation:vbRise .9s .3s cubic-bezier(.2,1.1,.35,1) forwards}
+:host([data-go]) .vs-break .vglow{animation:vbGlow 1.6s .35s ease-out forwards,vbBreath 4s 2s ease-in-out infinite alternate}
 :host([data-go]) .vs-break .vnm{animation:vbIn .5s .55s ease-out forwards}
 :host([data-go]) .vs-break .vln{animation:vbIn .5s .7s ease-out forwards}
 :host([data-go]) .vs-break .vcta{animation:vbIn .5s .85s ease-out forwards}
@@ -205,9 +220,11 @@ ${BASE(c, ink)}
 @keyframes vFade{to{opacity:1}}
 @keyframes vbIn{to{opacity:1}}
 @keyframes vbRise{to{opacity:1;transform:none}}
+@keyframes vbGlow{0%{opacity:0;transform:scale(.5)}45%{opacity:1;transform:scale(1.15)}100%{opacity:.5;transform:scale(1)}}
+@keyframes vbBreath{from{opacity:.5}to{opacity:.28}}
 @keyframes vbFloat{from{translate:0 0}to{translate:0 -1.4%}}
 </style>
-<div class="vw vox-break" data-vox="break"><div class="vs vs-break${side === "right" ? " r" : ""}">${pack}${text}<div class="vic" data-ui><i>i</i><i>&times;</i></div></div></div>`;
+<div class="vw vox-break" data-vox="break"><div class="vs vs-break${side === "right" ? " r" : ""}"><i class="vglow"></i>${pack}${text}<div class="vic" data-ui><i>i</i><i>&times;</i></div></div></div>`;
 }
 
 /** the creative for a layout ("vox-stripe" | "vox-full" | "vox-break") */

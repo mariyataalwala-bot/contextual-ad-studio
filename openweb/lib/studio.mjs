@@ -549,6 +549,7 @@ export async function makeInImage(o) {
 
     // 3) product picture → cut-out (or scene photo); logo; brand colour
     const assets = path.join(workDir, "assets"); fs.mkdirSync(assets, { recursive: true });
+    let productBg = /** @type {string|null} */ (null);
     let logoFile = null, logoReverseFile = /** @type {string|null} */ (null), productMode = /** @type {"alpha"|"plain-bg"|"photo"|"scene"|"none"} */ ("photo"), copy = { headline: "", subline: "", cta: "" };
     const style = STYLES.includes(o.style) ? o.style : STYLES.includes(known?.style) ? known.style : STYLES.includes(pick.style) ? pick.style : "bold";
     const motif = known?.motif || pick.motif || "none";
@@ -704,6 +705,7 @@ export async function makeInImage(o) {
         : `None of the pictures found online is exactly ${brand} ${product} as sold in India — they were offer banners, other products or other variants${why ? ` (${why})` : ""}. ${ASK_PHOTO}`), { needsInput: "product_image" });
     }
     const cut = tried.c, prodSrc = tried.got.x, via = tried.got.via;
+    productBg = cut.bg || null;
     productMode = cut.method === "none" ? "none" : (service || prodSrc.kind === "lifestyle") && cut.method === "photo" ? "scene" : cut.method;
     result.productInfo = { name: pick.product_name, picture: { url: prodSrc.url, page: prodSrc.page, site: prodSrc.host, title: prodSrc.title, official: official(prodSrc.host), chosenBecause: prodSrc.user ? "given by the user" : pick.packshot_why, aiChoice: prodSrc.n === pick.packshot, kind: tried.v.kind || prodSrc.kind || null, downloadedFrom: via }, cutout: cut.method, layout: productMode, checked: true };
     let colour = known?.colours.primary || (/^#[0-9a-f]{6}$/i.test(pick.brand_colour || "") ? pick.brand_colour : null);
@@ -871,7 +873,7 @@ export async function makeInImage(o) {
           result.concepts = { ...board, article: usableShort[0]?.title || "", placedOn: ok[0]?.a.headline || "" };
           const cutOut = productMode === "alpha" || productMode === "plain-bg";
           const freeSide = ok.some((c) => ["left", "right", "both"].includes(c.v.clear_side));
-          const use = chooseConcept(board, { brief: cb, can: (d) => d === "full-takeover" || (d === "frame-break" && cutOut && freeSide && studio.creative?.frameBreak !== false) });
+          const use = chooseConcept(board, { brief: cb, can: (d) => d === "full-takeover" || (d === "frame-break" && (cutOut || productMode === "photo") && freeSide && studio.creative?.frameBreak !== false) });
           if (use) {
             copy = { ...copy, headline: words(use.headline, studio.copy.maxHeadlineWords) || copy.headline, subline: offer ? copy.subline : (use.support ? words(use.support, studio.copy.maxSublineWords) : copy.subline), cta: cb.brief.cta?.source === "client brief" ? words(cb.brief.cta.value, 3) : copy.cta };
             result.copy = copy; result.conceptUsed = { n: use.n, name: use.name, territory: use.territory, device: use.device, deviceBuilt: use.deviceBuilt, renderedAs: result.creative?.format || layoutName };
@@ -879,8 +881,12 @@ export async function makeInImage(o) {
         }
       }
       // the chosen concept's device decides the format when it is built here (frame-break → vox-break)
-      const layout = result.conceptUsed?.deviceBuilt && result.conceptUsed.device === "frame-break" && VOX_LAYOUTS.includes(layoutName) ? "vox-break" : layoutName;
-      const look = { brand, ...copy, colour: result.brandLook.colour, accent: result.brandLook.accent, productUrl: files["product.png"] ? ASSET_URL + "product.png" : null, productMode, logoUrl: logoFile ? ASSET_URL + "logo" + path.extname(logoFile) : null, logoKind: result.brandLook.logo?.kind, logoInk: result.brandLook.logo?.ink, logoLight: result.brandLook.logo?.light, logoReverseUrl: logoFile && logoReverseFile ? ASSET_URL + "logo_reverse.png" : null, style, motif };
+      // frame-break (the band in the brand's colour with the pack rising out of it) is the main format: it keeps the article
+      // photo in view. It is used whenever there is a product picture — also when no concept board ran; the full takeover
+      // (which covers the photo) stays only for photos with no face-free side and for ads without a product picture.
+      const hasPack = ["alpha", "plain-bg", "photo"].includes(productMode) && !!files["product.png"];
+      const layout = VOX_LAYOUTS.includes(layoutName) && layoutName !== "vox-stripe" && hasPack && studio.creative?.frameBreak !== false ? "vox-break" : layoutName;
+      const look = { brand, ...copy, colour: result.brandLook.colour, accent: result.brandLook.accent, productUrl: files["product.png"] ? ASSET_URL + "product.png" : null, productMode, productBg: productBg || null, logoUrl: logoFile ? ASSET_URL + "logo" + path.extname(logoFile) : null, logoKind: result.brandLook.logo?.kind, logoInk: result.brandLook.logo?.ink, logoLight: result.brandLook.logo?.light, logoReverseUrl: logoFile && logoReverseFile ? ASSET_URL + "logo_reverse.png" : null, style, motif };
       if (VOX_LAYOUTS.includes(layout)) {
         // VOX / Hybrid formats: the brand's campaign frame (else the pack cut-out), Stripe or Full takeover → Stripe
         if (studio.creative?.videoFrames === true) say(70, "render", "Taking the campaign photo from the brand's TV ad…");
