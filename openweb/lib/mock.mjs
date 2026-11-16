@@ -139,7 +139,30 @@ export async function screencast(page, dir, act, size = { w: 824, h: 1830 }) {
  * back to another image when the chosen picture is not on the rendered page.
  * @param {{ articleUrl: string, leadImage?: string|null, creativeFile?: string|null, creativeHtml?: string|null, assets?: Record<string, string>, fontsCss?: string|null, fit?: Function|null, geom?: Function|string|null, fontFaces?: string[], holdMs?: number, navTimeoutMs?: number, strict?: boolean, format: string, outBase: string, video?: boolean, ffmpeg?: ((args: string[]) => Promise<any>)|null, chromium?: any }} opts
  */
-export async function renderMock({ articleUrl, leadImage, creativeFile = null, creativeHtml = null, assets = {}, fontsCss = null, fit = null, geom = null, fontFaces = [], holdMs = 4000, navTimeoutMs = 45000, strict = false, format, outBase, video = false, ffmpeg = null, chromium = null }) {
+/**
+ * Our own copy of an article, for the phone recorder: the publisher's name, the headline, the chosen photo and the
+ * article's own text. Used only when the publisher's page refuses the recording browser (HTTP 403 and the like) — the
+ * result says so. Nothing is bypassed: the text and photo are what the reader already fetched.
+ * @param {{ publisher?: string, headline: string, paragraphs?: string[], image: string, caption?: string|null, url?: string }} a
+ */
+export function articleCopyHtml(a) {
+  const e = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const ps = (a.paragraphs || []).filter(Boolean), first = ps.slice(0, 1), rest = ps.slice(1, 10);
+  let host = ""; try { host = new URL(a.url || "").host.replace(/^www\./, ""); } catch { /* no address */ }
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(a.headline)}</title>
+<style>*{box-sizing:border-box}html,body{margin:0;background:#fff;color:#1b1f27}body{font:17px/1.62 Georgia,"Times New Roman",serif}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;border-bottom:1px solid #e6e8ec;font:700 15px/1 system-ui,sans-serif}
+.bar small{font-weight:500;color:#6b7280;font-size:12px}main{padding:0 18px 40px}h1{font:700 25px/1.24 Georgia,serif;margin:20px 0 10px}
+.meta{font:13px/1.4 system-ui,sans-serif;color:#6b7280;margin:0 0 16px}figure{margin:0 -18px 6px}figure img{display:block;width:100%;height:auto}
+figcaption{padding:8px 18px 0;font:12.5px/1.45 system-ui,sans-serif;color:#6b7280}p{margin:16px 0}
+.note{margin:26px 0 0;padding-top:12px;border-top:1px solid #e6e8ec;font:12px/1.5 system-ui,sans-serif;color:#6b7280}</style></head>
+<body><div class="bar"><span>${e(a.publisher || host || "Article")}</span><small>${e(host)}</small></div>
+<main><h1>${e(a.headline)}</h1><p class="meta">${e(a.publisher || host)}</p>${first.map((p) => `<p>${e(p)}</p>`).join("")}
+<figure><img src="${e(a.image)}" alt="">${a.caption ? `<figcaption>${e(a.caption)}</figcaption>` : ""}</figure>
+${rest.map((p) => `<p>${e(p)}</p>`).join("")}<p class="note">Article text and photo as published by ${e(a.publisher || host)}. Shown here as a plain copy for this preview.</p></main></body></html>`;
+}
+
+export async function renderMock({ fallbackHtml = null, leadImageFile = null, articleUrl, leadImage, creativeFile = null, creativeHtml = null, assets = {}, fontsCss = null, fit = null, geom = null, fontFaces = [], holdMs = 4000, navTimeoutMs = 45000, strict = false, format, outBase, video = false, ffmpeg = null, chromium = null }) {
   const ext = creativeHtml ? ".html" : path.extname(creativeFile || "").toLowerCase(), type = creativeHtml ? "text/html" : TYPES[ext];
   if (!type) throw new MockError("CREATIVE_TYPE", `Unsupported creative file type ${ext}`);
   if (!creativeHtml && !fs.existsSync(creativeFile)) throw new MockError("CREATIVE_MISSING", "The source creative file is not in the creatives folder yet");
@@ -153,8 +176,16 @@ export async function renderMock({ articleUrl, leadImage, creativeFile = null, c
     if (!creativeHtml) await ctx.route(CREATIVE_URL + ext, (r) => r.fulfill({ status: 200, contentType: type, body: fs.readFileSync(creativeFile) }));
     for (const [name, file] of Object.entries(assets)) await ctx.route(ASSET_URL + name, (r) => r.fulfill({ status: 200, contentType: TYPES[path.extname(file).toLowerCase()] || (file.endsWith(".woff2") ? "font/woff2" : "application/octet-stream"), body: fs.readFileSync(file), headers: { "Access-Control-Allow-Origin": "*" } }));
     const page = await ctx.newPage();
-    const resp = await page.goto(articleUrl, { waitUntil: "domcontentloaded", timeout: navTimeoutMs }).catch((e) => { throw new MockError("PAGE_LOAD", e.message.slice(0, 200)); });
-    if (!resp || resp.status() >= 400) throw new MockError("PAGE_LOAD", `The article returned HTTP ${resp?.status()} in the browser`);
+    let pageKind = "article", pageWhy = "";
+    const resp = await page.goto(articleUrl, { waitUntil: "domcontentloaded", timeout: navTimeoutMs }).catch((e) => { pageWhy = e.message.slice(0, 200); return null; });
+    if (resp && resp.status() >= 400) pageWhy = `The article returned HTTP ${resp.status()} in the browser`;
+    if (pageWhy) {
+      // the publisher's page will not open in the recording browser: record on our own copy of the article (said in the result)
+      if (!fallbackHtml) throw new MockError("PAGE_LOAD", pageWhy);
+      pageKind = "copy";
+      if (leadImage && leadImageFile && fs.existsSync(leadImageFile)) await ctx.route(leadImage, (r) => r.fulfill({ status: 200, contentType: TYPES[path.extname(leadImageFile).toLowerCase()] || "image/jpeg", body: fs.readFileSync(leadImageFile) }));
+      await page.setContent(fallbackHtml, { waitUntil: "load", timeout: 20000 }).catch((e) => { throw new MockError("PAGE_LOAD", pageWhy + "; our own copy did not load either: " + e.message.slice(0, 120)); });
+    }
     await page.waitForTimeout(2500);
     if (format === "in-image") {   // lead images often lazy-load: wait (up to 15 s) for a large decoded image before placing
       await page.waitForFunction(() => [...document.images].some((i) => { const r = i.getBoundingClientRect(); return r.width >= innerWidth * 0.6 && r.height >= 120 && i.complete && i.naturalWidth >= 300; }), null, { timeout: 15000 }).catch(() => {});
@@ -241,7 +272,7 @@ export async function renderMock({ articleUrl, leadImage, creativeFile = null, c
       if (seen) throw new MockError("NOT_VISIBLE", `The recording is not usable: ${seen}`);
     }
     await page.screenshot({ path: outBase + ".png" });
-    const out = { png: outBase + ".png", slot, geometry, viewport: "412×915 @2x (Android phone)" };
+    const out = { png: outBase + ".png", slot, geometry, viewport: "412×915 @2x (Android phone)", page: pageKind, pageWhy: pageWhy || null };
     await ctx.close();
     if (frames?.length && ffmpeg) {
       // variable-rate screencast frames → a constant 25 fps sequence (each tick shows the latest frame) → MP4

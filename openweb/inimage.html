@@ -369,7 +369,7 @@ function showResult(dir, r) {
   $("mkIdle").hidden = true; $("out").hidden = false;
   if (!running) window.mk?.state(word === "Approved" ? "Ready" : word, tone);
   // the verdict and the quality checks come first; the recording and where it was placed follow
-  $("out").innerHTML = `<div class="rs-h"><div><h2>${esc(r.brand)} · ${esc(typed)}</h2><p class="s">Made in ${esc(r.seconds)} s · preview only, not a live ad</p></div><button type="button" class="ghost sm" data-again data-brand="${esc(r.brand)}" data-product="${esc(typed)}" title="Puts this brand and product back in the brief. Nothing runs until you press Generate ad.">Edit and run again</button></div>
+  $("out").innerHTML = `<div class="rs-h"><div><h2>${esc(r.brand)} · ${esc(typed)}</h2><p class="s">Made in ${esc(r.seconds)} s · preview only, not a live ad</p>${r.recordedOn && r.recordedOn.why ? `<p class="note warn">Recorded on our own copy of the article — the publisher's page would not open in the recording browser (${esc(r.recordedOn.why)}). Check the live page before sharing this as a real placement.</p>` : ""}</div><button type="button" class="ghost sm" data-again data-brand="${esc(r.brand)}" data-product="${esc(typed)}" title="Puts this brand and product back in the brief. Nothing runs until you press Generate ad.">Edit and run again</button></div>
   ${qaHtml(r.qa)}
   ${r.override ? `<div class="note warn"><b>${esc(r.override.label)}</b> — approved by the ${esc(r.override.by)} on ${esc(new Date(r.override.at).toLocaleString("en-IN"))} (${esc(r.override.reasons.join(", "))}). Shown as the bottom stripe only.</div>` : ""}
   ${r.status === "partial" && r.statusWhy ? `<div class="note warn">Partial context: ${esc(r.statusWhy)}</div>` : ""}

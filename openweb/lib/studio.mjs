@@ -12,7 +12,7 @@ import { parseFeed, notAnArticle } from "./feeds.mjs";
 import { analyseUrl } from "./pipeline.mjs";
 import { makeReader, withTimeout } from "./reader.mjs";
 import { EXTRACT_VERSION } from "./extract.mjs";
-import { renderMock, ASSET_URL } from "./mock.mjs";
+import { renderMock, ASSET_URL, articleCopyHtml } from "./mock.mjs";
 import { discoverArticles, discoverCampaigns } from "./discover.mjs";
 import { stripHtml, fitStrip, STRIP_VERSION, STYLES, styleFontsUrl, styleFontFaces } from "./strip.mjs";
 import { storyHtml, STORY_VERSION, MOTIFS, hookFor } from "./story.mjs";
@@ -802,7 +802,7 @@ export async function makeInImage(o) {
       say(round === 1 ? 52 : 60, "images", `Checking ${pool.length} article picture(s)…`);
       await Promise.all(pool.map(async (c, i) => {   // small JPEG copies for the AI check
         const raw = await downloadImage(c.im.finalUrl || c.im.src, path.join(cand, `a${round}_${i + 1}_src`), { fetchImpl, fs }).catch(() => null);
-        if (raw) { c.file = path.join(cand, `a${round}_${i + 1}.jpg`); await ffmpeg(["-loglevel", "error", "-y", "-i", raw, "-vf", "scale=640:-2", "-frames:v", "1", c.file]).catch(() => { c.file = null; }); }
+        if (raw) { c.rawFile = raw; c.file = path.join(cand, `a${round}_${i + 1}.jpg`); await ffmpeg(["-loglevel", "error", "-y", "-i", raw, "-vf", "scale=640:-2", "-frames:v", "1", c.file]).catch(() => { c.file = null; }); }
       }));
       const shown = pool.filter((c) => c.file && fs.existsSync(c.file)).map((c, i) => ({ ...c, k: i + 1 }));
       if (!shown.length) continue;
@@ -939,11 +939,14 @@ export async function makeInImage(o) {
       if (refused.has(c.a.url)) continue;
       if (out === null && result.renderProblems?.length && (Date.now() - t0) / 1000 > budget() - 32) { result.renderProblems.push({ url: c.a.url, error: "not tried: the time budget was used up" }); break; }
       say(72, "render", `Recording the ad on “${c.a.headline.slice(0, 70)}”…`);
+      // if the publisher's page refuses the recording browser (HTTP 403 and the like), the ad is recorded on our own copy of this article
+      const copy = { fallbackHtml: articleCopyHtml({ publisher: secOf.get(c.s.section)?.name, headline: c.a.headline, url: c.a.url, image: c.im.finalUrl || c.im.src, caption: c.im.caption || null,
+        paragraphs: String(c.a.body || "").split(/\n+/).map((p) => p.replace(/\s+/g, " ").trim()).filter((p) => p.length > 50 && p !== c.a.headline).map((p) => p.slice(0, 700)) }), leadImageFile: c.rawFile || c.file || null };
       try {
         out = client
-          ? await renderMock({ articleUrl: c.a.url, leadImage: c.im.finalUrl || c.im.src, format: "in-image", outBase: path.join(workDir, base), video: true, strict: true,
+          ? await renderMock({ articleUrl: c.a.url, leadImage: c.im.finalUrl || c.im.src, format: "in-image", outBase: path.join(workDir, base), video: true, strict: true, ...copy,
             creativeFile: client.file, holdMs: clientHold, navTimeoutMs: 25000, ffmpeg, chromium: o.chromium })
-          : await renderMock({ articleUrl: c.a.url, leadImage: c.im.finalUrl || c.im.src, format: "in-image", outBase: path.join(workDir, base), video: true, strict: true,
+          : await renderMock({ articleUrl: c.a.url, leadImage: c.im.finalUrl || c.im.src, format: "in-image", outBase: path.join(workDir, base), video: true, strict: true, ...copy,
             creativeHtml: htmlFor(c), assets: files, fontsCss, fontFaces, fit: VOX_LAYOUTS.includes(result.creative?.format) ? fitVox : fitStrip, geom: withLayout(VOX_LAYOUTS.includes(result.creative?.format) ? voxGeom : null), holdMs: studio.creative.seconds * 1000, navTimeoutMs: 25000, ffmpeg, chromium: o.chromium });
         chosen = c;
         // what was actually made: a frame-break concept on a photo with no face-free side was rendered as the full takeover
@@ -955,6 +958,8 @@ export async function makeInImage(o) {
     lap("render");
     if (!out) throw new Error("The article page would not render the mock: " + (result.renderProblems || []).map((p) => p.error).join("; "));
     const sec = secOf.get(chosen.s.section) || {};
+    result.recordedOn = out.page === "copy" ? { page: "our own copy of the article", why: out.pageWhy, note: "The publisher's page would not open in the recording browser, so the ad was recorded on a plain copy of the same article (its headline, text and photo). Check the live page before sharing this as a real placement." } : { page: "the real article page in a phone browser" };
+    if (out.page === "copy") say(90, "render", "The publisher's page refused the recording browser — recorded on our own copy of the article instead.");
     result.placement = {
       article: { url: chosen.a.url, canonical: chosen.a.canonical || null, headline: chosen.a.headline, publisher: sec.name, published: chosen.a.published || chosen.s.published || null, fetchedAt: chosen.a.fetchedAt, contentHash: chosen.a.contentHash,
         extraction: chosen.a.extraction || null },

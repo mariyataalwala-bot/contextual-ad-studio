@@ -35,6 +35,15 @@ test("2-in-1 panel: no bar under the headline and none under the chips", () => {
   assert.doesNotMatch(h, /text-decoration:\s*underline/);
 });
 
+test("a publisher page that refuses the recording browser: our own copy of the article carries its headline, text and photo, escaped", async () => {
+  const { articleCopyHtml } = await import("../../openweb/lib/mock.mjs");
+  const h = articleCopyHtml({ publisher: "News18", headline: "Petrol, Diesel <b>or</b> EV?", url: "https://www.news18.com/auto/x.html", image: "https://images.news18.com/p1.jpg", caption: "A CNG pump", paragraphs: ["First paragraph of the story.", "Second & last."] });
+  assert.match(h, /<h1>Petrol, Diesel &lt;b&gt;or&lt;\/b&gt; EV\?<\/h1>/);
+  assert.match(h, /<img src="https:\/\/images\.news18\.com\/p1\.jpg"/); assert.match(h, /news18\.com/); assert.match(h, /Second &amp; last\./);
+  assert.match(h, /width=device-width/, "a phone layout, so the recorder accepts it");
+  assert.equal((h.match(/<p>/g) || []).length, 2, "the article's own paragraphs, so the page is not judged empty");
+});
+
 test("copy: a line that already names the real product is left alone", () => {
   assert.equal(withRealName("Sensodyne Rapid Relief toothpaste", "toothpaste", "Sensodyne Rapid Relief", "Sensodyne"), "Sensodyne Rapid Relief toothpaste");
   assert.equal(withRealName("Fast relief toothpaste", "toothpaste", "Sensodyne Rapid Relief", "Sensodyne"), "Fast relief Rapid Relief");
