@@ -294,6 +294,23 @@ export function fitVox(host) {
       const drawn = pk.clientHeight * pim.naturalWidth / pim.naturalHeight;
       vs.style.setProperty("--pw", Math.max(W * 0.12, Math.min(W * (narrow ? 0.34 : 0.3), drawn)).toFixed(1) + "px");
     }
+    // a framed photo card takes the photo's own shape: its column is as wide as the card is drawn, and the card is no
+    // taller than its width allows — the photo is shown whole, never cropped to fit a fixed box
+    const ck = /** @type {HTMLElement|null} */ (vs.querySelector(".vph-break.vb-card")), cim = /** @type {HTMLImageElement|null} */ (ck && ck.querySelector("img"));
+    if (ck && cim && cim.naturalWidth > 1 && cim.naturalHeight > 1) {
+      const ar = cim.naturalWidth / cim.naturalHeight, bw = parseFloat(getComputedStyle(ck).borderLeftWidth) || 0;
+      const maxH = ck.offsetHeight - 2 * bw, iw = Math.min(W * (narrow ? 0.34 : 0.32) - 2 * bw, maxH * ar), ih = iw / ar;
+      ck.style.height = (ih + 2 * bw).toFixed(1) + "px";
+      vs.style.setProperty("--pw", (iw + 2 * bw).toFixed(1) + "px");
+    }
+    // a photo on a plain background stands in an arch: a wide photo gets a wider arch (up to a third of the photo), so the
+    // product is drawn as large as its shape allows instead of small in the middle of a narrow arch
+    const ak = /** @type {HTMLElement|null} */ (vs.querySelector(".vph-break.vb-arch")), aim = /** @type {HTMLImageElement|null} */ (ak && ak.querySelector("img"));
+    if (ak && aim && aim.naturalWidth > 1 && aim.naturalHeight > 1) {
+      const acs = getComputedStyle(ak), padX = parseFloat(acs.paddingLeft) + parseFloat(acs.paddingRight), padY = parseFloat(acs.paddingTop) + parseFloat(acs.paddingBottom);
+      const want = (ak.offsetHeight - padY) * aim.naturalWidth / aim.naturalHeight + padX, cap = W * (narrow ? 0.36 : 0.34);
+      vs.style.setProperty("--pw", Math.max(W * 0.12, Math.min(cap, want)).toFixed(1) + "px");
+    }
     const box = /** @type {HTMLElement|null} */ (vs.querySelector(".vlg")), li = /** @type {HTMLImageElement|null} */ (box && box.querySelector("img"));
     if (box && li && li.naturalWidth > 1 && li.naturalHeight > 1) {
       const cs = getComputedStyle(li), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);

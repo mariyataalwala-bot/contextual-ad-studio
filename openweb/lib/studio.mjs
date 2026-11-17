@@ -211,7 +211,7 @@ export const PICTURE_KINDS = ["cutout", "product_on_background", "lifestyle", "p
 // A different variant is not a wrong product (the user: "doesn't matter which variant, just use the brand's product") (Himalaya, Nov 2026: every pack was
 // rejected as "another variant" and the ad went out without a product).
 const VARIANT_NOTE = "The variant, flavour, size or colour does not matter (the user wants the brand's own product shown, whichever one): any current Indian pack of this brand's product of this type counts as exactly this product — never reject a picture only for being a different variant. It must still be this brand's own product, not another brand, a foreign pack, a banner or a person. ";
-export const PICTURE_GUIDE = "cutout (the product alone on a transparent or plain white/single-colour background), product_on_background (the product clearly the main subject on a table, plate, surface or simple setting), lifestyle (a scene where the product is used or served, people or several props around it), promo_banner (any headline, offer, price or campaign text over the picture, an ad or web banner, or website / app decoration art: illustrated or 3D-rendered objects, icons, coins or confetti floating on an empty background), irrelevant (not this product)";
+export const PICTURE_GUIDE = "cutout (the product alone on a transparent or plain white/single-colour background), product_on_background (the product clearly the main subject on a table, plate, surface or simple setting), lifestyle (a scene where the product is used or served, people or several props around it, or several units or models of the product in one picture — a range or family shot), promo_banner (any headline, offer, price or campaign text over the picture, an ad or web banner, or website / app decoration art: illustrated or 3D-rendered objects, icons, coins or confetti floating on an empty background), irrelevant (not this product)";
 const KIND_ORDER = { cutout: 0, product_on_background: 1, lifestyle: 2 };
 /** @param {any} pick the AI's answer @param {any[]} thumbs P pictures ({ n, url, … }) @returns {any[]} pictures to try, best first */
 export function productCandidates(pick, thumbs, { lifestyleOk = false, max = 6 } = {}) {
@@ -238,7 +238,13 @@ export function productCandidates(pick, thumbs, { lifestyleOk = false, max = 6 }
  * @param {{ x: any, f: string|null, via?: string, hash?: string }[]} fetched
  * @param {{ prepare: (got: any, mode: "auto"|"photo", i: number) => Promise<any>, check: (got: any, c: any) => Promise<any>, maxTries?: number, outOfTime?: () => boolean }} o
  */
-export async function tryProductPictures(fetched, { prepare, check, maxTries = 6, outOfTime = () => false }) {
+export async function tryProductPictures(fetched, { prepare, check, maxTries = 6, outOfTime = () => false, rank = null }) {
+  // optional quality order (smaller = tried earlier; added to the picture's own position, so a tie keeps the AI's order):
+  // pictures too small to use go last, true transparent cut-outs a little earlier than flat photos
+  if (rank) {
+    const keyed = await Promise.all(fetched.map(async (g, i) => ({ g, k: i + (g.f ? await rank(g).catch(() => 0) : 1000) })));
+    fetched = keyed.sort((a, b) => a.k - b.k).map((x) => x.g);
+  }
   const checks = [], seenUrl = new Set(), seenFile = new Set();
   for (const [i, got] of fetched.entries()) {
     if (checks.filter((c) => c.method).length >= maxTries) { checks.push({ picture: got.x.url, skipped: `not tried: the limit of ${maxTries} checks was reached` }); continue; }
@@ -532,7 +538,7 @@ export async function makeInImage(o) {
     const pickP = client ? Promise.resolve({ packshot: 0, packshot_ranked: [], packshot_why: "client's own ad", product_name: product, is_service: false, logo: 0, logo_why: "", brand_colour: "", accent_colour: "", style: "bold", motif: "none", hook: "bokeh" }) : ask(
       "You prepare assets for a display ad. You only choose among the pictures shown; you never describe a picture you were not shown.",
       `Brand: ${brand}\nProduct: ${product}\n${brief ? brief + "\n" : ""}\nP pictures are product photos found online, with the page they are on. L pictures are logo candidates.\n` +
-      `1. packshot: the number of the P picture that shows EXACTLY this product as sold in India today. Check, on the pack or item itself: the brand; the exact variant asked for (e.g. "Zero Sugar" vs regular, "Masala" vs another flavour, the model name or number, silver vs gold, size); the current design and logo (not an old pack); Indian packaging (not a US or European pack — fl oz labels, foreign-language text or foreign prices mean a foreign pack). Reject a picture that shows a different variant, a related product, an old design, a foreign pack, several different products, a person or model wearing or holding it, a promotional banner or poster with headline text, a collage or comparison chart, a big text/price overlay, a watermark, or the product cropped or blurred. A plain or transparent background is best, but the product on a table, plate or simple background is fine (the ad can show it as a photo). Prefer the brand's own site and Indian shops. For a service (stays, flights, delivery, apps) pick the photo that best shows the experience. If no picture is exactly right, return 0 — never a near miss. packshot_ranked: every picture that passes all these checks, best first.\n` +
+      `1. packshot: the number of the P picture that shows EXACTLY this product as sold in India today. Check, on the pack or item itself: the brand; the exact variant asked for (e.g. "Zero Sugar" vs regular, "Masala" vs another flavour, the model name or number, silver vs gold, size); the current design and logo (not an old pack); Indian packaging (not a US or European pack — fl oz labels, foreign-language text or foreign prices mean a foreign pack). Reject a picture that shows a different variant, a related product, an old design, a foreign pack, several different products, several units or models of the same product spread around one picture (a range or family shot with the hero among many), a person or model wearing or holding it, a promotional banner or poster with headline text, a collage or comparison chart, a big text/price overlay, a watermark, or the product cropped or blurred. A plain or transparent background is best, but the product on a table, plate or simple background is fine (the ad can show it as a photo). Prefer the brand's own site and Indian shops. For a service (stays, flights, delivery, apps) pick the photo that best shows the experience. If no picture is exactly right, return 0 — never a near miss. packshot_ranked: every picture that passes all these checks, best first.\n` +
       `   pictures: classify EVERY P picture — kind: ${PICTURE_GUIDE}; ${VARIANT_NOTE}exact: true only when it shows exactly this product as described above.\n` +
       `2. product_name: the product's name as written on its page (short).\n3. is_service.\n4. logo: the number of the L picture that is ${brand}'s real current logo on its own — the company that sells ${product}, not another organisation with a similar name. Never a picture with several logos (a logo history / evolution chart, a collage, a sheet of brands), a photo of a shop sign, or a logo inside a larger photo. If several are right, the newest version. 0 if none.\n5. brand_colour: ${brand}'s main brand colour as #rrggbb (as used in its ads and logo). accent_colour: a second colour from ${brand}'s identity that contrasts with brand_colour and with the chosen product's own colours (the product will stand on it).\n6. style — the ad design that suits ${brand} and this product: bold (FMCG, everyday goods, sales, snacks), luxe (jewellery, beauty, premium fashion, watches), sport (shoes, sportswear, fitness gear), fresh (drinks, food, groceries), tech (phones, electronics, gadgets, apps), journey (travel, stays, airlines, delivery and other services). motif: bubbles (fizzy or cold drinks), steam (hot food), sparkle (jewellery, beauty), speed (sport), flight (airlines, travel), pin (stays, places, delivery), none.
 7. hook: what bursts out of the article picture and over the page in the ad's first second, tied to what the product does: bubbles (fizzy or cold drinks), sparkle (jewellery, beauty, celebrations), leaves (food, herbal, ayurvedic, natural, groceries), confetti (sales, festive, everyday goods), flight (airlines, travel), coins (banking, payments, savings, insurance), flakes (cooling: ACs, ice cream, menthol), insects (repellents, pest control), petals (fragrance, weddings, skincare), hearts (gifting, chocolate, dating), speed (sport, shoes, cars, bikes), pin (stays, places, delivery), bokeh (anything else).`,
@@ -606,6 +612,12 @@ export async function makeInImage(o) {
     const maxChecks = studio.product.maxChecks || 6;
     const tryOpts = {
       maxTries: maxChecks,
+      // pictures too small (under product.minPx on the longer side) go last; a picture that already has a real transparent
+      // background (a studio cut-out from the brand's own site) goes first — it shows the product alone, whole and sharp
+      rank: async (/** @type {any} */ got) => {
+        const i = JSON.parse((await py(["cutout.py", "info", got.f])).trim().split(/\r?\n/).pop()), side = Math.max(+i.w || 0, +i.h || 0), minPx = studio.product.minPx ?? 800;
+        return (!service && !got.x.user && side > 0 && side < minPx ? 100 : 0) - (i.clear > 0.05 && i.clear < 0.9 ? 3 : 0);
+      },
       outOfTime: () => Date.now() - t0 > (budget() - 68) * 1000,   // leave the articles, the match and the recording their time
       prepare: async (/** @type {any} */ got, /** @type {"auto"|"photo"} */ mode) => {
         const i = got.idx, out = path.join(assets, "product.png");
@@ -628,7 +640,7 @@ export async function makeInImage(o) {
           (service && c.method === "photo"
             ? `${brand} is a service (${known?.category || pick.product_name || product}): there is no pack to show. ok when this is ONE appealing photo of what the service gives people — for food delivery, tempting food or a meal; for travel, the destination, stay or journey; for an app, it in use — clear and well lit. A phone, hands, a table or several dishes in one shot are fine. `
             : `${VARIANT_NOTE}ok only if exactly this product (right brand, the variant asked for, current pack) is clearly the main subject, complete, not cut off or damaged${/watch/i.test(`${product} ${known?.category || ""}`) ? " — for a watch the WHOLE watch must show: case, crown and the full strap or bracelet" : ""}. `) +
-          `Never ok: banner, headline, offer or price text over the picture; people or models as the focus; other brands' products; a watermark; a collage; website or app decoration art (illustrated or 3D-rendered food, icons, coins, confetti or boxes floating on an empty or transparent background — it must be a real photograph).\n` +
+          `Never ok: banner, headline, offer or price text over the picture; people or models as the focus; other brands' products; more than ONE unit of the product in view (a range, family or "many laptops spread around the hero" shot — a pair or set only when that is how it is sold); a product too small in the frame to read its details; a watermark; a collage; website or app decoration art (illustrated or 3D-rendered food, icons, coins, confetti or boxes floating on an empty or transparent background — it must be a real photograph).\n` +
           `kind: what the picture is. picture_problem: true when the problem is in the original picture itself, false when only the cut-out went wrong.` +
           (lpv ? `\nLOGO PNG: logo_ok only if it is ${brand}'s own logo, complete and legible, and nothing else (no other logos, no photo around it).` : ""),
           VERIFY_SCHEMA, imgs, "medium"), 50000).catch((e) => { if (/overloaded/.test(e.message)) throw e; return { ok: false, problem: "the check could not run: " + e.message, picture_problem: true, logo_ok: false }; });
@@ -802,8 +814,12 @@ export async function makeInImage(o) {
       say(round === 1 ? 52 : 60, "images", `Checking ${pool.length} article picture(s)…`);
       await Promise.all(pool.map(async (c, i) => {   // small JPEG copies for the AI check
         const raw = await downloadImage(c.im.finalUrl || c.im.src, path.join(cand, `a${round}_${i + 1}_src`), { fetchImpl, fs }).catch(() => null);
-        if (raw) { c.rawFile = raw; c.file = path.join(cand, `a${round}_${i + 1}.jpg`); await ffmpeg(["-loglevel", "error", "-y", "-i", raw, "-vf", "scale=640:-2", "-frames:v", "1", c.file]).catch(() => { c.file = null; }); }
+        if (raw) { c.rawFile = raw; c.file = path.join(cand, `a${round}_${i + 1}.jpg`); await ffmpeg(["-loglevel", "error", "-y", "-i", raw, "-vf", "scale=640:-2", "-frames:v", "1", c.file]).catch(() => { c.file = null; });
+          // a picture that is only a blown-up thumbnail looks blurred behind the band: its real detail is measured
+          c.sharp = await py(["cutout.py", "info", raw]).then((t) => +JSON.parse(t.trim().split(/\r?\n/).pop()).sharp).catch(() => NaN); }
       }));
+      const softMax = studio.image.minSharpness ?? 30;
+      for (const c of pool) if (c.file && c.sharp < softMax) { rejected.push({ url: c.a.url, title: c.a.headline, why: `the article picture is too soft (detail ${c.sharp}, needs ${softMax}) — it would look blurred in the ad` }); c.file = null; }
       const shown = pool.filter((c) => c.file && fs.existsSync(c.file)).map((c, i) => ({ ...c, k: i + 1 }));
       if (!shown.length) continue;
       // 5) AI: which picture, with the three checks

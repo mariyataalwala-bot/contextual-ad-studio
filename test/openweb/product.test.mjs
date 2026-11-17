@@ -105,3 +105,20 @@ test("studio start: an uploaded product photo must be a PNG, JPEG or WebP pictur
     assert.match(png.json.error, /AI key/);
   } finally { srv.close(); }
 });
+
+// ---------- quality order: sharp, whole, single-unit pictures first ----------
+test("retry loop: pictures too small go last and a real transparent cut-out goes first (Dell: the range shot was tried before the clean XPS 13 cut-out; Amul: a 612 px pack before a 1500 px one)", async () => {
+  const sizes = { "p1.jpg": { w: 1920, h: 1080, clear: 0 }, "p2.jpg": { w: 612, h: 422, clear: 0 }, "p3.jpg": { w: 1355, h: 804, clear: 0.6 }, "p4.jpg": { w: 1500, h: 1500, clear: 0 } };
+  const rank = async (g) => { const i = sizes[g.x.url.slice(-6)]; return (Math.max(i.w, i.h) < 800 ? 100 : 0) - (i.clear > 0.05 && i.clear < 0.9 ? 3 : 0); };
+  const h = harness({ "p3.jpg": { ok: true, kind: "cutout" } });
+  const r = await tryProductPictures([got(1), got(2), got(3), got(4)], { ...h, rank });
+  assert.equal(r.got.x.url.slice(-6), "p3.jpg"); assert.deepEqual(h.log, ["p3.jpg:auto"]);
+  const h2 = harness({ "p4.jpg": { ok: false, kind: "irrelevant" }, "p1.jpg": { ok: false, kind: "irrelevant" }, "p2.jpg": { ok: false, kind: "irrelevant" } });
+  await tryProductPictures([got(2), got(1), got(4)], { ...h2, rank });
+  assert.deepEqual(h2.log, ["p1.jpg:auto", "p4.jpg:auto", "p2.jpg:auto"], "the small picture is tried last");
+});
+test("retry loop: without a rank the order is the AI's own (unchanged)", async () => {
+  const h = harness({ "p2.jpg": { ok: true } });
+  await tryProductPictures([got(1), got(2)], h);
+  assert.deepEqual(h.log, ["p1.jpg:auto", "p2.jpg:auto"]);
+});

@@ -299,7 +299,8 @@
  },
  "shortlist": 15,
  "image": {
-  "minWidth": 560,
+  "minWidth": 800,
+  "minSharpness": 30,
   "minAspect": 1.25,
   "maxAspect": 2.4,
   "perArticle": 4,

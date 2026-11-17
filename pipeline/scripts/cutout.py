@@ -20,6 +20,7 @@ def trim(a, margin=0.03):
 
 def product(src, dst, force_photo=False):
     a = load_rgba(src); h, w = a.shape[:2]
+    sw, sh = int(w), int(h)   # the source picture's own size (before any cropping): the resolution gate reads it
     method = 'photo'
     if force_photo:
         pass   # asked for the original photo as it is (a cut-out failed its check)
@@ -71,7 +72,7 @@ def product(src, dst, force_photo=False):
                 a = a[max(0, ys.min() - pad):ys.max() + pad + 1, max(0, xs.min() - pad):xs.max() + pad + 1]
     out = trim(a) if method != 'photo' else a
     Image.fromarray(out).save(dst)
-    print(json.dumps({'method': method, 'bg': bg, 'clear': round(float((a[..., 3] < 20).mean()), 3), 'w': int(out.shape[1]), 'h': int(out.shape[0])}))
+    print(json.dumps({'method': method, 'bg': bg, 'sw': sw, 'sh': sh, 'clear': round(float((a[..., 3] < 20).mean()), 3), 'w': int(out.shape[1]), 'h': int(out.shape[0])}))
 
 def colour(src):
     a = load_rgba(src)
@@ -85,6 +86,13 @@ def colour(src):
     c = cen[np.bincount(lab.ravel()).argmax()]
     lum = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255
     print(json.dumps({'hex': '#%02x%02x%02x' % tuple(int(v) for v in c), 'light': bool(lum > 0.62), 'vivid': bool(len(vivid) > max(40, len(px) * 0.03))}))
+
+def info(src):
+    a = load_rgba(src); h, w = a.shape[:2]
+    # sharpness: variance of the Laplacian of the picture at 800 px wide (an upscaled thumbnail scores about 10, a real photo 100+)
+    g = cv2.cvtColor(np.ascontiguousarray(a[..., :3]), cv2.COLOR_RGB2GRAY)
+    g = cv2.resize(g, (800, max(1, int(800 * h / w))), interpolation=cv2.INTER_AREA)
+    print(json.dumps({'w': int(w), 'h': int(h), 'clear': round(float((a[..., 3] < 20).mean()), 3), 'sharp': round(float(cv2.Laplacian(g, cv2.CV_64F).var()), 1)}))
 
 def preview(src, dst, size=640):
     """The finished PNG as the checker sees it: on a grey checkerboard, so leftover background or holes show."""
@@ -152,5 +160,6 @@ def logo(src, dst):
 if __name__ == '__main__':
     if sys.argv[1] == 'product': product(sys.argv[2], sys.argv[3], '--photo' in sys.argv[4:])
     elif sys.argv[1] == 'preview': preview(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == 'info': info(sys.argv[2])
     elif sys.argv[1] == 'logo': logo(sys.argv[2], sys.argv[3])
     else: colour(sys.argv[2])
