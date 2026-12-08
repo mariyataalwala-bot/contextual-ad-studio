@@ -1,0 +1,255 @@
+<title>CTV ad</title>
+<style>
+/* CTV formats (IAB Tech Lab's CTV ad portfolio + what Indian CTV sellers run), from the client's reference videos
+   (Thums Up, Maaza, Fevicol, Macho Sporto — the "L-band / QR wrapper"):
+   lband       the TV commercial opens full screen, squeezes back top-right, a branded L-frame wraps it (packshot column,
+               band with tagline, product range and a QR code), and it returns to full screen for the end packshot
+   overlay     the commercial stays full screen; a branded QR card slides in over the lower right
+   pause       the viewer pauses the programme: the picture dims and a branded panel takes the right side
+   screensaver an idle-screen / billboard canvas: packshot, tagline, logo and QR, moving slowly
+   Stage = 1920×1080. Decoration always sits BENEATH the video, packshot, logo and text (never a text effect). */
+#shape{display:none}
+#stage{font-family:'Poppins','Geist',system-ui,sans-serif;overflow:hidden;background:#000}
+.ab{position:absolute}
+#bg{left:0;top:0;width:1920px;height:1080px;overflow:hidden}
+#bgG{left:0;top:0;width:1920px;height:1080px}
+#rays{left:-560px;top:-1020px;width:3040px;height:3040px;border-radius:50%;opacity:.16;mix-blend-mode:screen}
+#sweep{left:0;top:-300px;width:420px;height:1700px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.16),rgba(255,255,255,0));mix-blend-mode:screen}
+#dots{left:0;top:0;width:1920px;height:1080px}
+.dot{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 70%)}
+#stripe{left:0;top:0;width:1920px;height:1080px;opacity:.10;background:repeating-linear-gradient(115deg,rgba(255,255,255,.9) 0 3px,transparent 3px 46px)}
+/* the TV commercial */
+#vid{left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000;transform-origin:0 0}
+#vid img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+#vidRim{left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;border-radius:0;box-sizing:border-box;pointer-events:none}
+/* packshot + glow */
+.glow{border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55) 0%,rgba(255,255,255,.18) 38%,rgba(255,255,255,0) 70%)}
+.ring{border-radius:50%;border:3px solid rgba(255,255,255,.35);box-sizing:border-box}
+.pack{transform-origin:50% 100%}
+.pack img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 26px 34px rgba(0,0,0,.38))}
+.pack.photo img{object-fit:cover;border-radius:22px;border:6px solid #fff;box-sizing:border-box}
+/* logo on a white plate (the logo itself is never altered) */
+.plate{background:#fff;border-radius:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(0,0,0,.22)}
+.plate img{max-width:84%;max-height:78%;object-fit:contain;display:block}
+/* text */
+.tag{color:#fff;font-weight:800;line-height:1.02;letter-spacing:-.01em;text-shadow:0 6px 22px rgba(0,0,0,.35);white-space:normal}
+.url{color:#fff;font-weight:600;font-size:24px;opacity:.9;letter-spacing:.02em}
+/* QR card */
+.qr{background:#fff;border-radius:20px;box-shadow:0 12px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.qr img{display:block}
+.qr b{font-size:17px;font-weight:800;letter-spacing:.08em;white-space:nowrap}
+.qrPulse{border-radius:26px;border:4px solid #fff;box-sizing:border-box}
+/* range cards in the band */
+.card{background:#fff;border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.25);overflow:hidden}
+.card img{position:absolute;left:8%;top:6%;width:84%;height:88%;object-fit:contain}
+.chipF{display:flex;align-items:center;gap:10px;padding:12px 22px;border-radius:99px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.5);color:#fff;font-size:24px;font-weight:700;white-space:nowrap}
+.chipF i{width:12px;height:12px;border-radius:50%;display:block}
+/* player chrome (pause / overlay) */
+#adChip{left:48px;top:40px;padding:8px 16px;background:rgba(0,0,0,.62);color:#fff;font-size:22px;font-weight:600;border-radius:8px;white-space:nowrap}
+#adChip em{font-style:normal;color:#FFC83D;margin-right:8px}
+#paused{left:0;top:0;width:1920px;height:1080px;background:radial-gradient(ellipse at 30% 40%,#3a3f4f 0%,#1a1d26 55%,#0b0c10 100%)}
+#pIcon{left:360px;top:400px;width:280px;height:280px}
+#pIcon i{position:absolute;top:0;width:86px;height:280px;border-radius:16px;background:rgba(255,255,255,.85)}
+#pBar{left:60px;top:1000px;width:1800px;height:8px;border-radius:4px;background:rgba(255,255,255,.25)}
+#pBar i{position:absolute;left:0;top:0;height:8px;border-radius:4px;width:58%}
+#pBar b{position:absolute;left:58%;top:-8px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#fff}
+#pTxt{left:60px;top:940px;color:rgba(255,255,255,.85);font-size:26px;font-weight:600}
+#pLbl{left:60px;top:52px;color:#fff;font-size:30px;font-weight:700;letter-spacing:.04em}
+#panel{overflow:hidden;border-radius:30px;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+#hint{color:rgba(255,255,255,.9);font-size:22px;font-weight:600;white-space:nowrap}
+#hint kbd{font-family:inherit;display:inline-block;padding:2px 12px;border-radius:8px;border:2px solid rgba(255,255,255,.8);margin:0 6px}
+.adTag{padding:6px 14px;border-radius:8px;background:rgba(0,0,0,.35);color:#fff;font-size:18px;font-weight:700;letter-spacing:.1em}
+#ov{overflow:visible}
+#ovBox{left:0;top:0;width:100%;height:100%;border-radius:26px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+</style>
+
+<div data-slot="over">
+  <div class="ab" id="paused"><div class="ab" id="pLbl">❚❚&nbsp; Paused</div><div class="ab" id="pIcon"><i style="left:30px"></i><i style="left:164px"></i></div><div class="ab" id="pTxt"></div><div class="ab" id="pBar"><i></i><b></b></div></div>
+  <div class="ab" id="bg"><div class="ab" id="bgG"></div><div class="ab" id="rays"></div><div class="ab" id="stripe"></div><div class="ab" id="dots"></div><div class="ab" id="sweep"></div></div>
+  <div class="ab" id="vid"><img id="adF" src=""></div>
+  <div class="ab" id="vidRim"></div>
+  <div id="layer"></div>
+  <div class="ab" id="adChip"><em>Ad</em><span id="adT">0:00</span></div>
+</div><!--/over-->
+
+<script>
+/*__CFG__*/
+const C=window.CFG, $=id=>document.getElementById(id);
+const W=1920,H=1080,FPS=25, F=C.format;
+const ADN=(C.ad&&C.ad.frames)||0, ADLEN=ADN/FPS;
+const T=(F==='lband'||F==='overlay')?ADLEN:(C.dur||12);
+window.TIMES={AD0:0,ADLEN:(F==='lband'||F==='overlay')?ADLEN:0,T};
+const col=C.colors||{c1:'#1d3bbf',c2:'#0b1a5c',accent:'#FFC83D',ink:'#111'};
+const packs=(C.packs||[]).slice(0,4);
+const fade=(t,a,b,d=0.3)=>M.clamp((t-a)/d)*(b==null?1:1-M.clamp((t-b)/d));
+const show=(el,o,tr=null)=>{ if(o<0.002){el.style.display='none';return false;} el.style.display=''; el.style.opacity=o.toFixed(4); if(tr!==null) el.style.transform=tr; return true; };
+const up=(t,t0,px=40)=>((1-M.S(t-t0,10,0.78))*px).toFixed(2);
+const pop=(t,t0)=>(0.55+0.45*M.S(t-t0,14,0.6)).toFixed(4);
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// ---------- background (brand colours, always moving, beneath everything) ----------
+$('bgG').style.background=`radial-gradient(ellipse at 22% 30%,${col.c1} 0%,${col.c2} 78%)`;
+$('rays').style.background=`repeating-conic-gradient(from 0deg,rgba(255,255,255,.9) 0deg 5deg,rgba(255,255,255,0) 5deg 15deg)`;
+const DOTS=Array.from({length:26},(_,i)=>{const r=(k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x);};return {x:r(1)*1920,y:r(2)*1080,s:30+r(3)*120,v:18+r(4)*40,p:r(5)*6.28,o:.15+r(6)*.35};});
+$('dots').innerHTML=DOTS.map((d,i)=>`<div class="dot" id="dt${i}" style="width:${d.s}px;height:${d.s}px"></div>`).join('');
+function bgAt(t){
+  $('rays').style.transform=`rotate(${(t*4).toFixed(3)}deg)`;
+  const sw=((t%4.5)/4.5)*2900-600; $('sweep').style.transform=`translateX(${sw.toFixed(1)}px) rotate(18deg)`;
+  $('stripe').style.backgroundPosition=`${(t*22).toFixed(1)}px 0`;
+  DOTS.forEach((d,i)=>{const e=$('dt'+i); const y=((d.y-d.v*t)%1180+1180)%1180-100, x=d.x+Math.sin(t*0.6+d.p)*24; e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; e.style.opacity=(d.o*(0.7+0.3*Math.sin(t*1.3+d.p))).toFixed(3);});
+}
+// ---------- building blocks ----------
+const L=$('layer'); const parts={};
+function add(id,cls,style,html=''){const d=document.createElement('div'); d.id=id; d.className='ab '+cls; d.style.cssText=style; d.innerHTML=html; L.appendChild(d); parts[id]=d; return d;}
+function plate(id,x,y,w,h){return add(id,'plate',`left:${x}px;top:${y}px;width:${w}px;height:${h}px`,`<img src="${C.logo}">`);}
+function packEl(id,p,x,y,w,h){return add(id,'pack'+(p.kind==='photo'?' photo':''),`left:${x}px;top:${y}px;width:${w}px;height:${h}px`,`<img src="${p.src}">`);}
+// fit a box of maxW×maxH to the picture's own proportions (never stretched)
+function fitBox(p,maxW,maxH){const ar=(p.w&&p.h)?p.w/p.h:0.6; let w=maxW,h=w/ar; if(h>maxH){h=maxH;w=h*ar;} return [w,h];}
+function tagEl(id,x,y,w,size,align='left'){const d=add(id,'tag',`left:${x}px;top:${y}px;width:${w}px;font-size:${size}px;text-align:${align}`,esc(C.tagline)); return d;}
+// shrink text until it fits its box (2 lines max)
+function fitText(el,maxW,maxH,start){let f=start; el.style.fontSize=f+'px'; while((el.scrollWidth>maxW+1||el.scrollHeight>maxH+1)&&f>18){f-=2; el.style.fontSize=f+'px';}}
+function qrEl(id,x,y,s){const q=add(id,'qr',`left:${x}px;top:${y}px;width:${s}px;height:${s+40}px`,`<img src="${C.qr}" style="width:${s-36}px;height:${s-36}px"><b style="color:${col.ink}">${esc(C.cta||'SCAN ME')}</b>`); add(id+'P','qrPulse',`left:${x-8}px;top:${y-8}px;width:${s+16}px;height:${s+56}px`); return q;}
+const bob=(t,ph=0,a=10)=>Math.sin(t*1.6+ph)*a;
+// ---------- the commercial's position over time ----------
+let vidBox=t=>[0,0,1];   // [x,y,scale]
+const VX=548,VY=28,VS=1344/1920;
+if(F==='lband'){
+  const SQ0=1.6, EX0=ADLEN>12?ADLEN-2.6:ADLEN+10;
+  const k=[[SQ0,1,[9,0.95]],[EX0,0,[9,0.95]]];
+  const u=M.track(0,k.map(([t,v,s])=>[t,v,s]));
+  vidBox=t=>{const a=M.clamp(u(t)); return [VX*a,VY*a,1-(1-VS)*a];};
+  window.LB={SQ0,EX0};
+}
+// ---------- layouts ----------
+let draw=()=>{};
+if(F==='lband'){
+  const {SQ0,EX0}=window.LB, IN=SQ0+0.7;
+  const p0=packs[0];
+  add('glow','glow','left:24px;top:330px;width:500px;height:500px');
+  add('ring','ring','left:84px;top:390px;width:380px;height:380px');
+  plate('logo',40,36,260,120);
+  let pk=null, pw=0, ph=0; if(p0){[pw,ph]=fitBox(p0,440,p0.kind==='photo'?600:780); pk=packEl('pk',p0,274-pw/2,1050-ph,pw,ph);}
+  const bandX=588, bandY=VY+1080*VS+18, bandH=1080-bandY-20;
+  const hasQr=!!C.qr, rest=packs.slice(1), qrS=Math.min(196,bandH-46);
+  const tagW=(rest.length||(C.chips||[]).length)?620:(hasQr?1040:1280);
+  const tg=tagEl('tag',bandX,bandY+8,tagW,76);
+  if(C.url) add('url','url',`left:${bandX}px;top:${bandY+bandH-38}px`,esc(C.url));
+  const midX=bandX+tagW+30, midW=(hasQr?1920-40-qrS-30:1880)-midX;
+  rest.forEach((p,i)=>{const cw=172,chh=Math.min(206,bandH-16); add('cd'+i,'card',`left:${midX+i*(cw+22)}px;top:${bandY+(bandH-chh)/2}px;width:${cw}px;height:${chh}px`,`<img src="${p.src}">`);});
+  if(!rest.length) (C.chips||[]).slice(0,2).forEach((c,i)=>add('ch'+i,'chipF',`left:${midX}px;top:${bandY+28+i*76}px`,`<i style="background:${col.accent}"></i>${esc(c)}`));
+  if(hasQr) qrEl('qr',1920-40-qrS,bandY+(bandH-qrS-40)/2,qrS);
+  draw=t=>{
+    const out=t>=EX0-0.4?EX0-0.4:Infinity, o=(a)=>fade(t,a,out,0.3);
+    show($('glow'),o(IN)*0.9,`scale(${(1+0.06*Math.sin(t*2)).toFixed(4)})`);
+    show($('ring'),o(IN+0.1)*0.8,`scale(${(0.9+0.12*((t*0.5)%1)).toFixed(4)})`);
+    show($('logo'),o(IN-0.1),`translateY(${up(t,IN-0.1,-40)}px)`);
+    if(pk) show(pk,o(IN+0.1),`translateY(${(+up(t,IN+0.1,160)+bob(t,0,9)).toFixed(2)}px) rotate(${(Math.sin(t*1.1)*1.4).toFixed(3)}deg)`);
+    if(show(tg,o(IN+0.35),`translateX(${up(t,IN+0.35,-60)}px)`)&&!tg.dataset.f){fitText(tg,tagW,C.url?bandH-46:bandH-10,76); tg.dataset.f=1;}
+    if($('url')) show($('url'),o(IN+0.6),null);
+    rest.forEach((p,i)=>{const a=IN+0.8+i*0.18; show($('cd'+i),o(a),`translateY(${(+up(t,a,60)+bob(t,i*1.7,5)).toFixed(2)}px) scale(${(1+0.04*Math.max(0,Math.sin(t*1.4-i*1.2))).toFixed(4)})`);});
+    (C.chips||[]).slice(0,2).forEach((c,i)=>{const e=$('ch'+i); if(e) show(e,o(IN+0.8+i*0.25),`translateX(${up(t,IN+0.8+i*0.25,40)}px)`);});
+    if(hasQr){const a=Math.max(IN+1.2,ADLEN*0.3); show($('qr'),o(a),`scale(${pop(t,a)})`); const pp=((t-a)%1.6)/1.6; show($('qrP'),t>a+0.4&&t<out?(1-pp)*0.8:0,`scale(${(1+pp*0.08).toFixed(4)})`);}
+  };
+}
+if(F==='overlay'){
+  const A0=Math.max(3,ADLEN*0.22), A1=ADLEN-1.6, X=1920-60-680, Y=1080-70-250;
+  const box=add('ov','',`left:${X}px;top:${Y}px;width:680px;height:250px`,`<div class="ab" id="ovBox" style="background:linear-gradient(120deg,${col.c1},${col.c2})"></div>`);
+  const p0=packs[0]; let pk=null; if(p0){const [w,h]=fitBox(p0,190,300); pk=packEl('opk',p0,0,0,w,h); box.appendChild(pk); pk.style.left=(24+(190-w)/2)+'px'; pk.style.top=(230-h)+'px';}
+  const tx=p0?236:30, tw=680-tx-(C.qr?210:30);
+  const lg=plate('olg',0,0,150,62); box.appendChild(lg); lg.style.left=tx+'px'; lg.style.top='26px';
+  const tg=tagEl('otg',0,0,tw,40); box.appendChild(tg); tg.style.left=tx+'px'; tg.style.top='104px';
+  if(C.qr){const q=qrEl('oqr',0,0,170); box.appendChild(q); box.appendChild($('oqrP')); q.style.left=(680-24-170)+'px'; q.style.top='20px'; $('oqrP').style.left=(680-32-170)+'px'; $('oqrP').style.top='12px';}
+  draw=t=>{
+    const v=fade(t,A0,A1,0.35);
+    if(show(box,v,`translateX(${(+up(t,A0,120)+(t>A1?(t-A1)*300:0)).toFixed(2)}px)`)&&!tg.dataset.f){fitText(tg,tw,120,40); tg.dataset.f=1;}
+    if(pk) pk.style.transform=`translateY(${bob(t,0,6).toFixed(2)}px)`;
+    if(C.qr){const pp=((t-A0)%1.6)/1.6; show($('oqrP'),t>A0+0.5?(1-pp)*0.8:0,`scale(${(1+pp*0.08).toFixed(4)})`);}
+  };
+}
+if(F==='pause'){
+  const P0=1.2, X=1000, Y=56, PW=868, PH=968;
+  $('pTxt').textContent='42:18 / 1:12:05';
+  $('pBar').querySelector('i').style.background=col.accent;
+  const pn=add('panel','',`left:${X}px;top:${Y}px;width:${PW}px;height:${PH}px`);
+  // the panel holds its own copy of the moving background
+  pn.appendChild($('bg')); $('bg').style.left=(-X)+'px'; $('bg').style.top=(-Y)+'px';
+  const lg=plate('plg',0,0,240,110); pn.appendChild(lg); lg.style.left='44px'; lg.style.top='44px';
+  const at=document.createElement('div'); at.className='ab adTag'; at.textContent='AD'; at.style.cssText+='right:40px;top:58px'; pn.appendChild(at);
+  const p0=packs[0]; let pk=null;
+  const gl=add('pglow','glow','left:234px;top:200px;width:400px;height:400px'); pn.appendChild(gl);
+  if(p0){const [w,h]=fitBox(p0,420,p0.kind==='photo'?380:430); pk=packEl('ppk',p0,0,0,w,h); pn.appendChild(pk); pk.style.left=(PW/2-w/2)+'px'; pk.style.top=(600-h)+'px';}
+  const tg=tagEl('ptg',0,0,PW-88,64,'center'); pn.appendChild(tg); tg.style.left='44px'; tg.style.top='606px';
+  let qr=null; if(C.qr){qr=qrEl('pqr',0,0,150); pn.appendChild(qr); pn.appendChild($('pqrP')); qr.style.left='44px'; qr.style.top=(PH-44-190)+'px'; $('pqrP').style.left='36px'; $('pqrP').style.top=(PH-52-190)+'px';}
+  const ht=document.createElement('div'); ht.className='ab'; ht.id='hint'; ht.innerHTML=`<kbd>OK</kbd> to resume`; pn.appendChild(ht); ht.style.right='44px'; ht.style.top=(PH-44-36)+'px';
+  if(C.url){const u=document.createElement('div'); u.className='ab url'; u.textContent=C.url; pn.appendChild(u); u.style.left=(C.qr?220:44)+'px'; u.style.top=(PH-44-150)+'px';}
+  draw=t=>{
+    $('paused').style.display=''; $('paused').style.filter=`brightness(${(1-0.45*M.clamp((t-P0)/0.6)).toFixed(3)})`;
+    show($('pIcon'),1-0.6*M.clamp((t-P0)/0.6),null);
+    const pp=M.S(t-P0,9,0.88);
+    if(show(pn,M.clamp((t-P0)/0.15)*(1-M.clamp((t-(T-0.5))/0.4)),`translateX(${((1-pp)*980).toFixed(2)}px)`)&&!tg.dataset.f){fitText(tg,PW-88,110,64); tg.dataset.f=1;}
+    show(gl,0.9,`scale(${(1+0.07*Math.sin(t*2)).toFixed(4)})`);
+    if(pk) pk.style.transform=`translateY(${(+up(t,P0+0.4,120)+bob(t,0,9)).toFixed(2)}px)`;
+    show(tg,fade(t,P0+0.6,null),`translateY(${up(t,P0+0.6,30)}px)`);
+    if(qr){const a=P0+1.0; show(qr,fade(t,a,null),`scale(${pop(t,a)})`); const q=((t-a)%1.6)/1.6; show($('pqrP'),t>a+0.4?(1-q)*0.8:0,`scale(${(1+q*0.08).toFixed(4)})`);}
+  };
+}
+if(F==='screensaver'){
+  const p=packs.slice(0,3);
+  add('sglow','glow','left:1060px;top:150px;width:760px;height:760px');
+  add('sring','ring','left:1190px;top:280px;width:500px;height:500px');
+  const els=p.map((q,i)=>{const big=i===0; const [w,h]=fitBox(q,big?520:270,big?(q.kind==='photo'?560:760):420); const cx=big?1440:(i===1?1030:1790), by=big?1000:960; return packEl('sp'+i,q,cx-w/2,by-h,w,h);});
+  // smaller flanking packs sit behind the hero
+  els.slice(1).forEach(e=>L.insertBefore(e,els[0]));
+  plate('slg',90,80,300,140);
+  const tg=tagEl('stg',90,380,820,110);
+  if(C.url) add('surl','url',`left:90px;top:700px;font-size:30px`,esc(C.url));
+  if(C.qr) qrEl('sqr',90,770,180);
+  add('stag','adTag','right:60px;top:60px;left:auto','SPONSORED');
+  draw=t=>{
+    const k=1+0.03*(t/T);
+    show($('sglow'),fade(t,0.2,null,0.8)*0.9,`scale(${(1+0.07*Math.sin(t*1.6)).toFixed(4)})`);
+    show($('sring'),fade(t,0.4,null,0.8)*0.7,`scale(${(0.92+0.14*((t*0.4)%1)).toFixed(4)})`);
+    els.forEach((e,i)=>show(e,fade(t,0.5+i*0.25,null,0.4),`translateY(${(+up(t,0.5+i*0.25,140)+bob(t,i*1.9,i?7:11)).toFixed(2)}px) scale(${k.toFixed(4)})`));
+    show($('slg'),fade(t,0.3,null),`translateY(${up(t,0.3,-40)}px)`);
+    if(show(tg,fade(t,0.8,null),`translateX(${up(t,0.8,-70)}px)`)&&!tg.dataset.f){fitText(tg,820,300,110); tg.dataset.f=1;}
+    if($('surl')) show($('surl'),fade(t,1.1,null),null);
+    if(C.qr){const a=1.5; show($('sqr'),fade(t,a,null),`scale(${pop(t,a)})`); const q=((t-a)%1.6)/1.6; show($('sqrP'),t>a+0.4?(1-q)*0.8:0,`scale(${(1+q*0.08).toFixed(4)})`);}
+    show($('stag'),fade(t,0.2,null),null);
+  };
+}
+// ---------- per frame ----------
+const hasVid=F==='lband'||F==='overlay';
+function seek(t){
+  bgAt(t);
+  $('bg').style.display=(F==='overlay')?'none':'';
+  $('paused').style.display=F==='pause'?'':'none';
+  if(hasVid){
+    const [x,y,s]=vidBox(t); const tr=`translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${s.toFixed(5)})`;
+    $('vid').style.display=''; $('vid').style.transform=tr;
+    const sq=s<0.999; $('vid').style.borderRadius=sq?(18/s).toFixed(1)+'px':'0';
+    $('vidRim').style.display=sq?'':'none'; $('vidRim').style.transform=tr; $('vidRim').style.borderRadius=(18/s).toFixed(1)+'px';
+    $('vidRim').style.border=`${(5/s).toFixed(2)}px solid rgba(255,255,255,.85)`; $('vidRim').style.boxShadow=`0 ${(20/s).toFixed(0)}px ${(50/s).toFixed(0)}px rgba(0,0,0,.45)`;
+  } else { $('vid').style.display='none'; $('vidRim').style.display='none'; }
+  draw(t);
+  const chip=F==='overlay'; if(show($('adChip'),chip?1:0,null)){const left=Math.max(0,ADLEN-t); M.setText($('adT'),Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0'));}
+}
+const adF=$('adF'); let cur=-1; const pad3=n=>String(n).padStart(3,'0');
+window.seekA=async(t)=>{
+  const w=[];
+  if(hasVid){const f=Math.max(1,Math.min(ADN,Math.floor(t*FPS)+1)); if(f!==cur){cur=f; adF.src=`ad/${pad3(f)}.jpg`; w.push(adF.decode().catch(()=>{}));}}
+  if(!window._imgs){window._imgs=Promise.all([...document.querySelectorAll('#layer img')].map(i=>i.decode().catch(()=>{})));} w.push(window._imgs);
+  await Promise.all(w); seek(t);};
+const lk=document.createElement('link'); lk.rel='stylesheet'; lk.href='https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,600;0,700;0,800;1,800&display=block'; document.head.appendChild(lk);
+$('stage').style.width=W+'px'; $('stage').style.height=H+'px'; $('wrap').style.width=W+'px'; $('wrap').style.height=H+'px';
+$('cursor').style.display='none';
+window.seek=seek; window.DURATION=T;
+const RENDER=location.search.includes('render');
+document.body.classList.add(RENDER?'render':'preview');
+seek(0);
+if(!RENDER){
+  const fit=()=>{const k=Math.min(innerWidth/W,(innerHeight-30)/H);$('wrap').style.transform=`translate(-50%,-50%) scale(${k})`;};
+  fit(); addEventListener('resize',fit);
+  const t0=performance.now();
+  const loop=async()=>{await window.seekA(((performance.now()-t0)/1000)%(T+0.8));requestAnimationFrame(loop);};
+  requestAnimationFrame(loop);
+}
+</script>

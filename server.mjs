@@ -15,6 +15,7 @@ import { isLowMemory, LOW_MEMORY_WHY } from "./openweb/lib/hostmem.mjs";
 import { setImageSearchConfig } from "./openweb/lib/websearch.mjs";
 import { loadBrands, findBrand, brandBrief, bannedReason, ownNames } from "./openweb/lib/brands.mjs";
 import { rivalMatcher } from "./openweb/lib/studio.mjs";
+import QRCode from "qrcode";
 
 const APP = path.dirname(fileURLToPath(import.meta.url));
 const PIPE = path.join(APP, "pipeline");
@@ -978,6 +979,67 @@ async function prefetchAd(adId, work) {
 }
 
 
+// ---------- CTV formats (the CTV tab) ----------
+// The formats CTV sellers run (IAB Tech Lab's CTV ad portfolio; JioHotstar, Samsung, Roku, Prime Video), built from the
+// brand's own TV commercial, its logo and packshots, its tagline and a QR link:
+//   lband        L-band / QR wrapper (squeeze-back): the client's reference format (Thums Up, Maaza, Fevicol, Macho)
+//   overlay      QR overlay on the full-screen commercial
+//   pause        pause ad: a branded panel when the viewer pauses
+//   screensaver  screensaver / CTV billboard: a full-screen brand canvas on the idle screen
+// Nothing here is served live: the tool makes MP4 previews for pitches.
+const CTV_FORMATS = { lband: "L-band / QR wrapper", overlay: "QR overlay", pause: "Pause ad", screensaver: "Screensaver / billboard" };
+const ctvNeedsAd = (fs_) => fs_.some((f) => f === "lband" || f === "overlay");
+async function resolveLogo(b, assets, adChannelId) {
+  const upExt = (/^data:image\/(\w+)/.exec(b.logo || "") || [, "png"])[1].replace("jpeg", "jpg");
+  let f = b.logo && saveData(b.logo, path.join(assets, "logo." + upExt)) ? "logo." + upExt : null;   // uploaded by you
+  if (!f && b.logoUrl) f = await downloadLogo(b.logoUrl, assets).catch(() => null);
+  if (!f) { const k = brandOf({ brand: b.brand, product: b.product }); if (k?.logo?.png) f = await downloadLogo(k.logo.png, assets).catch(() => null); }
+  if (!f) { const w = await wikiLogo(b.brand).catch(() => null); if (w) f = await downloadLogo(w.url, assets).catch(() => null); }
+  if (!f && adChannelId) f = await downloadLogo(await channelLogo(adChannelId), assets).catch(() => null);
+  return f;
+}
+// the tagline as the commercial itself writes it on screen (its last seconds), copied exactly — never invented
+async function readTagline(job, rec, seconds) {
+  if (provider() === "none") return "";
+  const dir = path.join(job.work, "end"); fs.mkdirSync(dir, { recursive: true });
+  const ts = [1.0, 2.2, 3.6].map((d) => Math.max(0, seconds - d)), files = [];
+  for (const [i, t] of ts.entries()) { const f = path.join(dir, `e${i}.jpg`); await run("ffmpeg", ["-loglevel", "error", "-y", "-ss", String(t), "-i", rec, "-frames:v", "1", "-vf", "scale=960:-2", f]).catch(() => {}); if (fs.existsSync(f)) files.push({ label: `${t.toFixed(1)}s`, file: f }); }
+  if (!files.length) return "";
+  try {
+    const r = await ask("You copy on-screen text from TV commercial frames, exactly.", `These are the last seconds of ${job.input.brand}'s own TV commercial. tagline = the brand's tagline or campaign line as WRITTEN on screen (e.g. "Taste the Thunder", "Maaza ho jaaye!"), copied exactly, in the same language and script. Not the legal disclaimer, not a price, not a URL, not the product name alone. If no such line is clearly written, return an empty string — never make one up.`,
+      { type: "object", additionalProperties: false, required: ["tagline"], properties: { tagline: { type: "string" } } }, files, "medium");
+    return String(r.tagline || "").replace(/\s+/g, " ").trim().slice(0, 70);
+  } catch (e) { say(job, "  couldn't read the tagline: " + String(e.message).slice(0, 100)); return ""; }
+}
+async function produceCtv(job) {
+  const W = job.work, I = job.input, total = I.formats.length;
+  job.ctvDone = []; const bump = (k, frac = 0) => { job.prog = { ...job.prog, frac: Math.min(0.99, (k + frac) / (total + 1)) }; };
+  if (ctvNeedsAd(I.formats)) {
+    say(job, "Recording the TV commercial…"); bump(0, 0.1);
+    const c = await recordAd(I.adId); if (!c) throw new Error("couldn't record the commercial from YouTube — try again");
+    fs.copyFileSync(c, path.join(W, "ad_rec.webm"));
+    await run("ffmpeg", ["-loglevel", "error", "-y", "-i", path.join(W, "ad_rec.webm"), "-vn", "-c:a", "copy", path.join(W, "ad_audio.webm")]);
+    if (!I.tagline) { say(job, "Reading the tagline from the commercial's end frames…"); I.tagline = await readTagline(job, path.join(W, "ad_rec.webm"), I.adSeconds || 20); if (I.tagline) say(job, `  tagline on screen: “${I.tagline}”`); else say(job, "  no tagline written on screen — none used"); }
+  }
+  if (!I.tagline && I.product) I.tagline = I.product;   // your own words, never invented copy
+  say(job, "Building the CTV formats…"); bump(0, 0.6);
+  fs.writeFileSync(path.join(W, "ctv.json"), JSON.stringify({ brand: I.brand, logo: I.logo, packs: I.packs, tagline: I.tagline, cta: I.cta, url: I.urlLabel, qr: I.qr,
+    colours: I.colours, chips: I.chips, formats: I.formats }, null, 1));
+  const out = await run(PY, [path.join(PIPE, "scripts", "build_ctv.py"), W], { timeout: 5 * 60e3 });
+  try { const j = JSON.parse(out.trim().split("\n").pop()); job.ctvInfo = j; if (j.packs?.some((p) => p.kind === "photo")) say(job, "  a product picture had a busy background — shown as a photo card, not cut out"); } catch {}
+  job.outputs = {};
+  for (const [k, f] of I.formats.entries()) {
+    say(job, `Rendering ${CTV_FORMATS[f]} (${k + 1}/${total})…`);
+    const raw = path.join(W, `ctv-${f}_noaudio.mp4`);
+    await run(process.execPath, [path.join(PIPE, "scripts", "render.js"), path.join(W, "dist", `ctv-${f}.html`), raw, "25", process.env.RENDER_SUBFRAMES || "1", "1"],
+      { log: (l) => { const m = l.match(/frame (\d+) \/ (\d+)/); if (m) { bump(k, 0.95 * m[1] / m[2]); job.step = `Rendering ${CTV_FORMATS[f]} (${k + 1}/${total})… ${Math.round(100 * m[1] / m[2])}%`; } } });
+    const final = path.join(W, `${slug(I.brand)}-ctv-${f}.mp4`), withAd = f === "lband" || f === "overlay";
+    await run(PY, [path.join(PIPE, "scripts", "mux.py"), raw, withAd ? path.join(W, "ad_audio.webm") : "none", final, "--no-music"]);
+    job.outputs[f] = final; job.ctvDone.push(f); bump(k + 1);
+  }
+  fs.writeFileSync(path.join(W, "CTV.md"), `# ${I.brand} — CTV formats\n\n${I.formats.map((f) => `- ${CTV_FORMATS[f]}: ${path.basename(job.outputs[f])}`).join("\n")}\n\n- Commercial: ${I.adId ? `${I.adTitle} — https://www.youtube.com/watch?v=${I.adId}` : "—"}\n- Tagline: ${I.tagline || "—"}${I.taglineFrom ? ` (${I.taglineFrom})` : ""}\n- QR: ${I.qrUrl || "—"}\n- Colours: ${JSON.stringify(job.ctvInfo?.colours || {})}\n\nPreviews for pitches; nothing is served live. The commercial was recorded from the YouTube player; nothing was downloaded as a file.\n`);
+}
+
 // ---------- the brand's logo, found online (no upload needed) ----------
 // 1) Wikipedia: the article's infobox logo, rendered by Wikimedia as an 800 px PNG (one request, cached on disk)
 // 2) otherwise the picture of the ad's own YouTube channel — the brand's official channel, so almost always its logo
@@ -1101,6 +1163,55 @@ http.createServer(async (req, res) => {
       const id = vidOf(u.searchParams.get("adId") || ""); let url = null;
       try { if (id) url = await channelLogo((await ytJson(["meta", id])).channelId); } catch {}
       return send(res, 200, { url, source: url ? "youtube" : null });
+    }
+    if (req.method === "GET" && u.pathname === "/ctv") return send(res, 200, fs.readFileSync(path.join(APP, "ctv.html")), "text/html; charset=utf-8");
+    if (req.method === "POST" && u.pathname === "/api/ctv/start") {
+      if (isLowMemory()) return send(res, 503, { error: LOW_MEMORY_WHY });
+      const b = await body(req);
+      const brand = String(b.brand || "").trim().slice(0, 60); if (!brand) return send(res, 400, { error: "Type the brand name." });
+      const formats = [...new Set((Array.isArray(b.formats) ? b.formats : []).filter((f) => CTV_FORMATS[f]))];
+      if (!formats.length) return send(res, 400, { error: "Tick at least one CTV format." });
+      const k = BRANDS && findBrand(BRANDS, brand, `${b.product || ""} ${b.adTitle || ""}`), why = bannedReason(k, b.product || "", b.adTitle || "");
+      if (why) return send(res, 400, { error: `This product can't be advertised: ${why}` });
+      const adId = vidOf(b.adId || b.adUrl || "");
+      if (ctvNeedsAd(formats) && !adId) return send(res, 400, { error: "The L-band and the QR overlay are built around the brand's TV commercial — pick an ad or paste its YouTube link." });
+      let adTitle = b.adTitle || "", adSeconds = 0, adChannelId = null;
+      if (adId) { try { const m = await ytJson(["meta", adId]); adTitle = adTitle || m.title; adSeconds = +m.length; adChannelId = m.channelId || null;
+        if (m.size && m.size[0] / m.size[1] < 1.5) return send(res, 400, { error: `This ad is vertical (${m.size[0]}×${m.size[1]}) — CTV needs the 16:9 TV commercial.` }); } catch {} }
+      let qrUrl = String(b.qrUrl || "").trim();
+      if (qrUrl && !/^https?:\/\//i.test(qrUrl)) qrUrl = "https://" + qrUrl;
+      if (qrUrl) { try { const q = new URL(qrUrl); if (!/^https?:$/.test(q.protocol) || !q.hostname.includes(".")) throw 0; qrUrl = q.href; } catch { return send(res, 400, { error: "The QR link isn't a web address." }); } }
+      else if (k?.domains?.[0] && !/\//.test(k.domains[0])) qrUrl = "https://" + k.domains[0];   // the brand's own site (brand knowledge)
+      const d0 = new Date(), z = (n) => String(n).padStart(2, "0"); const stamp = `ctv-${d0.getFullYear()}${z(d0.getMonth() + 1)}${z(d0.getDate())}-${z(d0.getHours())}${z(d0.getMinutes())}${z(d0.getSeconds())}`;
+      const work = path.join(OUT_ROOT, slug(brand), stamp), assets = path.join(work, "assets"); fs.mkdirSync(assets, { recursive: true });
+      const logoFile = await resolveLogo({ ...b, brand }, assets, adChannelId);
+      if (!logoFile) return send(res, 400, { error: `Couldn't find ${brand}'s logo online. Upload it.` });
+      const packs = (b.packs || []).slice(0, 4).map((p, i) => { const e = (/^data:image\/(\w+)/.exec(p) || [, "png"])[1].replace("jpeg", "jpg"); return saveData(p, path.join(assets, `pack${i + 1}.${e}`)) ? `assets/pack${i + 1}.${e}` : null; }).filter(Boolean);
+      let qr = null;
+      if (qrUrl) { await QRCode.toFile(path.join(work, "qr.png"), qrUrl, { width: 520, margin: 1, errorCorrectionLevel: "M" }); qr = "qr.png"; }
+      const clean = (x, n) => String(x || "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
+      const job = newJob({ work, kind: "ctv", input: { brand, product: clean(b.product, 80), adId, adTitle, adSeconds, logo: "assets/" + logoFile, packs, formats,
+        tagline: clean(b.tagline, 70), taglineFrom: b.tagline ? "typed" : "", cta: clean(b.cta, 22).toUpperCase() || "SCAN TO SHOP", qrUrl, qr, urlLabel: qrUrl ? new URL(qrUrl).hostname.replace(/^www\./, "") : "",
+        chips: (Array.isArray(b.chips) ? b.chips : []).map((c) => clean(c, 28)).filter(Boolean).slice(0, 2), colours: /^#[0-9a-f]{6}$/i.test(b.colour || "") ? { primary: b.colour, accent: k?.colours?.accent || null } : (k?.colours || null) } });
+      if (!qrUrl) say(job, "No QR code: the brand's website isn't known — add a QR link to show one");
+      if (adId) recordAd(adId);   // start recording at once
+      queued(job, () => produceCtv(job)).then(() => { job.status = "done"; say(job, "Done — " + Object.values(job.outputs).map((f) => path.basename(f)).join(", ")); })
+        .catch((e) => { job.status = "failed"; say(job, "Error: " + e.message); });
+      return send(res, 200, { id: job.id });
+    }
+    const cm = u.pathname.match(/^\/api\/ctv\/(\w+)(\/video)?$/);
+    if (cm && jobs[cm[1]]?.kind === "ctv") {
+      const job = jobs[cm[1]];
+      if (!cm[2]) return send(res, 200, { status: job.status, step: job.step, pct: Math.round(job.status === "done" ? 100 : 100 * (job.prog.frac || 0)), done: job.ctvDone || [], tagline: job.input.tagline, qrUrl: job.input.qrUrl, log: job.log.slice(-30), formats: job.input.formats, names: CTV_FORMATS });
+      const f = u.searchParams.get("f"), file = job.outputs?.[f];
+      if (!file) return send(res, 404, { error: "not ready" });
+      if (u.searchParams.get("dl") && !local) return send(res, 403, { error: "Downloads are only available on the computer running the app." });
+      const st = fs.statSync(file), range = req.headers.range;
+      const head = { "Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Content-Disposition": u.searchParams.get("dl") ? `attachment; filename="${path.basename(file)}"` : "inline" };
+      if (range) { const [s0, e0] = range.replace(/bytes=/, "").split("-"); const s1 = s0 === "" ? NaN : +s0, e1 = e0 ? +e0 : st.size - 1;
+        if (!Number.isInteger(s1) || !Number.isInteger(e1) || s1 < 0 || s1 > e1 || e1 >= st.size) { res.writeHead(416, { "Content-Range": `bytes */${st.size}` }); return res.end(); }
+        res.writeHead(206, { ...head, "Content-Range": `bytes ${s1}-${e1}/${st.size}`, "Content-Length": e1 - s1 + 1 }); return fs.createReadStream(file, { start: s1, end: e1 }).on("error", () => res.destroy()).pipe(res); }
+      res.writeHead(200, { ...head, "Content-Length": st.size }); return fs.createReadStream(file).on("error", () => res.destroy()).pipe(res);
     }
     if (req.method === "POST" && (u.pathname === "/api/prefetch" || u.pathname === "/api/start") && isLowMemory()) return send(res, 503, { error: LOW_MEMORY_WHY });   // the YouTube tool records and renders in a browser
     if (req.method === "POST" && u.pathname === "/api/prefetch") {   // start recording an ad the moment it's picked
