@@ -165,6 +165,7 @@ label.drop{position:relative;display:flex;align-items:center;gap:12px;margin:12p
         <div role="group" aria-labelledby="optsH">
           <p class="lab" id="optsH">Video options</p>
           <label class="drop" id="packDrop"><input type="file" id="packs" accept="image/*" multiple><span><b>Packshots</b><small>Optional, up to 2 — for the end card. Drop pictures here or click to choose.</small></span><span class="files" id="packPrev"></span></label>
+          <label class="tog"><span><b>TV format (MomenTex)</b><small>White TV + AI check list with sentiment and context; silent until the ad</small></span><input type="checkbox" id="tv"></label>
           <label class="tog"><span><b>Quick preview</b><small>720p, fastest — full HD in one click later</small></span><input type="checkbox" id="preview" checked></label>
           <label class="tog"><span><b>Music bed</b><small>Under the demo, fades into the ad</small></span><input type="checkbox" id="music" checked></label>
           <label class="tog"><span><b>End card</b><small>Logo + packshots after the ad</small></span><input type="checkbox" id="endcard"></label>
@@ -339,13 +340,13 @@ $('adUrl').oninput=()=>{ if($('adUrl').value.trim()){adSel=null;unpick();} const
 ['brand','product'].forEach(id=>$(id).addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey&&!$('findAds').disabled){ e.preventDefault(); $('findAds').click(); } }));
 ['adUrl','videoUrl'].forEach(id=>$(id).addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey&&!$('start').disabled){ e.preventDefault(); e.target.blur(); $('start').click(); } }));
 // what this run was asked for: shown beside the monitor while the form is put away (kept in this browser only)
-const briefRows=()=>{ const o=[]; if($('music').checked)o.push('music bed'); if($('endcard').checked)o.push('end card'+(packData.length?' with '+packData.length+(packData.length>1?' packshots':' packshot'):'')); if($('review').checked)o.push('review the picks first'); if($('hq').checked)o.push('high quality');
+const briefRows=()=>{ const o=[]; if($('tv').checked)o.push('TV format (MomenTex)'); if($('music').checked&&!$('tv').checked)o.push('music bed'); if($('endcard').checked)o.push('end card'+(packData.length?' with '+packData.length+(packData.length>1?' packshots':' packshot'):'')); if($('review').checked)o.push('review the picks first'); if($('hq').checked)o.push('high quality');
   return {Brand:$('brand').value.trim(),Product:$('product').value.trim(),Ad:adSel?.title||$('adUrl').value.trim(),'Content video':$('videoUrl').value.trim()||'Picked by the app',Output:$('preview').checked?'720p preview first':'Full HD 1080p',Options:o.join(', ')||'none'}; };
 const lastBrief=()=>{ try{ return JSON.parse(store.get('cadBrief')||'null'); }catch{ return null; } };
 function showBrief(){ const b=lastBrief(); $('briefKv').innerHTML=b&&b.job===job?Object.entries(b.rows).filter(([,v])=>v).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join(''):'<dt>Run</dt><dd>Picked up again after the page was reloaded.</dd>'; $('runBrief').classList.remove('hide'); }
 $('start').onclick=async()=>{
   canStart(false); errIn('startErr');
-  try{ const r=await api('/api/start',{brand:$('brand').value.trim(),product:$('product').value.trim(),adId:adSel?.id,adTitle:adSel?.title,adUrl:$('adUrl').value.trim(),videoUrl:$('videoUrl').value.trim(),preview:$('preview').checked,review:$('review').checked,hq:$('hq').checked,logo:logoData||undefined,logoUrl:logoData?undefined:logoNow()?.url,packs:packData,endcard:$('endcard').checked,music:$('music').checked});
+  try{ const r=await api('/api/start',{brand:$('brand').value.trim(),product:$('product').value.trim(),adId:adSel?.id,adTitle:adSel?.title,adUrl:$('adUrl').value.trim(),videoUrl:$('videoUrl').value.trim(),preview:$('preview').checked,review:$('review').checked,hq:$('hq').checked,logo:logoData||undefined,logoUrl:logoData?undefined:logoNow()?.url,packs:packData,endcard:$('endcard').checked,music:$('music').checked,format:$('tv').checked?'tv':'laptop'});
     job=r.id; store.set('cadJob',job); store.set('cadBrief',JSON.stringify({job,rows:briefRows()})); showWorking(); poll();
   }catch(e){errIn('startErr',e.message);} canStart(true);
 };

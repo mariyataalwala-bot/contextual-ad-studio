@@ -1,0 +1,207 @@
+<title>Contextual Ad — MomenTex</title>
+<style>
+/* MomenTex template (from the client's reference video, Maaza): white stage, a white TV on two legs, the "AI Check list"
+   panel (Visual / Objects, Keywords, Sentiment Analysis, Semantic Context, then a match card), then the brand's ad in the TV.
+   All sizes are stage px (1920×1080); the TV's contents are in screen px (1280×720, the captured video size). */
+#shape{display:none}
+#stage{font-family:'Poppins','Geist',system-ui,sans-serif;background:#fff;overflow:hidden}
+.ab{position:absolute}
+#dim{left:0;top:0;width:1920px;height:1080px;background:#000;opacity:0}
+/* TV */
+#tv{left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+/* the client's TV (assets/tv_frame.png, 800×533, screen window x41–758 y24–444): scaled so its window is 1280 px wide; the
+   16:9 picture sits centred in it with thin black bars, as on a real set */
+#win{left:0;top:-14.9px;width:1280px;height:749.8px;background:#050505}
+#frame{left:-73.19px;top:-57.74px;width:1428.17px;height:951.52px;filter:drop-shadow(0 18px 30px rgba(20,20,40,.16))}
+#scr{left:0;top:0;width:1280px;height:720px;overflow:hidden;background:#000}
+#scr img{position:absolute;left:0;top:0;width:1280px;height:720px;object-fit:cover}
+#adFrame{left:-9px;top:-23.9px;width:1298px;height:767.8px;border:9px solid #F5A524;border-radius:6px;box-sizing:border-box;opacity:0}
+/* overlays in screen px */
+.chip{position:absolute;display:flex;align-items:center;gap:10px;white-space:nowrap;font-weight:700;letter-spacing:.06em;border-radius:99px}
+#anaChip{left:22px;top:20px;padding:8px 18px;background:rgba(20,20,26,.78);color:#fff;font-size:17px}
+#anaChip i{width:11px;height:11px;border-radius:50%;background:#FF3B3B;display:block}
+#visChip,#kwChip{padding:8px 18px;background:#F5A524;color:#2A1A00;font-size:18px}
+#visChip{left:150px;top:636px}
+.chip b{width:10px;height:10px;border-radius:50%;background:#2A1A00;display:block}
+.det{position:absolute;border:3px solid #F5B400;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.det span{position:absolute;left:-3px;top:-34px;background:#F5B400;color:#2A1A00;font-size:16px;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:5px 5px 5px 0;white-space:nowrap}
+.kw{position:absolute;white-space:nowrap;text-align:center}
+.kw .tx{display:inline-block;font-size:86px;font-weight:700;color:#fff;letter-spacing:-.01em;line-height:1.08;padding:6px 22px;border:4px solid #F5B400;border-radius:6px;background:rgba(0,0,0,.18);text-shadow:0 4px 18px rgba(0,0,0,.55)}
+/* a keyword the video already shows on screen (its own caption): only a box around it and the tag */
+.kwb{position:absolute;border:4px solid #F5B400;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.kw .tg,.kwb .tg{position:absolute;left:0;top:-42px;white-space:nowrap;background:#F5A524;color:#2A1A00;font-size:17px;font-weight:700;letter-spacing:.06em;padding:5px 12px;border-radius:5px}
+#adChip{left:20px;bottom:24px;padding:6px 14px;background:rgba(0,0,0,.72);color:#fff;font-size:18px;font-weight:600;letter-spacing:.02em;border-radius:6px;opacity:0}
+#adChip em{font-style:normal;color:#FFC83D;margin-right:8px}
+/* chips under the TV and the ad pill (stage px) */
+.ctx{position:absolute;display:flex;align-items:center;gap:12px;padding:12px 24px;background:#3B2BB8;border-radius:99px;color:#fff;font-size:24px;font-weight:600;white-space:nowrap;box-shadow:0 8px 20px rgba(59,43,184,.25)}
+.ctx i{width:12px;height:12px;border-radius:50%;background:#F5A524;display:block}
+.ctx small{font-size:14px;font-weight:700;letter-spacing:.1em;opacity:.75}
+#pill{display:flex;align-items:center;gap:16px;padding:14px 30px 14px 16px;background:#3B2BB8;border:3px solid #F5A524;border-radius:99px;color:#fff;font-size:30px;font-weight:600;white-space:nowrap;box-shadow:0 10px 26px rgba(59,43,184,.3)}
+#pill .pl{width:44px;height:44px;border-radius:50%;background:#6E5BFF;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:500}
+#pill em{font-style:normal;color:#FFB020;font-weight:700}
+/* AI check list */
+#panel{left:1262px;top:118px;width:620px;height:846px;border-radius:26px;background:linear-gradient(180deg,#5634E0 0%,#6845F0 55%,#7A57F7 100%);box-shadow:0 22px 50px rgba(70,40,200,.28),inset 0 0 0 1.5px rgba(255,255,255,.12);color:#fff}
+#panel .ey{position:absolute;left:30px;top:26px;font-size:14px;font-weight:700;letter-spacing:.12em;opacity:.7}
+#panel .hd{position:absolute;left:30px;top:48px;font-size:38px;font-weight:700;letter-spacing:-.01em}
+#badge{position:absolute;right:26px;top:30px;display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.14);font-size:14px;font-weight:700;letter-spacing:.08em}
+#badge i{width:9px;height:9px;border-radius:50%;background:#F5A524;display:block}
+.row{position:absolute;left:22px;width:576px;height:96px;border-radius:14px;background:rgba(255,255,255,.09);box-sizing:border-box;border:2.5px solid transparent}
+.row.on{border-color:#F5A524;box-shadow:0 0 0 4px rgba(245,165,36,.18)}
+.row.ok{border-color:#3DDC84;box-shadow:0 0 0 4px rgba(61,220,132,.18)}
+.row .ck{position:absolute;left:20px;top:31px;width:30px;height:30px;border-radius:50%;box-sizing:border-box;border:2.5px solid rgba(255,255,255,.55)}
+.row .ck.g{border:0;background:#2FCB72}.row .ck.y{border:0;background:#F5B400}
+.row .ck svg{position:absolute;left:5px;top:5px}
+.row .t{position:absolute;left:68px;top:22px;font-size:20px;font-weight:700;letter-spacing:.04em}
+.row .s{position:absolute;left:68px;top:53px;font-size:14.5px;font-weight:500;opacity:.78;white-space:nowrap;max-width:392px}
+.row .th{position:absolute;right:16px;top:20px;width:92px;height:56px;border-radius:8px;box-sizing:border-box;border:2px dashed rgba(255,255,255,.35);overflow:hidden}
+.row .th img{width:100%;height:100%;object-fit:cover;display:block}
+.row .th.full{border:2px solid #fff}
+.kwth{width:100%;height:100%;background:#16161C;color:#FFD54A;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.12;padding:4px 6px;box-sizing:border-box;white-space:normal;word-break:normal}
+#card{position:absolute;left:22px;top:612px;width:576px;height:176px;border-radius:16px;background:rgba(255,255,255,.1);border:3px solid #F5A524;box-sizing:border-box}
+#card .l{position:absolute;left:26px;font-size:13px;font-weight:700;letter-spacing:.12em;opacity:.7}
+#card .v{position:absolute;left:26px;font-size:22px;font-weight:700;white-space:nowrap;max-width:370px}
+#card .lg{position:absolute;right:22px;top:30px;width:150px;height:110px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#card .lg img{max-width:84%;max-height:84%;object-fit:contain}
+</style>
+
+<div data-slot="over">
+  <div class="ab" id="dim"></div>
+  <div class="ab" id="tv">
+    <div class="ab" id="win"></div>
+    <div class="ab" id="scr">
+      <img id="vidA" src=""><img id="adA" src="" style="opacity:0"><img id="adC" src="" style="opacity:0">
+      <div class="chip" id="anaChip"><i></i>ANALYSING FRAME</div>
+      <div id="dets"></div>
+      <div class="chip" id="visChip"><b></b>VISUALS IDENTIFIED</div>
+      <div id="kws"></div>
+      <div class="chip" id="kwChip"><b></b>KEYWORDS IDENTIFIED</div>
+      <div class="chip" id="adChip"><em>Ad</em><span id="adT">0:00</span></div>
+    </div>
+    <img class="ab" id="frame" src="tv_frame.png">
+    <div class="ab" id="adFrame"></div>
+  </div>
+  <div class="ctx" id="cSent"><i></i><small>SENTIMENT</small><span id="cSentT"></span></div>
+  <div class="ctx" id="cCtx"><i></i><small>CONTEXT</small><span id="cCtxT"></span></div>
+  <div class="ab" id="pill"><div class="pl">+</div>Contextual Ad pushed by <em>MomenTex</em></div>
+
+  <div class="ab" id="panel">
+    <div class="ey">MOMENTEX AI</div><div class="hd">AI Check list</div>
+    <div id="badge"><i></i><span id="badgeT">ANALYSING</span></div>
+    <div class="row" id="r0" style="top:120px"><div class="ck"></div><div class="t">VISUAL / OBJECTS</div><div class="s">Waiting</div><div class="th"></div></div>
+    <div class="row" id="r1" style="top:232px"><div class="ck"></div><div class="t">KEYWORDS</div><div class="s">Waiting</div><div class="th"></div></div>
+    <div class="row" id="r2" style="top:344px"><div class="ck"></div><div class="t">SENTIMENT ANALYSIS</div><div class="s">Waiting</div></div>
+    <div class="row" id="r3" style="top:456px"><div class="ck"></div><div class="t">SEMANTIC CONTEXT</div><div class="s">Waiting</div></div>
+    <div id="card"><div class="l" style="top:24px">CONTEXT</div><div class="v" id="cardCtx" style="top:44px"></div>
+      <div class="l" style="top:96px">AD MATCH</div><div class="v" id="cardMatch" style="top:116px"></div><div class="lg"><img id="cardLogo" src=""></div></div>
+  </div>
+</div><!--/over-->
+
+<script>
+/*__CFG__*/
+const C=window.CFG, $=id=>document.getElementById(id);
+const W=1920,H=1080, FPS=25;
+// ---------- timeline (seconds), after the reference ----------
+const SLIDE=1.2, PANEL=1.3, ANA=2.1, FREEZE=2.4, DET0=2.7, VISCHIP=4.6, VISOK=5.2, RESUME=5.9;
+const ZIN=6.0, KWCHIP=12.9, KWOK=13.3, ZOUT=13.4, S3=13.9;
+const SENT=14.6, SENTOK=15.3, CTX=15.8, CTXOK=16.6, CARD=17.0, MATCH=17.2;
+const AD0=18.0, ADZ1=21.0, CURVE=21.8, ADLEN=C.ad.frames/FPS, T=AD0+ADLEN+0.5;
+window.TIMES={AD0,ADLEN,T};
+// TV placement: [left, top, scale] in stage px (screen = 1280×720 × scale)
+const P_CENTER=[410,150,0.86], P_LEFT=[70,150,0.87], P_ZOOM=C.zoom||[-90,10,1.27], P_AD=[68,108,0.88];   // zoom: a gentler push-in when the keywords are the video's own full-width captions
+const CS=M.SOFT;
+const tvX=M.track(P_CENTER[0],[[SLIDE,P_LEFT[0],CS],[ZIN,P_ZOOM[0],CS],[ZOUT,P_LEFT[0],CS],[AD0,P_AD[0],CS],[ADZ1,P_LEFT[0],CS]]);
+const tvY=M.track(P_CENTER[1],[[SLIDE,P_LEFT[1],CS],[ZIN,P_ZOOM[1],CS],[ZOUT,P_LEFT[1],CS],[AD0,P_AD[1],CS],[ADZ1,P_LEFT[1],CS]]);
+const tvS=M.track(P_CENTER[2],[[SLIDE,P_LEFT[2],CS],[ZIN,P_ZOOM[2],CS],[ZOUT,P_LEFT[2],CS],[AD0,P_AD[2],CS],[ADZ1,P_LEFT[2],CS]]);
+// which captured frame shows at time t: [folder, frame index 1..n]
+const SEG=C.segments;   // {s1:{n}, s2:{n}, s3:{n}}
+function srcAt(t){
+  if(t<FREEZE) return ['s1',1+Math.floor(t*FPS)];
+  if(t<RESUME) return ['s1',1+Math.floor(FREEZE*FPS)];
+  if(t<ZIN) return ['s1',Math.min(SEG.s1.n,1+Math.floor((FREEZE+t-RESUME)*FPS))];
+  if(t<S3) return ['s2',Math.min(SEG.s2.n,1+Math.floor((t-ZIN)*FPS))];
+  return ['s3',Math.min(SEG.s3.n,1+Math.floor((t-S3)*FPS))];
+}
+const show=(el,o,tr='')=>{ if(o<0.002){el.style.display='none';return false;} el.style.display=''; el.style.opacity=o.toFixed(4); if(tr!==null) el.style.transform=tr; return true; };
+const fade=(t,a,b,d=0.25)=>M.clamp((t-a)/d)*(b==null?1:1-M.clamp((t-b)/0.25));
+const pop=(t,t0)=>0.6+0.4*M.S(t-t0,16,0.62);
+const tick=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+// ---------- one-time setup from config ----------
+document.title=C.brand+' — MomenTex contextual ad';
+const V=C.visual, K=C.keywords, KN=Math.min(3,K.items.length), KW=Array.from({length:KN},(_,i)=>K.items[i].at??(7.0+i*(6.4/KN)));   // a keyword may set its own start (at) and end (end) so a boxed caption shows only while it is on screen   // keywords share 7.0–13.4 s
+$('dets').innerHTML=V.objects.map((o,i)=>`<div class="det" id="d${i}" style="left:${o.box[0]*1280}px;top:${o.box[1]*720}px;width:${o.box[2]*1280}px;height:${o.box[3]*720}px"><span>● ${o.label.toUpperCase()}</span></div>`).join('');
+$('kws').innerHTML=K.items.slice(0,3).map((k,i)=>k.box
+  ? `<div class="kwb" id="k${i}" style="left:${k.box[0]*1280}px;top:${k.box[1]*720}px;width:${k.box[2]*1280}px;height:${k.box[3]*720}px;transform-origin:50% 50%"><span class="tg">● KEYWORD · ${(k.tag||k.text).toUpperCase()}</span></div>`
+  : `<div class="kw" id="k${i}" style="left:${(k.x??K.x??0.40)*1280}px;top:${(k.y??K.y??0.66)*720}px;transform-origin:50% 50%"><span class="tx" style="font-size:${K.size||86}px">${k.text}</span><span class="tg">● KEYWORD · ${k.text.toUpperCase()}</span></div>`).join('');
+$('kwChip').style.cssText+=`;left:${(K.chipX??0.40)*1280-120}px;top:${(K.chipY??0.86)*720}px`;
+$('cSentT').textContent=C.sentiment; $('cCtxT').textContent=C.context;
+$('cardCtx').textContent=C.context; $('cardMatch').textContent=C.match; $('cardLogo').src=C.logo;
+if(C.logoBg) document.querySelector('#card .lg').style.background=C.logoBg;   // a white (reversed) logo sits on the brand's own colour
+const rows=[0,1,2,3].map(i=>$('r'+i));
+const thumbs=[`<img src="thumb_visual.jpg">`,`<div class="kwth">${(K.thumb||K.items[K.items.length-1].tag||K.items[K.items.length-1].text)}</div>`];
+// ---------- per frame ----------
+function seek(t){
+  // TV
+  const x=tvX(t),y=tvY(t),s=tvS(t);
+  $('tv').style.transform=`translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${s.toFixed(5)})`;
+  // background dim while the ad lands (the reference darkens behind the TV)
+  $('dim').style.opacity=(0.22*fade(t,AD0,ADZ1-0.2,0.4)).toFixed(4); $('dim').style.display=t>=AD0&&t<ADZ1+0.3?'':'none';
+  // panel slides in from the right
+  const pp=M.S(t-PANEL,9,0.86);
+  show($('panel'),M.clamp((t-PANEL)/0.12),`translateX(${((1-pp)*720).toFixed(2)}px)`);
+  // detection
+  show($('anaChip'),fade(t,ANA,ZIN-0.2),null);
+  V.objects.forEach((o,i)=>{const d0=DET0+0.35*i; show($('d'+i),fade(t,d0,RESUME,0.15),`scale(${(0.9+0.1*M.S(t-d0,14,0.7)).toFixed(4)})`);});
+  show($('visChip'),fade(t,VISCHIP,RESUME,0.2),`translateY(${((1-M.S(t-VISCHIP,10,0.8))*20).toFixed(2)}px)`);
+  // keywords (one after another, each ~1.9 s)
+  K.items.slice(0,3).forEach((k,i)=>{const k0=KW[i], k1=k.end??(i<KN-1?KW[i+1]-0.15:ZOUT-0.1); show($('k'+i),fade(t,k0,k1,0.18),k.box?`scale(${(0.92+0.08*M.S(t-k0,14,0.7)).toFixed(4)})`:`translate(-50%,-50%) scale(${pop(t,k0).toFixed(4)})`);});
+  show($('kwChip'),fade(t,KWCHIP,ZOUT,0.2),null);
+  // rows: waiting → identifying (orange) → done (green tick / yellow tick for inferred)
+  const st=[[ANA,VISOK,'g',V.list,0],[KW[0]-0.4,KWOK,'g',K.list,1],[SENT-0.3,SENTOK,'g','Inferred · '+C.sentiment,-1],[CTX-0.2,CTXOK,'g','Inferred · '+C.context,-1]];
+  st.forEach(([a,b,col,txt,th],i)=>{const r=rows[i], ck=r.querySelector('.ck'), s=r.querySelector('.s');
+    const on=t>=a&&t<b, ok=t>=b;
+    r.classList.toggle('on',on); r.classList.toggle('ok',ok&&t<b+0.9);
+    const want=ok?'ck '+col:'ck'; if(ck.className!==want){ck.className=want; ck.innerHTML=ok?tick:'';}
+    if(ok) ck.style.transform=`scale(${pop(t,b).toFixed(4)})`;
+    M.setText(s, ok?txt:(on?'Identifying…':'Waiting'));
+    if(th>=0){const T0=r.querySelector('.th'); if(ok&&!T0.dataset.f){T0.innerHTML=thumbs[th]; T0.classList.add('full'); T0.dataset.f=1;} if(!ok&&T0.dataset.f){T0.innerHTML=''; T0.classList.remove('full'); delete T0.dataset.f;}
+      const ti=T0.firstChild; if(ti) ti.style.opacity=M.clamp((t-b)/0.25);}
+  });
+  // sentiment / context chips under the TV (until the ad starts)
+  const cx=P_LEFT[0]+640*P_LEFT[2];
+  [[ 'cSent',SENT,0],['cCtx',CTX,1]].forEach(([id,a,i])=>{const e=$(id); if(show(e,fade(t,a,AD0-0.3,0.25),null)){const w=e.offsetWidth||520; e.style.left=(cx-w/2)+'px'; e.style.top=(905+i*72)+'px'; e.style.transform=`translateY(${((1-M.S(t-a,10,0.8))*24).toFixed(2)}px)`;}});
+  // card + badge (a long value shrinks to fit its line, never clipped)
+  show($('card'),M.clamp((t-CARD)/0.2),`translateY(${((1-M.S(t-CARD,10,0.8))*30).toFixed(2)}px)`);
+  for(const id of ['cardCtx','cardMatch']){const e=$(id); if(e.offsetWidth){let f=22; e.style.fontSize=f+'px'; while(e.scrollWidth>328&&f>14){f-=0.5; e.style.fontSize=f+'px';}}}   // after it is shown; every frame (the web font may arrive late)
+  const match=t>=MATCH; M.setText($('badgeT'),match?'MATCH FOUND':'ANALYSING'); $('badge').querySelector('i').style.background=match?'#2FCB72':'#F5A524';
+  // ad: orange frame, countdown chip, curved screen once it has landed
+  const a=t-AD0;
+  show($('adFrame'),M.clamp(a/0.25),null); show($('adChip'),a>0.3?M.clamp((a-0.3)/0.2):0,null);
+  if(a>=0){const left=Math.max(0,ADLEN-a); M.setText($('adT'),Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0'));}
+  $('adA').style.opacity=a>=0?1:0; $('adC').style.opacity=C.curved===false?0:M.clamp((t-CURVE)/0.5).toFixed(4);
+  // the pill under the TV
+  const pv=M.clamp((a-0.4)/0.25);
+  if(show($('pill'),pv,null)){const w=$('pill').offsetWidth||640, sx=tvX(t)+640*tvS(t), sy=tvY(t)+720*tvS(t); $('pill').style.left=(sx-w/2)+'px'; $('pill').style.top=(sy-14+(1-M.S(a-0.4,10,0.8))*24)+'px';}
+}
+const vid=$('vidA'), adA=$('adA'), adC=$('adC'); let curV='', curA=-1;
+const pad3=n=>String(n).padStart(3,'0'), ADN=C.ad.frames;
+window.seekA=async(t)=>{
+  const w=[]; const [fo,fr]=srcAt(t); const key=fo+fr;
+  if(key!==curV){curV=key; vid.src=`${fo}/${pad3(fr)}.jpg`; w.push(vid.decode().catch(()=>{}));}
+  const af=Math.max(1,Math.min(ADN,Math.floor((t-AD0)*FPS)+1));
+  if(t>=AD0&&af!==curA){curA=af; adA.src=`ad/${pad3(af)}.jpg`; w.push(adA.decode().catch(()=>{})); if(C.curved!==false&&t>=CURVE-0.1){adC.src=`adc/${pad3(af)}.jpg`; w.push(adC.decode().catch(()=>{}));}}
+  await Promise.all(w); seek(t);};
+const lk=document.createElement('link'); lk.rel='stylesheet'; lk.href='https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=block'; document.head.appendChild(lk);
+$('stage').style.width=W+'px'; $('stage').style.height=H+'px'; $('wrap').style.width=W+'px'; $('wrap').style.height=H+'px';
+$('cursor').style.display='none';
+window.seek=seek; window.DURATION=T;
+const RENDER=location.search.includes('render');
+document.body.classList.add(RENDER?'render':'preview');
+seek(0);
+if(!RENDER){
+  const fit=()=>{const k=Math.min(innerWidth/W,(innerHeight-30)/H);$('wrap').style.transform=`translate(-50%,-50%) scale(${k})`;};
+  fit(); addEventListener('resize',fit);
+  const t0=performance.now();
+  const loop=async()=>{await window.seekA(((performance.now()-t0)/1000)%(T+0.8));requestAnimationFrame(loop);};
+  requestAnimationFrame(loop);
+}
+</script>

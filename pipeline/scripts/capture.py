@@ -27,6 +27,8 @@ ads = C['ad']['seconds']
 o, v, b = C['open']['t'], C['visual']['t'], C['object']['t']
 # the three moments: (name, start, seconds, frames)
 MOMENTS = [('open', o, 2.0, 51), ('visual', v - 1.4, 3.0, 76), ('object', b - 1.4, 2.8, 71)]
+TV = C.get('format') == 'tv'   # MomenTex TV template: s1 = object freeze (frame 61), s2 = keywords clip, s3 = sentiment clip (frame 26 = visual.t)
+if TV: MOMENTS = [('s1', max(0, b - 2.4), 3.12, 78), ('s2', o, 7.92, 198), ('s3', max(0, v - 1.0), 4.72, 118)]
 rec_args = lambda d, t0, sec: ['rec', vid, str(work / f'rec_{d}.webm'), f'{t0:.2f}', f'{sec + 0.2:.2f}']
 specs = []
 if not os.environ.get('CAPTURE_SKIP_PAGES'):
@@ -69,10 +71,10 @@ if rec.exists() and not os.environ.get('CAPTURE_SKIP_AD'):
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(rec), '-vf', 'fps=25,scale=1280:720:flags=lanczos', '-q:v', '3', str(work / 'ad' / '%03d.jpg')], check=True)
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(rec), '-vn', '-c:a', 'copy', str(work / 'ad_audio.webm')], check=True)
     C['ad']['seconds'] = round(len(list((work / 'ad').glob('*.jpg'))) / 25, 2); json.dump(C, open(work / 'config.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
-for log in ['cap_pages.log', 'cap_open.log', 'cap_visual.log', 'cap_object.log', 'cap_ad.log']:
+for log in ['cap_pages.log', 'cap_ad.log'] + [f'cap_{m[0]}.log' for m in MOMENTS]:
     if not (work / log).exists(): continue
     print(f'--- {log}'); print(''.join(open(work / log, encoding='utf-8', errors='replace').readlines()[-4:]).strip())
-need = {'open': 51, 'visual': 76, 'object': 71}
+need = {m[0]: m[3] for m in MOMENTS}
 for d, n in need.items():
     got = len(list((work / d).glob('*.jpg'))); print(f'{d}: {got} frames', 'OK' if got >= n else f'MISSING (need {n}) — rerun this capture')
 if (work / 'ad').exists(): print('ad frames:', len(list((work / 'ad').glob('*.jpg'))), '| ad audio:', (work / 'ad_audio.webm').exists())

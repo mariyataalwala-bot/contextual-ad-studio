@@ -819,6 +819,7 @@ async function checkCandidate(job, cand, num, fast, eagerPages, many) {
 class RecheckFailed extends Error {}
 // Step C: capture (moments, pages and the ad in parallel) → boxes + final check → build → render → mux
 async function produce(job) {
+  if (job.input.format === "tv") return produceTV(job);
   const W = job.work, P = job.proposal, I = job.input;
   for (const d of ["open", "visual", "object"]) fs.rmSync(path.join(W, d), { recursive: true, force: true });   // no frames from an earlier candidate
   const problems = [];   // filled by the final frame checks
@@ -876,6 +877,72 @@ async function produce(job) {
   await renderMux(job, job.input.preview ? "preview" : "hd");
   writeTiming(job, cfg);
 }
+// TV format (MomenTex template: white TV, "AI Check list" with Visual/Objects, Keywords, Sentiment, Semantic Context).
+// Same picks as the laptop format; three clips are captured instead (s1 = object freeze, s2 = keywords, s3 = sentiment),
+// the full frames are checked as usual, then the AI names the objects and reads the sentiment and context.
+const plain = (x, n = 60) => String(x || "").replace(/[<>&"`]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
+async function produceTV(job) {
+  const W = job.work, P = job.proposal, I = job.input;
+  for (const d of ["s1", "s2", "s3"]) fs.rmSync(path.join(W, d), { recursive: true, force: true });
+  fs.writeFileSync(path.join(W, "config.json"), JSON.stringify({ format: "tv", video: { id: P.video.id }, search: { query: P.query },
+    open: { t: P.pick.open_t }, visual: { t: P.pick.visual.t }, object: { t: P.pick.object.t }, keywords: { phrases: P.pick.keywords },
+    ad: { id: I.adId, seconds: Math.min(45, I.adSeconds || 30) } }, null, 1));
+  say(job, "Capturing the three moments (TV format)…");
+  const adTask = (async () => {
+    if (job.adReady) await job.adReady;
+    const rec = path.join(W, "ad_rec.webm");
+    if (!fs.existsSync(rec)) await yt(["adrec", I.adId, rec]);
+    await run("ffmpeg", ["-loglevel", "error", "-y", "-i", rec, "-vn", "-c:a", "copy", path.join(W, "ad_audio.webm")]);
+  })();
+  const capTask = run(PY, [path.join(PIPE, "scripts", "capture.py"), W], { log: (l) => job.log.push("   " + l), env: { CAPTURE_SKIP_PAGES: "1", CAPTURE_SKIP_AD: "1" } });
+  await Promise.all([adTask, capTask]);
+  for (const [d, n] of [["s1", 78], ["s2", 198], ["s3", 118]]) {
+    const got = fs.existsSync(path.join(W, d)) ? fs.readdirSync(path.join(W, d)).filter((f) => f.endsWith(".jpg")).length : 0;
+    if (got < n) throw new Error(`capturing the ${d} clip failed (${got}/${n} frames) — try again`);
+  }
+  const fz = { object: path.join(W, "s1", "061.jpg"), visual: path.join(W, "s3", "026.jpg") };
+  const auto = !P.manual && !I.review;   // picks you approved yourself keep your boxes and aren't re-checked
+  if (auto) say(job, "AI is checking the full frames and placing the boxes…");
+  const problems = auto ? await placeBoxes(job, P.pick, fz, true) : [];
+  if (problems.length) throw new RecheckFailed(problems.join("; "));
+  const ob = P.pick.object.box, cat = job.ptype || job.category || I.product || I.brand;
+  let label = plain(P.pick.object.what || cat, 18), sentiment = "Positive · engaged", context = plain(`${cat} content`, 40);
+  const extra = [];
+  if (!job.aiDown) {
+    try {
+      say(job, "AI is reading the objects, sentiment and context…");
+      const r = await ask("You label video frames for a contextual-ad check list, strictly and briefly.",
+        `Video: “${P.video.title}” (${P.video.channel}). Product advertised: ${cat} (${I.brand}).\nFrame 1 is the object frame; the main object is ${P.pick.object.what || cat}, boxed at [x,y,w,h]=${JSON.stringify(ob)} (fractions of the picture).\n` +
+        `object_label: 1–2 plain words naming that main object (e.g. "Chips bowl", "Face cream").\n` +
+        `extra: up to 2 OTHER objects clearly visible in frame 1 that relate to ${cat} or its use — never a face, a person, on-screen text or a logo; label 1–2 words, box_2d [ymin,xmin,ymax,xmax] 0–1000, not overlapping the main object. Empty if nothing fits.\n` +
+        `sentiment: the mood of frame 2 as "Positive · word, word" (or Neutral) — two plain mood words, no claims.\ncontext: the semantic context of the video in 3–6 words (e.g. "Home cooking & snack recipes").`,
+        { type: "object", additionalProperties: false, required: ["object_label", "extra", "sentiment", "context"], properties: { object_label: { type: "string" }, sentiment: { type: "string" }, context: { type: "string" },
+          extra: { type: "array", items: { type: "object", additionalProperties: false, required: ["label", "box_2d"], properties: { label: { type: "string" }, box_2d: { type: "array", items: { type: "number" } } } } } } },
+        [{ label: "frame 1 (objects)", file: fz.object }, { label: "frame 2 (sentiment)", file: fz.visual }], "medium");
+      label = plain(r.object_label, 18) || label; sentiment = plain(r.sentiment, 44) || sentiment; context = plain(r.context, 44) || context;
+      const overlap = (a, b) => { const x = Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])), y = Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1])); return (x * y) / Math.min(a[2] * a[3], b[2] * b[3]); };
+      for (const e of (r.extra || []).slice(0, 2)) {
+        if (!Array.isArray(e.box_2d) || e.box_2d.length < 4 || !plain(e.label, 18)) continue;
+        const [y0, x0, y1, x1] = e.box_2d.map((v) => Math.max(0, Math.min(1, v / 1000))), b = [x0, y0, x1 - x0, y1 - y0].map((v) => +v.toFixed(4));
+        if (b[2] < 0.06 || b[3] < 0.06 || b[2] * b[3] > 0.3 || b[1] < 0.06) continue;   // too small, too big, or no room for its label above
+        if ([ob, ...extra.map((o) => o.box)].some((o) => overlap(o, b) > 0.15)) continue;
+        extra.push({ label: plain(e.label, 18), box: b });
+      }
+    } catch (e) { if (!(e instanceof AIError)) throw e; say(job, "  labels kept simple: " + String(e.message).slice(0, 100)); }
+  }
+  const objects = [{ label, box: ob }, ...extra], kws = P.pick.keywords.slice(0, 2).map((k) => plain(k, 32)).filter(Boolean);
+  const cfg = { template: "momentex", brand: plain(I.brand, 40), logo: I.logo,
+    video: { id: P.video.id, title: P.video.title },
+    visual: { objects, list: objects.map((o) => o.label).join(" · ") },
+    keywords: { items: kws.map((text) => ({ text })), list: kws.join(" · "), x: 0.5, y: 0.85, size: Math.max(...kws.map((k) => k.length)) > 20 ? 58 : 72, thumb: kws[0] },
+    sentiment, context, match: plain(`${cat} · CTV mid-roll`, 44),
+    ad: { id: I.adId, title: I.adTitle } };
+  fs.writeFileSync(path.join(W, "config.json"), JSON.stringify(cfg, null, 1));
+  say(job, "Building the TV template…");
+  await run(PY, [path.join(PIPE, "scripts", "build_momentex.py"), W]);
+  await renderMux(job, job.input.preview ? "preview" : "hd");
+  fs.writeFileSync(path.join(W, "TIMING.md"), `# ${I.brand} contextual ad — TV format (MomenTex)\n\n- Content video: ${P.video.title} — ${P.video.channel} — https://www.youtube.com/watch?v=${P.video.id}\n- Ad placed: ${I.adTitle} — https://www.youtube.com/watch?v=${I.adId}\n\n| Check | Time | What |\n|---|---|---|\n| Visual / Objects | ${P.pick.object.t}s | ${cfg.visual.list} |\n| Keywords | from ${P.pick.open_t}s | ${kws.join(", ")} (exact title phrases) |\n| Sentiment / Context | ${P.pick.visual.t}s | ${sentiment} · ${context} |\n\nSentiment, context and the match line are AI readings, illustrative only. The YouTube player was captured as screenshots and recorded audio; nothing was downloaded as a file.\n`);
+}
 async function renderMux(job, kind) {
   const W = job.work, I = job.input, prev = kind === "preview";
   say(job, prev ? "Rendering the 720p preview (about 15 seconds)…" : "Rendering full HD (about 30 seconds)…");
@@ -883,9 +950,9 @@ async function renderMux(job, kind) {
   await run(process.execPath, [path.join(PIPE, "scripts", "render.js"), path.join(W, "dist", "contextual-ad.html"), raw, "25", I.hq && !prev ? "4" : (process.env.RENDER_SUBFRAMES || "1"), prev ? "0.6667" : "1"],
     { log: (l) => { const m = l.match(/frame (\d+) \/ (\d+)/); if (m) { job.step = `Rendering${prev ? " preview" : ""}… ${Math.round((100 * m[1]) / m[2])}% of frames`; job.prog.frac = m[1] / m[2]; } } });
   say(job, "Adding music and the ad's sound…");
-  const final = path.join(W, `${slug(I.brand)}-contextual-ad${prev ? "-preview" : ""}.mp4`);
+  const final = path.join(W, `${slug(I.brand)}-${I.format === "tv" ? "tv-" : ""}contextual-ad${prev ? "-preview" : ""}.mp4`);
   const args = [path.join(PIPE, "scripts", "mux.py"), raw, fs.existsSync(path.join(W, "ad_audio.webm")) ? path.join(W, "ad_audio.webm") : "none", final];
-  if (!I.music) args.push("--no-music");
+  if (!I.music || I.format === "tv") args.push("--no-music");   // the TV format is silent until the ad
   await run(PY, args);
   job.output = final; job.kind = kind; if (!prev) job.hdOutput = final;
 }
@@ -1069,7 +1136,7 @@ http.createServer(async (req, res) => {
         const names = brandNames({ brand: b.brand, adChannel, adTitle });
         if (brandOwned(m, names) || mentionsBrand((m.keywords || []).join(" "), names)) return send(res, 400, { error: `That content video is from or about ${b.brand} itself (“${m.title}” — ${m.channel}). The content video must be independent of the brand — pick another one, or leave it empty and the app finds one.` });
       }
-      const job = newJob({ work, candidates: ownVideo ? [ownVideo] : undefined, tried: 0, input: { preview: b.preview !== false, review: !!b.review, hq: !!b.hq, brand: b.brand, product: b.product, adId, adChannel, adTitle: adTitle || adId, adSeconds, logo: "assets/" + logoFile, packs, endcard: !!b.endcard, tagline: b.tagline, music: b.music !== false } });
+      const job = newJob({ work, candidates: ownVideo ? [ownVideo] : undefined, tried: 0, input: { preview: b.preview !== false, review: !!b.review, hq: !!b.hq, brand: b.brand, product: b.product, adId, adChannel, adTitle: adTitle || adId, adSeconds, logo: "assets/" + logoFile, packs, endcard: !!b.endcard, tagline: b.tagline, music: b.music !== false, format: b.format === "tv" ? "tv" : "laptop" } });
       job.adReady = prefetchAd(adId, work); job.adReady.catch(() => {});   // awaited later, where a failure is handled   // the ad is known now → record it while the AI picks the video
       (async () => {
         try {
