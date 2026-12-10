@@ -65,7 +65,7 @@
 
 <div data-slot="over">
   <div class="ab" id="paused"><div class="ab" id="pLbl">❚❚&nbsp; Paused</div><div class="ab" id="pIcon"><i style="left:30px"></i><i style="left:164px"></i></div><div class="ab" id="pTxt"></div><div class="ab" id="pBar"><i></i><b></b></div></div>
-  <div class="ab" id="bg"><div class="ab" id="bgG"></div><div class="ab" id="rays"></div><div class="ab" id="stripe"></div><div class="ab" id="dots"></div><div class="ab" id="sweep"></div></div>
+  <div class="ab" id="bg"><div class="ab" id="bgG"></div><img class="ab" id="bgV" src="" style="left:0;top:0;width:1920px;height:1080px;object-fit:cover;display:none"><div class="ab" id="rays"></div><div class="ab" id="stripe"></div><div class="ab" id="dots"></div><div class="ab" id="sweep"></div></div>
   <div class="ab" id="vid"><img id="adF" src=""></div>
   <div class="ab" id="vidRim"></div>
   <div id="layer"></div>
@@ -91,6 +91,10 @@ $('bgG').style.background=`radial-gradient(ellipse at 22% 30%,${col.c1} 0%,${col
 $('rays').style.background=`repeating-conic-gradient(from 0deg,rgba(255,255,255,.9) 0deg 5deg,rgba(255,255,255,0) 5deg 15deg)`;
 const DOTS=Array.from({length:26},(_,i)=>{const r=(k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x);};return {x:r(1)*1920,y:r(2)*1080,s:30+r(3)*120,v:18+r(4)*40,p:r(5)*6.28,o:.15+r(6)*.35};});
 $('dots').innerHTML=DOTS.map((d,i)=>`<div class="dot" id="dt${i}" style="width:${d.s}px;height:${d.s}px"></div>`).join('');
+// a generated background clip (e.g. Google Flow / Veo) replaces the drawn rays and stripes; it plays forward and back so it never jumps
+const BGN=(C.bgVid&&C.bgVid.n)||0;
+if(BGN){$('bgV').style.display=''; $('rays').style.display='none'; $('stripe').style.display='none';}
+const bgFrame=t=>{const k=Math.floor(t*FPS)%(2*BGN-2||1); return 1+(k<BGN?k:2*BGN-2-k);};
 function bgAt(t){
   $('rays').style.transform=`rotate(${(t*4).toFixed(3)}deg)`;
   const sw=((t%4.5)/4.5)*2900-600; $('sweep').style.transform=`translateX(${sw.toFixed(1)}px) rotate(18deg)`;
@@ -236,6 +240,7 @@ const adF=$('adF'); let cur=-1; const pad3=n=>String(n).padStart(3,'0');
 window.seekA=async(t)=>{
   const w=[];
   if(hasVid){const f=Math.max(1,Math.min(ADN,Math.floor(t*FPS)+1)); if(f!==cur){cur=f; adF.src=`ad/${pad3(f)}.jpg`; w.push(adF.decode().catch(()=>{}));}}
+  if(BGN){const b=bgFrame(t); const e=$('bgV'); if(e._f!==b){e._f=b; e.src=`bg/${pad3(b)}.jpg`; w.push(e.decode().catch(()=>{}));}}
   if(!window._imgs){window._imgs=Promise.all([...document.querySelectorAll('#layer img')].map(i=>i.decode().catch(()=>{})));} w.push(window._imgs);
   await Promise.all(w); seek(t);};
 const lk=document.createElement('link'); lk.rel='stylesheet'; lk.href='https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,600;0,700;0,800;1,800&display=block'; document.head.appendChild(lk);

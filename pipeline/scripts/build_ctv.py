@@ -70,11 +70,18 @@ if any(f in ('lband', 'overlay') for f in C['formats']):
     run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(work / 'ad_rec.webm'), '-vf', 'fps=25,scale=1920:1080:flags=lanczos', '-q:v', '3', str(dist / 'ad' / '%03d.jpg')])
     fr = len(list((dist / 'ad').glob('*.jpg')))
 
+# a generated background clip (Google Flow / Veo), if supplied: 25 fps frames, darkened slightly so text stays readable
+bgn = 0
+if C.get('bgVideo') and (work / C['bgVideo']).exists():
+    if (dist / 'bg').exists(): shutil.rmtree(dist / 'bg')
+    (dist / 'bg').mkdir()
+    run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(work / C['bgVideo']), '-vf', 'fps=25,scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,eq=brightness=-0.06:saturation=1.05', '-q:v', '3', str(dist / 'bg' / '%03d.jpg')])
+    bgn = len(list((dist / 'bg').glob('*.jpg')))
 tpl = open(PIPE / 'template' / 'ctv.html', encoding='utf-8').read()
 built = []
 for f in C['formats']:
     cfg = {'format': f, 'brand': C['brand'], 'logo': logo, 'packs': packs, 'tagline': C.get('tagline') or '', 'cta': C.get('cta') or 'SCAN ME',
-           'url': C.get('url') or '', 'qr': qr, 'colors': colours, 'chips': C.get('chips') or [], 'ad': {'frames': fr}, 'dur': C.get('dur') or (12 if f == 'pause' else 15)}
+           'url': C.get('url') or '', 'qr': qr, 'colors': colours, 'chips': C.get('chips') or [], 'ad': {'frames': fr}, 'bgVid': {'n': bgn} if bgn else None, 'dur': C.get('dur') or (12 if f == 'pause' else 15)}
     frag = work / f'ctv-{f}.html'
     open(frag, 'w', encoding='utf-8').write(tpl.replace('/*__CFG__*/', 'window.CFG=' + json.dumps(cfg, ensure_ascii=False) + ';'))
     run([sys.executable, str(PIPE / 'engine' / 'build.py'), str(dist), str(frag)])

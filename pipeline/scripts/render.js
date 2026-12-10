@@ -12,7 +12,9 @@ const run=(cmd,args)=>new Promise((res,rej)=>{const p=spawn(cmd,args);let e='';p
  const launch=async()=>{ if(useGpu){ try{ return await chromium.launch({args:GPU}); }catch(e){ useGpu=false; } } return chromium.launch({args:CPU}); };
  const b=await launch(), extra=[];   // one browser per worker: a single browser process serialises the screenshots
  const SCALE=a[1]==='--stills'?1:+(a[4]||1);
- const open=async(br=b)=>{const p=await br.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:SCALE});
+ // RENDER_SIZE=WxH renders a page of another size (e.g. 1080x1920 for vertical formats); default 1920x1080
+ const [VW,VH]=(process.env.RENDER_SIZE||'1920x1080').split('x').map(Number);
+ const open=async(br=b)=>{const p=await br.newPage({viewport:{width:VW,height:VH},deviceScaleFactor:SCALE});
    await p.goto('file://'+path.resolve(html)+'?render');
    await p.waitForFunction(()=>document.fonts.check('700 40px Poppins'),null,{timeout:20000}).catch(()=>{});
    await p.evaluate(()=>document.fonts.ready); return p;};
